@@ -786,6 +786,58 @@
     </div>
   </div>
 
+  <!-- MODAL HAPUS LAGU DARI PENGATURAN (KHUSUS ADMIN) -->
+  <div id="deleteSongSelectModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-3">
+        <h3 class="text-base font-extrabold text-archive-ink">Hapus Lagu</h3>
+        <button type="button" onclick="closeDeleteSongSelectModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <p class="text-archive-muted">Cari dan pilih lagu yang ingin dihapus secara permanen dari arsip.</p>
+        <div>
+          <label for="deleteSongDropdown" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Pilih Lagu</label>
+          <input
+            type="text"
+            id="deleteSongSearchInput"
+            oninput="filterDeleteSongOptions(this.value)"
+            placeholder="Ketik judul lagu atau album untuk mencari cepat..."
+            class="w-full px-3.5 py-2 mb-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+          <select
+            id="deleteSongDropdown"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm font-bold text-archive-ink focus:outline-none focus:border-archive-accent"
+          ></select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeDeleteSongSelectModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Batal</button>
+        <button type="button" onclick="confirmDeleteSongFromDropdown()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Hapus Lagu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI HAPUS LAGU LANGSUNG (KHUSUS ADMIN) -->
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-3">
+        <h3 class="text-base font-extrabold text-archive-ink">Konfirmasi Hapus Lagu</h3>
+        <button type="button" onclick="closeDeleteConfirmModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
+      </div>
+
+      <p class="text-xs text-archive-muted leading-relaxed">
+        Apakah Anda yakin ingin menghapus lagu <span id="deleteConfirmSongName" class="font-extrabold text-archive-ink">ini</span> secara permanen?
+      </p>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeDeleteConfirmModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Batal</button>
+        <button type="button" onclick="confirmDeletePendingSong()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Hapus Permanen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFIKASI -->
   <div
     id="toastNotification"
@@ -1965,6 +2017,27 @@
                   <span class="truncate">${escapeHtml(previewLine)}</span>
                 </div>
               </button>
+
+              <div data-admin-only="true" class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onclick="openEditSongModal('${safeId}')"
+                  title="Edit Lagu"
+                  aria-label="Edit Lagu"
+                  class="p-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink text-xs transition-colors"
+                >
+                  ✏️
+                </button>
+                <button
+                  type="button"
+                  onclick="openDeleteConfirmModal('${safeId}')"
+                  title="Hapus Lagu"
+                  aria-label="Hapus Lagu"
+                  class="p-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs transition-colors"
+                >
+                  🗑️
+                </button>
+              </div>
             </div>
           `;
         })
@@ -2363,60 +2436,75 @@
       }
     }
 
-    function populateDeleteSongOptions(query) {
-      const sel = document.getElementById('deleteSongDropdown');
-      if (!sel) return;
-      const q = String(query || '').trim().toLowerCase();
-      const sorted = [...appState.songs]
-        .sort((a, b) => a.title.localeCompare(b.title, 'id'))
-        .filter((s) => {
-          if (!q) return true;
-          const title = String(s.title || '').toLowerCase();
-          const album = String(s.album || '').toLowerCase();
-          return title.includes(q) || album.includes(q);
-        });
+    function closeDeleteAlbumModal() {
+      const modal = document.getElementById('deleteAlbumModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
 
-      if (sorted.length === 0) {
-        sel.innerHTML = `<option value="">-- Lagu tidak ditemukan --</option>`;
-        return;
+    function confirmDeleteAlbum() {
+      if (!requireAdminAccess()) return;
+      const targetAlbum = document.getElementById('deleteAlbumSelect').value;
+      if (!targetAlbum) return;
+
+      appState.songs.forEach((s) => {
+        if (sanitizeAlbumName(s.album).toLowerCase() === targetAlbum.toLowerCase()) {
+          s.album = 'Tanpa Album';
+          s.updatedAt = getNowWIBIso();
+        }
+      });
+
+      appState.customAlbums = appState.customAlbums.filter(
+        (a) => a.toLowerCase() !== targetAlbum.toLowerCase()
+      );
+
+      if (appState.selectedAlbum && appState.selectedAlbum.toLowerCase() === targetAlbum.toLowerCase()) {
+        appState.selectedAlbum = null;
       }
 
-      sel.innerHTML = sorted
-        .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)} (${escapeHtml(s.album)})</option>`)
-        .join('');
+      saveSongsToLocalStorage();
+      saveCustomAlbumsToLocalStorage();
+      closeDeleteAlbumModal();
+      renderCurrentView();
+      showToast(`Album "${targetAlbum}" dihapus (lagu dipindah ke Tanpa Album).`);
+      syncStateToServer();
     }
 
-    function filterDeleteSongOptions(query) {
-      populateDeleteSongOptions(query);
-    }
-
-    function openDeleteSongSelectModal() {
+    function openDeleteConfirmModal(songId) {
       if (!requireAdminAccess()) return;
-      if (appState.songs.length === 0) {
-        showToast('Daftar lagu masih kosong.');
-        return;
+      const song = appState.songs.find((s) => s.id === songId);
+      if (!song) return;
+      pendingDeleteSongId = song.id;
+
+      const nameEl = document.getElementById('deleteConfirmSongName');
+      if (nameEl) nameEl.textContent = `"${song.title}"`;
+
+      const modal = document.getElementById('deleteConfirmModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
       }
-      const searchInp = document.getElementById('deleteSongSearchInput');
-      if (searchInp) searchInp.value = '';
-      populateDeleteSongOptions('');
-      const modal = document.getElementById('deleteSongSelectModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
     }
 
-    function closeDeleteSongSelectModal() {
-      const modal = document.getElementById('deleteSongSelectModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function closeDeleteConfirmModal() {
+      pendingDeleteSongId = null;
+      const modal = document.getElementById('deleteConfirmModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
-    function confirmDeleteSongFromDropdown() {
+    function confirmDeletePendingSong() {
       if (!requireAdminAccess()) return;
-      const targetId = document.getElementById('deleteSongDropdown').value;
+      const targetId = pendingDeleteSongId;
       if (!targetId) return;
+
       appState.songs = appState.songs.filter((s) => s.id !== targetId);
       saveSongsToLocalStorage();
-      closeDeleteSongSelectModal();
+      closeDeleteConfirmModal();
       if (activeReaderSongId === targetId) {
         closeLyricReader();
       }
