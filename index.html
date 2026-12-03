@@ -1007,6 +1007,7 @@
     const STORAGE_KEY_LOGO = 'kebek_app_logo_v2';
     const STORAGE_KEY_AUTH_ROLE = 'kebek_auth_role_v2';
     const STORAGE_KEY_AUTH_USER = 'kebek_auth_user_v2';
+    const STORAGE_KEY_AUTH_USERNAME_RAW = 'kebek_auth_username_raw_v2';
     const STORAGE_KEY_SESSION_TOKEN = 'kebek_session_token_v2';
     const STORAGE_KEY_DEMO_EXPIRES_AT = 'kebek_demo_expires_at_v2';
     const STORAGE_KEY_GAS_WEBAPP_URL = 'kebek_gas_webapp_url_v2';
@@ -1198,10 +1199,12 @@
 
         const savedRole = localStorage.getItem(STORAGE_KEY_AUTH_ROLE);
         const savedUser = localStorage.getItem(STORAGE_KEY_AUTH_USER);
+        const savedUsernameRaw = localStorage.getItem(STORAGE_KEY_AUTH_USERNAME_RAW);
         const savedToken = localStorage.getItem(STORAGE_KEY_SESSION_TOKEN);
         if (savedRole === 'admin' || savedRole === 'user') {
           appState.authRole = savedRole;
           appState.authUserName = savedUser || (savedRole === 'admin' ? 'Administrator' : 'Pengguna');
+          appState.authUsernameRaw = savedUsernameRaw || '';
           appState.sessionToken = savedToken || '';
         }
 
@@ -1525,7 +1528,7 @@
                 logoutSession(res.message || 'Sesi diakhiri karena akun dibuka di perangkat lain.');
               }
             })
-            .heartbeatUserSession(cleanUser, sessionToken);
+            .heartbeatUserSession(cleanUser, sessionToken, appState.spreadsheetUrl || '');
         } else {
           const webAppUrl = getConfiguredGasWebAppUrl();
           if (webAppUrl) {
@@ -1535,7 +1538,8 @@
               body: JSON.stringify({
                 action: 'heartbeatUserSession',
                 username: cleanUser,
-                sessionToken
+                sessionToken,
+                sheetUrl: appState.spreadsheetUrl || ''
               })
             })
               .then((r) => r.json())
@@ -1549,7 +1553,54 @@
         }
       };
 
-      userSessionHeartbeatInterval = setInterval(sendHeartbeat, 25000);
+      sendHeartbeat();
+      userSessionHeartbeatInterval = setInterval(sendHeartbeat, 10000);
+    }
+
+    // Sinkronisasi langsung antar-tab di browser yang sama saat lock berubah
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STORAGE_KEY_USER_LOCKS && appState.authRole === 'user') {
+        const cleanUser = String(appState.authUsernameRaw || '').trim().toLowerCase();
+        if (!cleanUser || cleanUser === 'demo') return;
+        const locks = getLocalUserLocksMap();
+        const activeLock = locks[cleanUser];
+        if (activeLock && activeLock.token && activeLock.token !== appState.sessionToken) {
+          logoutSession('Sesi diakhiri karena akun ini dibuka di tab lain.');
+        }
+      }
+    });
+
+    // Lepaskan kunci saat tab/browser ditutup
+    window.addEventListener('beforeunload', () => {
+      if (appState.authRole === 'user') {
+        const cleanUser = String(appState.authUsernameRaw || '').trim().toLowerCase();
+        if (cleanUser && cleanUser !== 'demo' && appState.sessionToken) {
+          releaseLocalUserLock(cleanUser, appState.sessionToken);
+          const webAppUrl = getConfiguredGasWebAppUrl();
+          if (webAppUrl && navigator.sendBeacon) {
+            const payload = JSON.stringify({
+              action: 'releaseUserSession',
+              username: cleanUser,
+              sessionToken: appState.sessionToken,
+              sheetUrl: appState.spreadsheetUrl || ''
+            });
+            navigator.sendBeacon(webAppUrl, payload);
+          }
+        }
+      }
+    });
+
+    // =========================================================================
+    // AKUN DEMO (120 DETIK) & HAK AKSES ROLE UI
+    // =========================================================================
+    function fillDemoUserCredentials() {
+      const userInp = document.getElementById('loginUsernameInput');
+      const passInp = document.getElementById('loginPasswordInput');
+      const errEl = document.getElementById('loginErrorMsg');
+      if (userInp) userInp.value = 'demo';
+      if (passInp) passInp.value = 'demo123';
+      if (errEl) errEl.classList.add('hidden');
+      showToast('Kredensial akun demo (120 detik) telah diisi. Klik Masuk.');
     }
 
     function clearDemoSessionTimer() {
@@ -1564,28 +1615,23 @@
       } catch (e) {
         console.error(e);
       }
-      updateDemoTimerBadgeUI();
+      const badge = document.getElementById('demoSessionTimerBadge');
+      if (badge) badge.classList.add('hidden');
     }
 
     function updateDemoTimerBadgeUI() {
       const badge = document.getElementById('demoSessionTimerBadge');
       if (!badge) return;
-      if (!appState.isDemoSession || appState.demoExpiresAt <= 0) {
+      if (!appState.isDemoSession || !appState.demoExpiresAt) {
         badge.classList.add('hidden');
         return;
       }
-      const remainingSec = Math.max(0, Math.ceil((appState.demoExpiresAt - Date.now()) / 1000));
-      const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
-      const secs = String(remainingSec % 60).padStart(2, '0');
+      const remainingMs = Math.max(0, appState.demoExpiresAt - Date.now());
+      const totalSeconds = Math.ceil(remainingMs / 1000);
+      const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+      const secs = String(totalSeconds % 60).padStart(2, '0');
       badge.textContent = `Demo: ${mins}:${secs}`;
       badge.classList.remove('hidden');
-    }
-
-    function updateLoggedInUserHeader() {
-      const label = document.getElementById('loggedInUserLabel');
-      if (label) {
-        label.textContent = appState.authUserName || (isAdminUser() ? 'Administrator' : 'Pengguna');
-      }
     }
 
     function startDemoSessionTimer(expiresAtMs) {
@@ -1598,35 +1644,25 @@
         console.error(e);
       }
       updateDemoTimerBadgeUI();
-
       demoCountdownInterval = setInterval(() => {
-        const remaining = appState.demoExpiresAt - Date.now();
-        if (remaining <= 0) {
-          clearDemoSessionTimer();
-          logoutSession('Waktu akun demo 120 detik telah habis. Silakan masuk kembali.');
+        if (Date.now() >= appState.demoExpiresAt) {
+          logoutSession('Waktu sesi akun demo (120 detik) telah berakhir.');
           return;
         }
         updateDemoTimerBadgeUI();
       }, 1000);
     }
 
-    function fillDemoUserCredentials() {
-      const usernameInp = document.getElementById('loginUsernameInput');
-      const passwordInp = document.getElementById('loginPasswordInput');
-      const errEl = document.getElementById('loginErrorMsg');
-
-      if (usernameInp) usernameInp.value = 'demo';
-      if (passwordInp) passwordInp.value = 'demo123';
-      if (errEl) errEl.classList.add('hidden');
-      showToast('Kredensial akun demo (demo / demo123) terisi. Klik "Masuk".');
+    function updateLoggedInUserHeader() {
+      const userLabel = document.getElementById('loggedInUserLabel');
+      if (userLabel) {
+        userLabel.textContent = appState.authUserName || (isAdminUser() ? 'Administrator' : 'Pengguna');
+      }
     }
 
-    // =========================================================================
-    // AUTENTIKASI & ROLE (ADMIN / USER)
-    // =========================================================================
     function applyRolePermissionsUI() {
-      const adminOnlyEls = document.querySelectorAll('[data-admin-only="true"]');
-      adminOnlyEls.forEach((el) => {
+      const adminElements = document.querySelectorAll('[data-admin-only="true"]');
+      adminElements.forEach((el) => {
         if (isAdminUser()) {
           el.classList.remove('hidden');
         } else {
@@ -1682,6 +1718,16 @@
         const isDemoAccount = normalizedRole === 'user' && activeUsername === 'demo';
         const activeToken = serverToken || generateSessionToken();
 
+        // Pastikan kunci lokal juga diperiksa & dipasang untuk menghindari login ganda antar-tab
+        const localLockRes = checkAndAcquireLocalUserLock(activeUsername, normalizedRole, activeToken);
+        if (!localLockRes.allowed) {
+          if (errEl) {
+            errEl.textContent = localLockRes.message;
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+
         appState.authRole = normalizedRole;
         appState.authUserName = resolvedName;
         appState.authUsernameRaw = activeUsername;
@@ -1689,6 +1735,7 @@
         try {
           localStorage.setItem(STORAGE_KEY_AUTH_ROLE, appState.authRole);
           localStorage.setItem(STORAGE_KEY_AUTH_USER, appState.authUserName);
+          localStorage.setItem(STORAGE_KEY_AUTH_USERNAME_RAW, activeUsername);
           localStorage.setItem(STORAGE_KEY_SESSION_TOKEN, activeToken);
         } catch (e) {
           console.error(e);
@@ -1844,6 +1891,7 @@
       try {
         localStorage.removeItem(STORAGE_KEY_AUTH_ROLE);
         localStorage.removeItem(STORAGE_KEY_AUTH_USER);
+        localStorage.removeItem(STORAGE_KEY_AUTH_USERNAME_RAW);
         localStorage.removeItem(STORAGE_KEY_SESSION_TOKEN);
       } catch (e) {
         console.error(e);
@@ -3242,6 +3290,15 @@
             return;
           }
           startDemoSessionTimer(restoredDemoExpiresAt);
+        } else if (appState.authRole === 'user' && appState.authUsernameRaw && appState.authUsernameRaw !== 'demo') {
+          const activeToken = appState.sessionToken || generateSessionToken();
+          const lockCheck = checkAndAcquireLocalUserLock(appState.authUsernameRaw, 'user', activeToken);
+          if (!lockCheck.allowed) {
+            logoutSession(lockCheck.message);
+            return;
+          }
+          appState.sessionToken = activeToken;
+          startUserSessionHeartbeat(appState.authUsernameRaw, 'user', activeToken);
         }
 
         if (loginGate) loginGate.classList.add('hidden');
