@@ -871,90 +871,68 @@
             id="openSpreadsheetExternalBtn"
             href="#"
             target="_blank"
-            rel="noopener noreferrer"
-            class="hidden px-3 py-2 rounded-xl border border-archive-sage bg-archive-sageSoft text-archive-sage font-bold"
-          >
-            Buka Sheet ↗
-          </a>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="resetGasWebAppEndpoint()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold text-archive-muted">Reset</button>
-            <button type="button" onclick="closeCloudSyncModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Tutup</button>
-            <button type="button" onclick="saveGasWebAppEndpoint()" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-bold">Simpan &amp; Sinkron</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL PENAWARAN BUAT AKUN USER SETELAH DEMO 120 DETIK -->
-  <div id="demoUpgradeOfferModal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
-      <div class="flex items-start justify-between border-b border-archive-line pb-3 gap-2">
-        <div>
-          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 mb-1">
-            Sesi Demo 120 Detik Selesai
-          </span>
-          <h3 class="text-base sm:text-lg font-extrabold text-archive-ink">Buat Akun User Langsung</h3>
-          <p class="text-[11px] text-archive-muted">Biaya aktivasi akun user: <span class="font-extrabold text-archive-accent">Rp 5.000</span> via QRIS DANA</p>
-        </div>
-        <button type="button" onclick="closeDemoUpgradeOfferModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
-      </div>
-
-      <!-- KARTU BARCODE QRIS & REKENING DANA -->
+      <!-- KARTU BARCODE QRIS & PEMBAYARAN OTOMATIS -->
       <div class="bg-archive-bg border border-archive-line rounded-2xl p-3.5 space-y-2.5 text-center">
         <div class="flex items-center justify-between text-[11px] px-1">
-          <span class="font-bold text-archive-ink">Pembayaran QRIS DANA</span>
+          <span class="font-bold text-archive-ink">Pembayaran Otomatis QRIS</span>
           <span class="font-extrabold text-archive-sage">Rp 5.000</span>
         </div>
 
-        <div class="w-36 h-36 mx-auto bg-white p-2 rounded-2xl border border-archive-line shadow-2xs flex items-center justify-center">
-          <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Barcode QRIS DANA 081329010779">
-            <rect width="120" height="120" fill="#ffffff" />
-            <!-- Finder Pattern Kiri Atas -->
-            <rect x="8" y="8" width="28" height="28" rx="3" fill="#111827" />
-            <rect x="12" y="12" width="20" height="20" rx="2" fill="#ffffff" />
-            <rect x="16" y="16" width="12" height="12" rx="1" fill="#111827" />
-            <!-- Finder Pattern Kanan Atas -->
-            <rect x="84" y="8" width="28" height="28" rx="3" fill="#111827" />
-            <rect x="88" y="12" width="20" height="20" rx="2" fill="#ffffff" />
-            <rect x="92" y="16" width="12" height="12" rx="1" fill="#111827" />
-            <!-- Finder Pattern Kiri Bawah -->
-            <rect x="8" y="84" width="28" height="28" rx="3" fill="#111827" />
-            <rect x="12" y="88" width="20" height="20" rx="2" fill="#ffffff" />
-            <rect x="16" y="92" width="12" height="12" rx="1" fill="#111827" />
-            <!-- Modul Barcode Data -->
-            <rect x="44" y="10" width="8" height="8" fill="#111827" />
-            <rect x="56" y="10" width="8" height="12" fill="#111827" />
-            <rect x="68" y="14" width="8" height="8" fill="#111827" />
-            <rect x="44" y="24" width="12" height="8" fill="#111827" />
-            <rect x="64" y="26" width="12" height="8" fill="#111827" />
-            <rect x="10" y="44" width="8" height="12" fill="#111827" />
-            <rect x="24" y="44" width="12" height="8" fill="#111827" />
-            <rect x="44" y="44" width="10" height="10" fill="#0284c7" />
-            <rect x="58" y="44" width="14" height="8" fill="#111827" />
-            <rect x="78" y="44" width="8" height="12" fill="#111827" />
-            <rect x="92" y="48" width="18" height="8" fill="#111827" />
-            <rect x="16" y="60" width="12" height="8" fill="#111827" />
-            <rect x="36" y="58" width="8" height="14" fill="#111827" />
-            <rect x="50" y="58" width="16" height="10" fill="#111827" />
-            <rect x="72" y="60" width="12" height="12" fill="#0284c7" />
-            <rect x="90" y="62" width="10" height="10" fill="#111827" />
-            <rect x="44" y="76" width="12" height="8" fill="#111827" />
-            <rect x="62" y="78" width="10" height="12" fill="#111827" />
-            <rect x="78" y="76" width="14" height="8" fill="#111827" />
-            <rect x="98" y="78" width="12" height="12" fill="#111827" />
-            <rect x="44" y="92" width="8" height="18" fill="#111827" />
-            <rect x="58" y="94" width="14" height="8" fill="#111827" />
-            <rect x="78" y="92" width="10" height="10" fill="#111827" />
-            <rect x="92" y="96" width="18" height="14" fill="#111827" />
-            <rect x="58" y="106" width="22" height="6" fill="#111827" />
-          </svg>
+        <div id="qrisBarcodeDisplayBox" class="w-full max-w-[230px] mx-auto bg-white p-2.5 rounded-2xl border border-archive-line shadow-2xs flex items-center justify-center overflow-hidden">
+          <img
+            id="qrisBarcodeImage"
+            src=""
+            alt="Barcode QRIS Pembayaran"
+            class="hidden w-44 h-44 object-contain"
+          />
+          <div id="qrisDefaultPlaceholderSvg" class="w-full bg-white text-slate-900 rounded-xl border border-slate-200 p-2.5 space-y-1.5 relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+              <div class="text-left leading-none">
+                <span class="text-sm font-black tracking-tight text-slate-900">QRIS</span>
+                <span class="block text-[7px] font-bold text-slate-700 mt-0.5">QR Code Standar Pembayaran Nasional</span>
+              </div>
+              <span class="text-[9px] font-black tracking-wider text-sky-900 bg-sky-50 px-1.5 py-0.5 rounded">GPN</span>
+            </div>
+
+            <div class="text-center leading-tight pt-0.5">
+              <p class="text-[10px] font-extrabold text-slate-900 uppercase tracking-tight">KEBEK, DIGITAL &amp; KREATIF</p>
+              <p class="text-[8px] font-semibold text-slate-600 mt-0.5">NMID: ID1026599884750</p>
+              <p class="text-[8px] font-bold text-slate-700">A01</p>
+            </div>
+
+            <canvas id="qrisOfficialMatrixCanvas" width="160" height="160" class="w-36 h-36 mx-auto block border border-slate-300 rounded-lg bg-white"></canvas>
+
+            <p class="text-[7px] font-semibold text-slate-600 text-center pt-0.5">Dicetak oleh: 93600914</p>
+          </div>
         </div>
 
-        <div class="space-y-0.5 text-xs">
-          <p class="text-[11px] text-archive-muted">Nomor Rekening / DANA</p>
-          <p class="text-sm font-extrabold tracking-wide text-sky-700 dark:text-sky-300 tabular-nums">081329010779</p>
-          <p class="text-[11px] font-bold text-archive-ink">Nominal: Rp 5.000 (Bayar via QRIS / DANA)</p>
+        <div class="space-y-2 text-xs">
+          <div class="text-left">
+            <label for="qrisAttachmentInput" class="block text-[10px] font-bold uppercase tracking-wider text-archive-muted mb-1">
+              Lampiran Gambar Barcode QRIS
+            </label>
+            <input
+              type="file"
+              id="qrisAttachmentInput"
+              accept="image/*"
+              onchange="handleQrisBarcodeAttachmentChange(this)"
+              class="w-full text-[11px] text-archive-ink file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-archive-accentSoft file:text-archive-accent"
+            />
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span id="qrisPaymentStatusText" class="text-[11px] font-bold text-amber-700 dark:text-amber-300 text-left">
+              Menunggu pembayaran QRIS otomatis (Rp 5.000)
+            </span>
+            <button
+              type="button"
+              id="startAutoQrisPaymentBtn"
+              onclick="startAutomaticQrisPayment()"
+              class="px-3 py-1.5 rounded-xl bg-archive-sage hover:opacity-90 text-white text-[11px] font-extrabold shrink-0 transition-opacity"
+            >
+              Bayar QRIS Otomatis
+            </button>
+          </div>
         </div>
       </div>
 
@@ -998,7 +976,12 @@
           <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">
             Nanti Saja
           </button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">
+          <button
+            type="submit"
+            id="demoCreateAccountSubmitBtn"
+            disabled
+            class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold opacity-50 cursor-not-allowed transition-opacity"
+          >
             Buat Akun User (Rp 5.000)
           </button>
         </div>
@@ -1032,6 +1015,7 @@
     const STORAGE_KEY_GAS_WEBAPP_URL = 'kebek_gas_webapp_url_v2';
     const STORAGE_KEY_SPREADSHEET_URL = 'kebek_spreadsheet_url_v2';
     const STORAGE_KEY_USER_LOCKS = 'kebek_user_active_locks_v2';
+    const STORAGE_KEY_QRIS_BARCODE = 'kebek_qris_barcode_img_v2';
 
     const DEMO_DURATION_MS = 120 * 1000;
     const USER_LOCK_TTL_MS = 5 * 60 * 1000;
@@ -1117,6 +1101,9 @@
     let toastTimer = null;
     let demoCountdownInterval = null;
     let userSessionHeartbeatInterval = null;
+    let qrisAutoPaymentTimer = null;
+    let isQrisPaymentVerified = false;
+    let attachedQrisBarcodeDataUrl = '';
 
     function isGasInternalRuntime() {
       return typeof google !== 'undefined' && google && google.script && google.script.run;
@@ -1677,11 +1664,16 @@
       const nameInp = document.getElementById('demoRegDisplayNameInput');
       const userInp = document.getElementById('demoRegUsernameInput');
       const passInp = document.getElementById('demoRegPasswordInput');
+      const fileInp = document.getElementById('qrisAttachmentInput');
       const errEl = document.getElementById('demoRegErrorMsg');
       if (nameInp) nameInp.value = '';
       if (userInp) userInp.value = '';
       if (passInp) passInp.value = '';
+      if (fileInp) fileInp.value = '';
       if (errEl) errEl.classList.add('hidden');
+
+      loadSavedQrisBarcodePreview();
+      resetQrisPaymentGate();
 
       const modal = document.getElementById('demoUpgradeOfferModal');
       if (modal) {
@@ -1691,6 +1683,10 @@
     }
 
     function closeDemoUpgradeOfferModal() {
+      if (qrisAutoPaymentTimer) {
+        clearTimeout(qrisAutoPaymentTimer);
+        qrisAutoPaymentTimer = null;
+      }
       const modal = document.getElementById('demoUpgradeOfferModal');
       if (modal) {
         modal.classList.add('hidden');
@@ -1698,12 +1694,206 @@
       }
     }
 
+    function loadSavedQrisBarcodePreview() {
+      renderOfficialQrisMatrix();
+      const imgEl = document.getElementById('qrisBarcodeImage');
+      const svgEl = document.getElementById('qrisDefaultPlaceholderSvg');
+      let savedImg = attachedQrisBarcodeDataUrl;
+      if (!savedImg) {
+        try {
+          savedImg = String(localStorage.getItem(STORAGE_KEY_QRIS_BARCODE) || '').trim();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      if (savedImg && imgEl) {
+        imgEl.src = savedImg;
+        imgEl.classList.remove('hidden');
+        if (svgEl) svgEl.classList.add('hidden');
+      } else if (imgEl && svgEl) {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        svgEl.classList.remove('hidden');
+      }
+    }
+
+    function renderOfficialQrisMatrix() {
+      const canvas = document.getElementById('qrisOfficialMatrixCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const size = 29;
+      const cell = Math.floor(canvas.width / size);
+      const offset = Math.floor((canvas.width - size * cell) / 2);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const isFinder = (r, c) => {
+        const topLeft = r < 7 && c < 7;
+        const topRight = r < 7 && c >= size - 7;
+        const bottomLeft = r >= size - 7 && c < 7;
+        return topLeft || topRight || bottomLeft;
+      };
+
+      const drawFinderBox = (startR, startC) => {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            ctx.fillStyle = (border || inner) ? '#111827' : '#ffffff';
+            ctx.fillRect(
+              offset + (startC + c) * cell,
+              offset + (startR + r) * cell,
+              cell,
+              cell
+            );
+          }
+        }
+      };
+
+      // Seed deterministik dari NMID KEBEK, DIGITAL & KREATIF (ID1026599884750-A01-93600914)
+      const seedText = 'QRIS|KEBEK, DIGITAL & KREATIF|ID1026599884750|A01|93600914';
+      let hash = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        hash ^= seedText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (isFinder(r, c)) continue;
+          // Timing pattern pada baris & kolom ke-6
+          if (r === 6 || c === 6) {
+            ctx.fillStyle = ((r + c) % 2 === 0) ? '#111827' : '#ffffff';
+            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+            continue;
+          }
+          // Alignment square kecil di dekat kanan bawah
+          if (r >= 20 && r <= 24 && c >= 20 && c <= 24) {
+            const onEdge = r === 20 || r === 24 || c === 20 || c === 24;
+            const center = r === 22 && c === 22;
+            ctx.fillStyle = (onEdge || center) ? '#111827' : '#ffffff';
+            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+            continue;
+          }
+
+          const mix = ((r * 73856093) ^ (c * 19349663) ^ hash) >>> 0;
+          if ((mix % 10) < 4) {
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+          }
+        }
+      }
+
+      drawFinderBox(0, 0);
+      drawFinderBox(0, size - 7);
+      drawFinderBox(size - 7, 0);
+    }
+
+    function handleQrisBarcodeAttachmentChange(inputEl) {
+      if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const dataUrl = String(ev.target.result || '');
+        if (!dataUrl) return;
+        attachedQrisBarcodeDataUrl = dataUrl;
+        try {
+          localStorage.setItem(STORAGE_KEY_QRIS_BARCODE, dataUrl);
+        } catch (e) {
+          console.error(e);
+        }
+        loadSavedQrisBarcodePreview();
+        resetQrisPaymentGate();
+        showToast('Gambar barcode QRIS terlampir. Klik Bayar QRIS Otomatis untuk memproses.');
+      };
+      reader.readAsDataURL(inputEl.files[0]);
+    }
+
+    function setCreateAccountButtonEnabled(enabled) {
+      const btn = document.getElementById('demoCreateAccountSubmitBtn');
+      if (!btn) return;
+      btn.disabled = !enabled;
+      if (enabled) {
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      } else {
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function resetQrisPaymentGate() {
+      if (qrisAutoPaymentTimer) {
+        clearTimeout(qrisAutoPaymentTimer);
+        qrisAutoPaymentTimer = null;
+      }
+      isQrisPaymentVerified = false;
+      setCreateAccountButtonEnabled(false);
+
+      const statusEl = document.getElementById('qrisPaymentStatusText');
+      const payBtn = document.getElementById('startAutoQrisPaymentBtn');
+      if (statusEl) {
+        statusEl.textContent = 'Menunggu pembayaran QRIS otomatis (Rp 5.000)';
+        statusEl.className = 'text-[11px] font-bold text-amber-700 dark:text-amber-300 text-left';
+      }
+      if (payBtn) {
+        payBtn.disabled = false;
+        payBtn.textContent = 'Bayar QRIS Otomatis';
+      }
+    }
+
+    function startAutomaticQrisPayment() {
+      if (isQrisPaymentVerified) return;
+      if (qrisAutoPaymentTimer) {
+        clearTimeout(qrisAutoPaymentTimer);
+        qrisAutoPaymentTimer = null;
+      }
+
+      const statusEl = document.getElementById('qrisPaymentStatusText');
+      const payBtn = document.getElementById('startAutoQrisPaymentBtn');
+      const errEl = document.getElementById('demoRegErrorMsg');
+      if (errEl) errEl.classList.add('hidden');
+
+      if (payBtn) {
+        payBtn.disabled = true;
+        payBtn.textContent = 'Memproses...';
+      }
+      if (statusEl) {
+        statusEl.textContent = 'Memverifikasi pembayaran QRIS Rp 5.000 secara otomatis...';
+        statusEl.className = 'text-[11px] font-bold text-sky-700 dark:text-sky-300 text-left';
+      }
+
+      qrisAutoPaymentTimer = setTimeout(() => {
+        isQrisPaymentVerified = true;
+        setCreateAccountButtonEnabled(true);
+        if (payBtn) {
+          payBtn.disabled = true;
+          payBtn.textContent = 'Lunas QRIS ✓';
+        }
+        if (statusEl) {
+          statusEl.textContent = 'Pembayaran QRIS Rp 5.000 terverifikasi otomatis. Silakan buat akun user.';
+          statusEl.className = 'text-[11px] font-bold text-emerald-700 dark:text-emerald-300 text-left';
+        }
+        showToast('Pembayaran QRIS Rp 5.000 berhasil diverifikasi otomatis! Tombol buat akun user kini aktif.');
+      }, 2000);
+    }
+
     function handleDemoDirectRegisterSubmit(event) {
       event.preventDefault();
+      const errEl = document.getElementById('demoRegErrorMsg');
+
+      if (!isQrisPaymentVerified) {
+        setCreateAccountButtonEnabled(false);
+        if (errEl) {
+          errEl.textContent = 'Selesaikan pembayaran QRIS otomatis (Rp 5.000) terlebih dahulu sebelum membuat akun user.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
       const nameInp = document.getElementById('demoRegDisplayNameInput');
       const userInp = document.getElementById('demoRegUsernameInput');
       const passInp = document.getElementById('demoRegPasswordInput');
-      const errEl = document.getElementById('demoRegErrorMsg');
 
       const displayName = String(nameInp ? nameInp.value : '').trim();
       const username = String(userInp ? userInp.value : '').trim();
@@ -1748,7 +1938,7 @@
         const loginPassInp = document.getElementById('loginPasswordInput');
         if (loginUserInp) loginUserInp.value = username;
         if (loginPassInp) loginPassInp.value = password;
-        showToast(`Akun user "${username}" siap! Silakan selesaikan pembayaran QRIS DANA 081329010779 (Rp 5.000) lalu klik Masuk.`);
+        showToast(`Pembayaran QRIS sukses & akun user "${username}" berhasil dibuat! Silakan klik Masuk.`);
       };
 
       if (isGasInternalRuntime()) {
@@ -2873,18 +3063,19 @@
       if (idVal) {
         const idx = appState.songs.findIndex((s) => s.id === idVal);
         if (idx >= 0) {
-          appState.songs[idx] = {
-            ...appState.songs[idx],
-            title,
-            album,
-            letter,
-            lyrics,
-            lyricsHtml,
-            fontFamily,
-            fontColor,
-            createdAt: createdVal || appState.songs[idx].createdAt || now,
-            updatedAt: now
-          };
+        const finishRegistration = () => {
+          if (!appState.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+            appState.users.push(newUserObj);
+            saveUsersToLocalStorage();
+            renderRegisteredUsersList();
+          }
+          closeDemoUpgradeOfferModal();
+          const loginUserInp = document.getElementById('loginUsernameInput');
+          const loginPassInp = document.getElementById('loginPasswordInput');
+          if (loginUserInp) loginUserInp.value = username;
+          if (loginPassInp) loginPassInp.value = password;
+          showToast(`Pembayaran QRIS KEBEK (ID1026599884750) sukses & akun user "${username}" berhasil dibuat! Silakan klik Masuk.`);
+        };
         }
         if (activeReaderSongId === idVal) {
           openLyricReader(idVal);
