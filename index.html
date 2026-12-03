@@ -573,12 +573,101 @@
 
         <div>
           <label for="songLyricsInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Lirik Lagu *</label>
-          <textarea
-            id="songLyricsInput"
-            rows="7"
-            placeholder="Tulis lirik lagu di sini..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-          ></textarea>
+
+          <!-- TOOLBAR EDIT BENTUK FONT, MODEL FONT & WARNA FONT -->
+          <div class="flex flex-wrap items-center gap-2 p-2 mb-2 rounded-xl border border-archive-line bg-archive-bg">
+            <!-- Bentuk Font -->
+            <div class="flex items-center gap-1">
+              <label for="lyricFontFamilySelect" class="sr-only">Bentuk Font</label>
+              <select
+                id="lyricFontFamilySelect"
+                onchange="applyLyricFontFamily(this.value)"
+                title="Pilih Bentuk Font"
+                class="px-2.5 py-1.5 rounded-lg border border-archive-line bg-archive-paper text-xs font-semibold text-archive-ink focus:outline-none focus:border-archive-accent"
+              >
+                <option value="Lora, Georgia, serif">Default (Lora)</option>
+                <option value="Arial, Helvetica, sans-serif">Arial</option>
+                <option value="'Times New Roman', Times, serif">Times New Roman</option>
+              </select>
+            </div>
+
+            <!-- Model Font: Normal, Bold, Italic, Underline -->
+            <div class="flex items-center gap-1 border-l border-archive-line pl-2">
+              <button
+                type="button"
+                id="btnFontNormal"
+                onclick="applyLyricTextFormat('normal')"
+                title="Normal (Hapus Format)"
+                class="px-2.5 py-1.5 rounded-lg border border-archive-line bg-archive-paper hover:border-archive-accent text-xs font-medium text-archive-ink"
+              >
+                Normal
+              </button>
+              <button
+                type="button"
+                id="btnFontBold"
+                onclick="applyLyricTextFormat('bold')"
+                title="Tebal (Bold)"
+                class="px-2.5 py-1.5 rounded-lg border border-archive-line bg-archive-paper hover:border-archive-accent text-xs font-extrabold text-archive-ink"
+              >
+                B
+              </button>
+              <button
+                type="button"
+                id="btnFontItalic"
+                onclick="applyLyricTextFormat('italic')"
+                title="Miring (Italic)"
+                class="px-2.5 py-1.5 rounded-lg border border-archive-line bg-archive-paper hover:border-archive-accent text-xs italic font-serif font-bold text-archive-ink"
+              >
+                I
+              </button>
+              <button
+                type="button"
+                id="btnFontUnderline"
+                onclick="applyLyricTextFormat('underline')"
+                title="Garis Bawah (Underline)"
+                class="px-2.5 py-1.5 rounded-lg border border-archive-line bg-archive-paper hover:border-archive-accent text-xs underline font-bold text-archive-ink"
+              >
+                U
+              </button>
+            </div>
+
+            <!-- Warna Font -->
+            <div class="flex items-center gap-1.5 border-l border-archive-line pl-2">
+              <label for="lyricFontColorInput" class="text-[11px] font-bold text-archive-muted">Warna:</label>
+              <input
+                type="color"
+                id="lyricFontColorInput"
+                value="#1f1b16"
+                oninput="applyLyricFontColor(this.value)"
+                title="Pilih Warna Font"
+                class="w-7 h-7 p-0.5 rounded-lg border border-archive-line bg-archive-paper cursor-pointer"
+              />
+              <button
+                type="button"
+                onclick="resetLyricFontColor()"
+                title="Reset Warna Default"
+                class="px-2 py-1 rounded-lg border border-archive-line bg-archive-paper hover:border-archive-accent text-[10px] font-bold text-archive-muted"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <input type="hidden" id="lyricFontFamilyHidden" value="Lora, Georgia, serif" />
+          <input type="hidden" id="lyricFontColorHidden" value="" />
+
+          <!-- EDITOR LIRIK RICH TEXT -->
+          <div
+            id="songLyricsEditor"
+            contenteditable="true"
+            role="textbox"
+            aria-multiline="true"
+            data-placeholder="Tulis lirik lagu di sini..."
+            oninput="syncLyricsEditorToHidden()"
+            class="w-full min-h-[175px] max-h-[300px] overflow-y-auto px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent whitespace-pre-wrap leading-relaxed"
+            style="font-family: Lora, Georgia, serif;"
+          ></div>
+          <textarea id="songLyricsInput" class="hidden"></textarea>
         </div>
 
         <p id="songFormError" class="hidden text-xs font-semibold text-red-600"></p>
@@ -2136,8 +2225,17 @@
       if (titleEl) titleEl.textContent = String(song.title || '').toUpperCase();
 
       if (lyricBody) {
-        lyricBody.textContent = song.lyrics;
+        const fontFamily = song.fontFamily || 'Lora, Georgia, serif';
+        const fontColor = song.fontColor || '';
+        lyricBody.style.fontFamily = fontFamily;
+        lyricBody.style.color = fontColor || '';
         lyricBody.style.fontSize = `${appState.lyricFontSize}px`;
+
+        if (song.lyricsHtml && String(song.lyricsHtml).trim() !== '') {
+          lyricBody.innerHTML = sanitizeRichLyricHtml(song.lyricsHtml);
+        } else {
+          lyricBody.textContent = song.lyrics;
+        }
       }
 
       if (overlay) overlay.classList.remove('hidden');
@@ -2200,6 +2298,20 @@
       document.getElementById('songAlbumInput').value = appState.selectedAlbum && appState.selectedAlbum !== 'Tanpa Album' ? appState.selectedAlbum : '';
       document.getElementById('songLetterSelect').value = appState.selectedLetter || 'A';
       document.getElementById('songLyricsInput').value = '';
+
+      const defaultFont = 'Lora, Georgia, serif';
+      document.getElementById('lyricFontFamilySelect').value = defaultFont;
+      document.getElementById('lyricFontFamilyHidden').value = defaultFont;
+      document.getElementById('lyricFontColorHidden').value = '';
+      document.getElementById('lyricFontColorInput').value = appState.isDarkMode ? '#f5efe6' : '#1f1b16';
+
+      const editor = document.getElementById('songLyricsEditor');
+      if (editor) {
+        editor.innerHTML = '';
+        editor.style.fontFamily = defaultFont;
+        editor.style.color = '';
+      }
+
       document.getElementById('songFormError').classList.add('hidden');
 
       const modal = document.getElementById('songFormModal');
@@ -2215,6 +2327,9 @@
       appState.manualLetterOverride = true;
       updateAlbumDatalist();
 
+      const savedFont = song.fontFamily || 'Lora, Georgia, serif';
+      const savedColor = song.fontColor || '';
+
       document.getElementById('songModalTitle').textContent = 'Edit Lagu';
       document.getElementById('editSongId').value = song.id;
       document.getElementById('editSongCreatedAt').value = song.createdAt || '';
@@ -2222,11 +2337,129 @@
       document.getElementById('songAlbumInput').value = song.album === 'Tanpa Album' ? '' : song.album;
       document.getElementById('songLetterSelect').value = song.letter || extractFirstLetter(song.title);
       document.getElementById('songLyricsInput').value = song.lyrics;
+      document.getElementById('lyricFontFamilySelect').value = savedFont;
+      document.getElementById('lyricFontFamilyHidden').value = savedFont;
+      document.getElementById('lyricFontColorHidden').value = savedColor;
+      document.getElementById('lyricFontColorInput').value = savedColor || (appState.isDarkMode ? '#f5efe6' : '#1f1b16');
+
+      const editor = document.getElementById('songLyricsEditor');
+      if (editor) {
+        editor.style.fontFamily = savedFont;
+        editor.style.color = savedColor || '';
+        if (song.lyricsHtml && String(song.lyricsHtml).trim() !== '') {
+          editor.innerHTML = sanitizeRichLyricHtml(song.lyricsHtml);
+        } else {
+          editor.textContent = song.lyrics;
+        }
+      }
+
       document.getElementById('songFormError').classList.add('hidden');
 
       const modal = document.getElementById('songFormModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    function sanitizeRichLyricHtml(html) {
+      const temp = document.createElement('div');
+      temp.innerHTML = String(html || '');
+      const forbidden = temp.querySelectorAll('script, style, iframe, object, embed, link, meta');
+      forbidden.forEach((el) => el.remove());
+      temp.querySelectorAll('*').forEach((el) => {
+        Array.from(el.attributes).forEach((attr) => {
+          if (attr.name.toLowerCase().startsWith('on')) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+      return temp.innerHTML;
+    }
+
+    function syncLyricsEditorToHidden() {
+      const editor = document.getElementById('songLyricsEditor');
+      const hiddenTxt = document.getElementById('songLyricsInput');
+      if (!editor || !hiddenTxt) return;
+      hiddenTxt.value = editor.innerText || '';
+    }
+
+    function applyLyricFontFamily(fontFamily) {
+      const editor = document.getElementById('songLyricsEditor');
+      const hiddenFont = document.getElementById('lyricFontFamilyHidden');
+      if (hiddenFont) hiddenFont.value = fontFamily;
+      if (editor) {
+        editor.style.fontFamily = fontFamily;
+        editor.focus();
+      }
+    }
+
+    function applyLyricTextFormat(mode) {
+      const editor = document.getElementById('songLyricsEditor');
+      if (!editor) return;
+      editor.focus();
+
+      const selection = window.getSelection();
+      const hasSelection = selection && selection.rangeCount > 0 && !selection.isCollapsed && editor.contains(selection.anchorNode);
+
+      if (!hasSelection) {
+        const range = document.createRange();
+        range.selectNodeContents(editor);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+
+      if (mode === 'bold') {
+        document.execCommand('bold', false, null);
+      } else if (mode === 'italic') {
+        document.execCommand('italic', false, null);
+      } else if (mode === 'underline') {
+        document.execCommand('underline', false, null);
+      } else if (mode === 'normal') {
+        document.execCommand('removeFormat', false, null);
+      }
+
+      if (!hasSelection && selection) {
+        selection.removeAllRanges();
+      }
+      syncLyricsEditorToHidden();
+    }
+
+    function applyLyricFontColor(hexColor) {
+      const editor = document.getElementById('songLyricsEditor');
+      const hiddenColor = document.getElementById('lyricFontColorHidden');
+      if (!editor) return;
+      editor.focus();
+
+      const selection = window.getSelection();
+      const hasSelection = selection && selection.rangeCount > 0 && !selection.isCollapsed && editor.contains(selection.anchorNode);
+
+      if (hasSelection) {
+        document.execCommand('styleWithCSS', false, true);
+        document.execCommand('foreColor', false, hexColor);
+      } else {
+        editor.style.color = hexColor;
+        if (hiddenColor) hiddenColor.value = hexColor;
+      }
+      syncLyricsEditorToHidden();
+    }
+
+    function resetLyricFontColor() {
+      const editor = document.getElementById('songLyricsEditor');
+      const hiddenColor = document.getElementById('lyricFontColorHidden');
+      const colorInput = document.getElementById('lyricFontColorInput');
+      if (hiddenColor) hiddenColor.value = '';
+      if (colorInput) colorInput.value = appState.isDarkMode ? '#f5efe6' : '#1f1b16';
+      if (editor) {
+        editor.style.color = '';
+        editor.focus();
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(editor);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand('foreColor', false, appState.isDarkMode ? '#f5efe6' : '#1f1b16');
+        selection.removeAllRanges();
+      }
+      syncLyricsEditorToHidden();
     }
 
     function closeSongFormModal() {
@@ -2239,12 +2472,18 @@
       event.preventDefault();
       if (!requireAdminAccess()) return;
 
+      syncLyricsEditorToHidden();
+
       const idVal = document.getElementById('editSongId').value.trim();
       const createdVal = document.getElementById('editSongCreatedAt').value.trim();
       const title = document.getElementById('songTitleInput').value.trim();
       const album = sanitizeAlbumName(document.getElementById('songAlbumInput').value) || 'Tanpa Album';
       const letter = document.getElementById('songLetterSelect').value || extractFirstLetter(title);
-      const lyrics = document.getElementById('songLyricsInput').value.trim();
+      const editor = document.getElementById('songLyricsEditor');
+      const lyrics = (editor ? editor.innerText : document.getElementById('songLyricsInput').value).trim();
+      const lyricsHtml = editor ? sanitizeRichLyricHtml(editor.innerHTML) : '';
+      const fontFamily = document.getElementById('lyricFontFamilyHidden').value || 'Lora, Georgia, serif';
+      const fontColor = document.getElementById('lyricFontColorHidden').value || '';
       const errEl = document.getElementById('songFormError');
 
       if (!title || !lyrics) {
@@ -2263,6 +2502,9 @@
             album,
             letter,
             lyrics,
+            lyricsHtml,
+            fontFamily,
+            fontColor,
             createdAt: createdVal || appState.songs[idx].createdAt || now,
             updatedAt: now
           };
@@ -2278,6 +2520,9 @@
           album,
           letter,
           lyrics,
+          lyricsHtml,
+          fontFamily,
+          fontColor,
           createdAt: now,
           updatedAt: now
         };
