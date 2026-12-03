@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEBEK — Omah Gubug</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif']
+          },
+          colors: {
+            archive: {
+              bg: 'var(--bg-main)',
+              paper: 'var(--bg-paper)',
+              ink: 'var(--text-ink)',
+              muted: 'var(--text-muted)',
+              accent: 'var(--accent-primary)',
+              accentHover: 'var(--accent-hover)',
+              accentSoft: 'var(--accent-soft)',
+              line: 'var(--border-line)',
+              sage: 'var(--sage-primary)',
+              sageSoft: 'var(--sage-soft)'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-main: #f7f4ee;
+      --bg-paper: #fffdf9;
+      --text-ink: #1f1b16;
+      --text-muted: #6e6459;
+      --accent-primary: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fef3c7;
+      --border-line: #e6dfd3;
+      --sage-primary: #2f5d50;
+      --sage-soft: #e6f0ed;
+    }
+
+    html.dark {
+      --bg-main: #141210;
+      --bg-paper: #1e1b18;
+      --text-ink: #f5efe6;
+      --text-muted: #a69b8d;
+      --accent-primary: #d97706;
+      --accent-hover: #f59e0b;
+      --accent-soft: #3a2610;
+      --border-line: #322c26;
+      --sage-primary: #4d8b7a;
+      --sage-soft: #1b2f2a;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-ink);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .lyric-reader-text {
+      white-space: pre-line;
+      line-height: 1.85;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-archive-accentSoft selection:text-archive-accent">
+
+  <!-- ======================================================================= -->
+  <!-- 1. LAYAR LOGIN                                                          -->
+  <!-- ======================================================================= -->
+  <div id="loginGateScreen" class="min-h-screen flex items-center justify-center p-4 bg-archive-bg">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-xl p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div id="loginLogoContainer" class="w-20 h-20 mx-auto rounded-2xl bg-archive-accent text-white font-extrabold text-2xl flex items-center justify-center shadow-md overflow-hidden">
+          K
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-archive-ink leading-snug">
+          <span class="block">Kumpulan Lirik Lagu</span>
+          <span class="block">Koes Plus &amp; Koes Bersaudara</span>
+        </h1>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label for="loginUsernameInput" class="block text-xs font-bold uppercase tracking-wider text-archive-ink mb-1.5">
+            Username
+          </label>
+          <input
+            type="text"
+            id="loginUsernameInput"
+            autocomplete="username"
+            placeholder="Masukkan username"
+            class="w-full px-4 py-3 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+        </div>
+
+        <div>
+          <label for="loginPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-archive-ink mb-1.5">
+            Password
+          </label>
+          <input
+            type="password"
+            id="loginPasswordInput"
+            autocomplete="current-password"
+            placeholder="Masukkan password"
+            class="w-full px-4 py-3 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+        </div>
+
+        <p id="loginErrorMsg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="submit"
+            id="loginSubmitBtn"
+            class="flex-1 py-3 px-4 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-sm font-extrabold shadow-md transition-colors"
+          >
+            Masuk
+          </button>
+
+          <button
+            type="button"
+            id="demoUserFillBtn"
+            onclick="fillDemoUserCredentials()"
+            title="Isi kredensial akun demo (120 detik)"
+            class="py-3 px-3 rounded-xl border border-archive-sage bg-archive-sageSoft hover:bg-archive-sage hover:text-white text-archive-sage text-xs font-bold transition-colors shrink-0"
+          >
+            Demo
+          </button>
+        </div>
+      </form>
+
+      <div class="pt-3 border-t border-archive-line text-center text-[11px] text-archive-muted space-y-0.5">
+        <p class="font-bold text-archive-accent">by@kebek</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 2. SHELL UTAMA APLIKASI                                                  -->
+  <!-- ======================================================================= -->
+  <div id="mainAppShell" class="hidden min-h-screen flex flex-col pb-24">
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 bg-archive-paper/95 backdrop-blur-md border-b border-archive-line">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <button type="button" onclick="openHomeView()" class="flex items-center gap-3 text-left min-w-0">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold text-archive-ink truncate">Selamat Datang</h1>
+              <span
+                id="activeRoleBadge"
+                class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-archive-accentSoft text-archive-accent uppercase"
+              >
+                USER
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-archive-muted">
+              <span id="loggedInUserLabel" class="font-bold text-archive-ink truncate">Pengguna</span>
+              <span id="demoSessionTimerBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 font-extrabold tabular-nums">
+                Demo: 02:00
+              </span>
+              <span>•</span>
+              <span id="syncHeaderBadge" class="inline-flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span id="syncHeaderBadgeText">Siap</span>
+              </span>
+            </div>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="toggleDayNightMode()"
+            title="Mode Siang / Malam"
+            class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink text-xs font-bold"
+          >
+            🌓
+          </button>
+
+          <button
+            type="button"
+            onclick="logoutSession()"
+            title="Keluar Sesi"
+            class="px-3 py-2 rounded-xl border border-pink-300 bg-pink-50 hover:bg-pink-100 hover:border-pink-400 text-xs font-bold text-pink-700 dark:bg-pink-950/50 dark:border-pink-800 dark:text-pink-300 dark:hover:bg-pink-900/60 transition-colors"
+          >
+            Keluar
+          </button>
+
+          <div class="pl-2 border-l border-archive-line flex flex-nowrap items-center justify-end gap-1.5 sm:gap-2 text-right whitespace-nowrap">
+          <div class="pl-2 border-l border-archive-line flex flex-col items-end justify-center text-right whitespace-nowrap leading-tight">
+            <span id="headerClockTime" class="text-[11px] sm:text-xs font-extrabold text-archive-ink tabular-nums">00:00:00 WIB</span>
+            <span id="headerClockDate" class="text-[10px] sm:text-[11px] font-medium text-archive-muted">-</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 pt-5">
+      <div class="space-y-5">
+        <!-- BAR PENCARIAN & STATUS -->
+        <div class="bg-archive-paper border border-archive-line rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-2xs">
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-archive-muted text-sm">🔍</span>
+            <input
+              type="text"
+              id="songSearchInput"
+              oninput="handleSearchInput(this.value)"
+              placeholder="Cari judul lagu, potongan lirik, atau nama album..."
+              class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+            />
+            <button
+              type="button"
+              id="clearSearchBtn"
+              onclick="clearSearchInput()"
+              class="hidden absolute right-3 text-xs font-bold text-archive-muted hover:text-archive-ink px-1.5 py-0.5"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="activeViewHeading" class="text-base sm:text-lg font-extrabold text-archive-ink">Beranda — Abjad & Album</h2>
+              <p id="activeViewSubheading" class="text-xs text-archive-muted">Pilih huruf abjad A–Z atau album untuk membuka daftar lagu</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-archive-bg border border-archive-line text-archive-ink">
+                Total: <span id="homeTotalSongsCount" class="text-archive-accent">0</span> Lagu
+              </span>
+            </div>
+          </div>
+
+          <div id="activeFilterPills" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <!-- VIEW 1: BERANDA (ABJAD + ALBUM) -->
+        <section id="homeDirectoryView" class="space-y-6">
+          <div class="bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-archive-muted">Indeks Abjad A–Z</h3>
+              <button type="button" onclick="selectAllSongs()" class="text-xs font-bold text-archive-accent hover:underline">
+                Lihat Semua Lagu →
+              </button>
+            </div>
+            <div id="homeAlphabetGrid" class="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-13 gap-2"></div>
+          </div>
+
+          <div class="bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-archive-muted">Koleksi Album</h3>
+            </div>
+            <div id="berandaAlbumGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: DIREKTORI ABJAD -->
+        <section id="alphabetDirectoryView" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-archive-muted">Pilih Huruf Awal Judul Lagu</h3>
+          <div id="directoryAlphabetGrid" class="grid grid-cols-5 sm:grid-cols-9 md:grid-cols-13 gap-2"></div>
+        </section>
+
+        <!-- VIEW 3: DIREKTORI ALBUM -->
+        <section id="albumDirectoryView" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-archive-muted">Daftar Semua Album</h3>
+            <button
+              type="button"
+              data-admin-only="true"
+              onclick="openAddAlbumModal()"
+              class="px-3 py-1.5 rounded-xl bg-archive-accent text-white text-xs font-bold hover:bg-archive-accentHover"
+            >
+              + Tambah Album
+            </button>
+          </div>
+          <div id="homeAlbumGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+        </section>
+
+        <!-- VIEW 4: DAFTAR LAGU -->
+        <section id="songListSection" class="hidden space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <p id="songListSummaryText" class="text-xs font-bold text-archive-muted">Menampilkan 0 lagu</p>
+          </div>
+
+          <div id="songCardsContainer" class="space-y-2.5"></div>
+
+          <div id="emptySongState" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-8 text-center space-y-3">
+            <p class="text-sm font-bold text-archive-ink">Belum ada lagu yang cocok dengan filter ini.</p>
+            <p class="text-xs text-archive-muted">Coba ubah kata kunci pencarian atau pilih kategori lain.</p>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button
+                type="button"
+                onclick="resetAllFilters()"
+                class="px-4 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold text-archive-ink hover:border-archive-accent"
+              >
+                Reset Filter
+              </button>
+              <button
+                type="button"
+                data-admin-only="true"
+                onclick="openAddSongModal()"
+                class="px-4 py-2 rounded-xl bg-archive-accent text-white text-xs font-bold hover:bg-archive-accentHover"
+              >
+                + Tambah Lagu
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- CATATAN FOOTER APLIKASI -->
+        <footer class="pt-4 pb-6 border-t border-archive-line text-center text-[11px] text-archive-muted space-y-1">
+          <p class="font-bold text-archive-accent">by@kebek</p>
+        </footer>
+      </div>
+    </main>
+
+    <!-- POPOVER PENGATURAN (KHUSUS ADMIN) -->
+    <div
+      id="bottomPopoverDrawer"
+      class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-4 space-y-3"
+    >
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <div>
+          <h3 class="text-sm font-extrabold text-archive-ink">Pengaturan & Sinkronisasi Cloud</h3>
+          <p id="storageSyncLabel" class="text-[11px] text-archive-muted">Mode Penyimpanan</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeBottomPopover()"
+          class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink hover:bg-archive-bg"
+          aria-label="Tutup"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button
+          type="button"
+          onclick="closeBottomPopover(); openAddSongModal();"
+          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink"
+        >
+          + Tambah Lagu
+        </button>
+        <button
+          type="button"
+          onclick="closeBottomPopover(); openAddAlbumModal();"
+          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink"
+        >
+          + Tambah Album
+        </button>
+        <button
+          type="button"
+          onclick="closeBottomPopover(); openChangeLogoModal();"
+          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink"
+        >
+          Ganti Logo Login
+        </button>
+        <button
+          type="button"
+          onclick="closeBottomPopover(); openCloudSyncModal();"
+          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink"
+        >
+          Link WebApp & Sheet
+        </button>
+        <button
+          type="button"
+          onclick="closeBottomPopover(); openUserManagementModal('user');"
+          class="col-span-2 p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink"
+        >
+          + Tambah User
+        </button>
+        <button
+          type="button"
+          onclick="closeBottomPopover(); openDeleteAlbumModal();"
+          class="p-2.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-left font-bold text-red-700"
+        >
+          Hapus Album
+        </button>
+        <button
+          type="button"
+          onclick="closeBottomPopover(); openDeleteSongSelectModal();"
+          class="p-2.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-left font-bold text-red-700"
+        >
+          Hapus Lagu
+        </button>
+      </div>
+    </div>
+
+    <!-- BAR NAVIGASI BAWAH -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-archive-paper/95 backdrop-blur-md border-t border-archive-line">
+      <div class="max-w-5xl mx-auto px-2 py-2 grid grid-cols-5 gap-1 text-[11px] font-bold">
+        <button
+          type="button"
+          id="navHomeBtn"
+          onclick="closeBottomPopover(); openHomeView();"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors"
+        >
+          <span class="text-sm">🏠</span>
+          <span>Beranda</span>
+        </button>
+        <button
+          type="button"
+          id="navAllSongsBtn"
+          onclick="closeBottomPopover(); selectAllSongs();"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors"
+        >
+          <span class="text-sm">🎵</span>
+          <span>Semua Lagu</span>
+        </button>
+        <button
+          type="button"
+          id="navAlphabetBtn"
+          onclick="closeBottomPopover(); openAlphabetDirectoryView();"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors"
+        >
+          <span class="text-sm">🔤</span>
+          <span>Abjad</span>
+        </button>
+        <button
+          type="button"
+          id="navAlbumBtn"
+          onclick="closeBottomPopover(); openAlbumDirectoryView();"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors"
+        >
+          <span class="text-sm">💿</span>
+          <span>Album</span>
+        </button>
+        <button
+          type="button"
+          id="navSettingsToggle"
+          onclick="handleSettingsNavClick()"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-archive-muted hover:text-archive-accent transition-colors"
+        >
+          <span class="text-sm">⚙️</span>
+          <span>Pengaturan</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 3. OVERLAY PEMBACA LIRIK LAYAR PENUH                                    -->
+  <!-- ======================================================================= -->
+  <div id="lyricReaderOverlay" class="hidden fixed inset-0 z-50 bg-archive-bg flex flex-col">
+    <div class="border-b border-archive-line bg-archive-paper px-4 py-3 flex items-center justify-between gap-3">
+      <button
+        type="button"
+        onclick="closeLyricReader()"
+        title="Kembali"
+        aria-label="Kembali"
+        class="p-2.5 rounded-xl border border-emerald-300 bg-emerald-100 hover:bg-emerald-200 hover:border-emerald-400 text-sm font-extrabold text-emerald-800 dark:bg-emerald-900/50 dark:border-emerald-700 dark:text-emerald-200 dark:hover:bg-emerald-800/60 shrink-0 transition-colors"
+      >
+        ←
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0 ml-auto">
+        <!-- TOMBOL FONT BESAR & FONT KECIL SEJAJAR -->
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            onclick="adjustLyricFontSize(-2)"
+            title="Perkecil Teks Lirik"
+            class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink"
+          >
+            A-
+          </button>
+          <button
+            type="button"
+            onclick="adjustLyricFontSize(2)"
+            title="Perbesar Teks Lirik"
+            class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink"
+          >
+            A+
+          </button>
+        </div>
+
+        <!-- ICON MODE GELAP / TERANG -->
+        <button
+          type="button"
+          onclick="toggleDayNightMode()"
+          title="Mode Siang / Malam"
+          class="p-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink text-xs font-bold shrink-0"
+        >
+          🌓
+        </button>
+
+        <!-- JAM, HARI DAN TANGGAL DI POJOK KANAN ATAS -->
+        <div class="pl-2 border-l border-archive-line flex flex-col items-end justify-center text-right whitespace-nowrap leading-tight">
+          <p id="readerClockTime" class="text-[11px] sm:text-xs font-extrabold text-archive-ink tabular-nums">00:00:00 WIB</p>
+          <p id="readerClockDate" class="text-[10px] sm:text-[11px] font-medium text-archive-muted">-</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-4 py-6">
+      <div class="max-w-3xl mx-auto bg-archive-paper border border-archive-line rounded-3xl p-5 sm:p-8 shadow-xs space-y-6">
+        <div class="pb-4 border-b border-archive-line flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1 text-left">
+            <h2 id="readerSongTitle" class="text-lg sm:text-2xl font-extrabold text-archive-ink uppercase">Judul Lagu</h2>
+          </div>
+          <span id="readerAlbumBadge" class="inline-block px-3.5 py-1.5 rounded-xl border border-sky-300 bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:border-sky-700 dark:text-sky-200 text-xs font-extrabold max-w-[200px] truncate shrink-0">Album</span>
+        </div>
+        <div id="readerLyricBody" class="lyric-reader-text font-serif text-archive-ink" style="font-size: 18px;"></div>
+        <div class="pt-4 border-t border-archive-line flex flex-col items-center gap-2 text-[11px]">
+          <p class="font-bold text-archive-accent">by@kebek</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT LAGU (KHUSUS ADMIN) -->
+  <div id="songFormModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-archive-line pb-3">
+        <h3 id="songModalTitle" class="text-base font-extrabold text-archive-ink">Tambah Lagu Baru</h3>
+        <button type="button" onclick="closeSongFormModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
+      </div>
+
+      <form onsubmit="handleSaveSongSubmit(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editSongId" value="" />
+        <input type="hidden" id="editSongCreatedAt" value="" />
+
+        <div>
+          <label for="songTitleInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Judul Lagu *</label>
+          <input
+            type="text"
+            id="songTitleInput"
+            oninput="handleSongTitleAutoLetter(this.value)"
+            placeholder="Contoh: Kolam Susu"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2">
+            <label for="songAlbumInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Album</label>
+            <input
+              type="text"
+              id="songAlbumInput"
+              list="albumSuggestionsList"
+              placeholder="Contoh: Vol. 8"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+            />
+            <datalist id="albumSuggestionsList"></datalist>
+          </div>
+
+          <div>
+            <label for="songLetterSelect" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Abjad</label>
+            <select
+              id="songLetterSelect"
+              onchange="appState.manualLetterOverride = true;"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm font-bold text-archive-ink focus:outline-none focus:border-archive-accent"
+            ></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="songLyricsInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Lirik Lagu *</label>
+          <textarea
+            id="songLyricsInput"
+            rows="7"
+            placeholder="Tulis lirik lagu di sini..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          ></textarea>
+        </div>
+
+        <p id="songFormError" class="hidden text-xs font-semibold text-red-600"></p>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeSongFormModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan Lagu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH ALBUM (KHUSUS ADMIN) -->
+  <div id="addAlbumModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-3">
+        <h3 class="text-base font-extrabold text-archive-ink">Tambah Album Baru</h3>
+        <button type="button" onclick="closeAddAlbumModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
+      </div>
+
+      <form onsubmit="handleSaveAlbumSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label for="newAlbumNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Album *</label>
+          <input
+            type="text"
+            id="newAlbumNameInput"
+            placeholder="Contoh: Vol. 10"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+        </div>
+
+        <p id="addAlbumError" class="hidden text-xs font-semibold text-red-600"></p>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeAddAlbumModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan Album</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MANAJEMEN USER (KHUSUS ADMIN) -->
+  <div id="userManagementModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-archive-line pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-archive-ink">Kelola Akun Pengguna</h3>
+          <p class="text-[11px] text-archive-muted">Khusus Admin: tambahkan akun User atau Admin baru ke Sheet Users</p>
+        </div>
+        <button type="button" onclick="closeUserManagementModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
+      </div>
+
+      <form onsubmit="handleAddAdminUserSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label for="newUserRoleSelect" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Role Akun *</label>
+          <select
+            id="newUserRoleSelect"
+            onchange="syncAddUserSubmitButtonLabel()"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm font-bold text-archive-ink focus:outline-none focus:border-archive-accent"
+          >
+            <option value="user">User (Baca & Cari Lirik)</option>
+            <option value="admin">Admin (Akses Penuh Kelola Data)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="newUserDisplayNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Tampilan</label>
+          <input
+            type="text"
+            id="newUserDisplayNameInput"
+            placeholder="Contoh: Anggota Omah Gubug"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="newUsernameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Username *</label>
+            <input
+              type="text"
+              id="newUsernameInput"
+              placeholder="Username baru"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+            />
+          </div>
+          <div>
+            <label for="newUserPasswordInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Password *</label>
+            <input
+              type="password"
+              id="newUserPasswordInput"
+              placeholder="Password baru"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+            />
+          </div>
+        </div>
+
+        <p id="addUserFormError" class="hidden text-xs font-semibold text-red-600"></p>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeUserManagementModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Tutup</button>
+          <button type="submit" id="addUserSubmitBtn" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan User</button>
+        </div>
+      </form>
+
+      <div class="border-t border-archive-line pt-3 space-y-2">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-archive-muted">Daftar Akun Tersimpan</p>
+        <div id="registeredUsersList" class="max-h-36 overflow-y-auto space-y-1.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HAPUS ALBUM (KHUSUS ADMIN) -->
+  <div id="deleteAlbumModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-3">
+        <h3 class="text-base font-extrabold text-archive-ink">Hapus Album</h3>
+        <button type="button" onclick="closeDeleteAlbumModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <p class="text-archive-muted">
+          Album yang dihapus akan dihilangkan dari daftar album, dan lagu di dalamnya akan dipindahkan ke <span class="font-bold text-archive-ink">Tanpa Album</span>.
+        </p>
+        <div>
+          <label for="deleteAlbumSelect" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Pilih Album</label>
+          <input
+            type="text"
+            id="deleteAlbumSearchInput"
+            oninput="filterDeleteAlbumOptions(this.value)"
+            placeholder="Ketik nama album untuk mencari cepat..."
+            class="w-full px-3.5 py-2 mb-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+          <select
+            id="deleteAlbumSelect"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm font-bold text-archive-ink focus:outline-none focus:border-archive-accent"
+          ></select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeDeleteAlbumModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Batal</button>
+        <button type="button" onclick="confirmDeleteAlbum()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Hapus Album</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PILIH & HAPUS LAGU (KHUSUS ADMIN) -->
+  <div id="deleteSongSelectModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-3">
+        <h3 class="text-base font-extrabold text-archive-ink">Hapus Lagu</h3>
+        <button type="button" onclick="closeDeleteSongSelectModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <p class="text-archive-muted">
+          Pilih lagu yang ingin dihapus secara permanen dari arsip lirik.
+        </p>
+        <div>
+          <label for="deleteSongDropdown" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Pilih Lagu</label>
+          <input
+            type="text"
+            id="deleteSongSearchInput"
+            oninput="filterDeleteSongOptions(this.value)"
+            placeholder="Ketik judul atau album lagu untuk mencari cepat..."
+            class="w-full px-3.5 py-2 mb-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+          <select
+            id="deleteSongDropdown"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm font-bold text-archive-ink focus:outline-none focus:border-archive-accent"
+          ></select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeDeleteSongSelectModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Batal</button>
+        <button type="button" onclick="confirmDeleteSongFromDropdown()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Hapus Lagu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL INFO GOOGLE SHEET OTOMATIS -->
+  <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-3">
+        <h3 class="text-base font-extrabold text-archive-ink">Koneksi WebApp Code.gs & Spreadsheet</h3>
+        <button type="button" onclick="closeCloudSyncModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
+      </div>
+      <p class="text-xs text-archive-muted">
+        Tempelkan link URL WebApp <code class="font-mono text-archive-ink">Code.gs</code> (<code class="font-mono">https://script.google.com/macros/s/.../exec</code>) yang sudah Anda deploy agar aplikasi langsung terhubung dengan Google Spreadsheet.
+      </p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="gasWebAppUrlInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">URL WebApp Code.gs (Hasil Deploy) *</label>
+          <input
+            type="url"
+            id="gasWebAppUrlInput"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+        </div>
+        <div>
+          <label for="gasEndpointInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Tautan Google Spreadsheet Aktif</label>
+          <input
+            type="text"
+            id="gasEndpointInput"
+            readonly
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-muted"
+          />
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+        <a
+          id="openSpreadsheetExternalBtn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden px-3.5 py-2 rounded-xl border border-archive-accent text-archive-accent text-xs font-bold hover:bg-archive-accentSoft"
+        >
+          Buka Sheet ↗
+        </a>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="resetGasWebAppEndpoint()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold text-archive-muted hover:text-archive-ink">Reset Link</button>
+          <button type="button" onclick="closeCloudSyncModal()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Batal</button>
+          <button type="button" onclick="saveGasWebAppEndpoint()" class="px-4 py-2 rounded-xl bg-archive-accent text-white text-xs font-bold hover:bg-archive-accentHover">Simpan & Hubungkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div
+    id="toastNotification"
+    class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 fixed bottom-20 right-4 z-[80] max-w-xs bg-archive-ink text-archive-bg text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"
+  ></div>
+
+  <script>
+    // =========================================================================
+    // [TEMPAT MENGISI LINK URL WEBAPP CODE.GS YANG SUDAH DI-DEPLOY]
+    // Ganti teks di dalam tanda kutip di bawah ini dengan URL WebApp Anda:
+    // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
+    // =========================================================================
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyho9l_oxwOEx8JDS1OtY7gYBRHOTDL-0yuJNuc6XJ04ufILKV-IhLzVODwO8Wx5Cog/exec';
+    // =========================================================================
+
+    const STORAGE_KEY_SONGS = 'kebek_songs_archive_v1';
+    const STORAGE_KEY_FONT_SIZE = 'kebek_lyric_font_size_v1';
+    const STORAGE_KEY_LOGO = 'kebek_app_logo_v1';
+    const STORAGE_KEY_DARK_MODE = 'kebek_dark_mode_v1';
+    const STORAGE_KEY_CUSTOM_ALBUMS = 'kebek_custom_albums_v1';
+    const STORAGE_KEY_AUTH_ROLE = 'kebek_auth_role_v1';
+    const STORAGE_KEY_AUTH_USER = 'kebek_auth_user_v1';
+    const STORAGE_KEY_SHEET_URL = 'kebek_auto_sheet_url_v1';
+    const STORAGE_KEY_GAS_WEBAPP_URL = 'kebek_gas_webapp_url_v1';
+    const STORAGE_KEY_USERS = 'kebek_local_users_v1';
+    const STORAGE_KEY_DEMO_EXPIRES_AT = 'kebek_demo_expires_at_v1';
+    const DEMO_DURATION_MS = 120 * 1000;
+    const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+    const DEFAULT_USERS = [
+      { username: 'admin', password: 'admin123', role: 'admin', displayName: 'Administrator' },
+      { username: 'user', password: 'user123', role: 'user', displayName: 'Pengguna Umum' },
+      { username: 'demo', password: 'demo123', role: 'user', displayName: 'Akun Demo' }
+    ];
+
+    const SEED_SONGS = [
+      {
+        id: 'WIB-20260101-090000-KP01',
+        title: 'Kolam Susu',
+        album: 'Vol. 8',
+        letter: 'K',
+        lyrics: 'Bukan lautan hanya kolam susu\nKail dan jalan cukup menghidupimu\nTiada badai tiada topan kau temui\nIkan dan udang menghampiri dirimu\n\nOrang bilang tanah kita tanah surga\nTongkat kayu dan batu jadi tanaman\nOrang bilang tanah kita tanah surga\nTongkat kayu dan batu jadi tanaman',
+        createdAt: '2026-01-01T09:00:00+07:00',
+        updatedAt: '2026-01-01T09:00:00+07:00'
+      },
+      {
+        id: 'WIB-20260101-090500-KP02',
+        title: 'Bujangan',
+        album: 'Vol. 9',
+        letter: 'B',
+        lyrics: 'Begini nasib jadi bujangan\nKe mana-mana asalkan suka\nTiada orang yang melarang\n\nHati senang walaupun tak punya uang\nHati senang walaupun tak punya uang',
+        createdAt: '2026-01-01T09:05:00+07:00',
+        updatedAt: '2026-01-01T09:05:00+07:00'
+      },
+      {
+        id: 'WIB-20260101-091000-KP03',
+        title: 'Diana',
+        album: 'Vol. 4',
+        letter: 'D',
+        lyrics: 'Di gunung tinggi kutemui\nGadis manis putri paman petani\nCantik menarik menawan hati\nDiana namanya manja sekali\n\nDiana kekasihku\nBilang pada orang tuamu\nCincin permata yang jeli itu\nTanda kasih sayang untukmu',
+        createdAt: '2026-01-01T09:10:00+07:00',
+        updatedAt: '2026-01-01T09:10:00+07:00'
+      },
+      {
+        id: 'WIB-20260101-091500-KP04',
+        title: 'Kembali ke Jakarta',
+        album: 'Vol. 1',
+        letter: 'K',
+        lyrics: 'Di sana rumahku dalam kabut biru\nHatiku sedih di hari Minggu\nDi sana kasihku berdiri menunggu\nDi batas waktu yang telah tertentu\n\nKe Jakarta aku kan kembali\nWalaupun apa yang kan terjadi',
+        createdAt: '2026-01-01T09:15:00+07:00',
+        updatedAt: '2026-01-01T09:15:00+07:00'
+      },
+      {
+        id: 'WIB-20260101-092000-KP05',
+        title: 'Nusantara I',
+        album: 'Vol. 5',
+        letter: 'N',
+        lyrics: 'Hutan rimba lautan luas\nMembentang di khatulistiwa\nNusantara indah permai\nNusantara yang kucinta\n\nNusantara kita semua\nNusantara bahagia',
+        createdAt: '2026-01-01T09:20:00+07:00',
+        updatedAt: '2026-01-01T09:20:00+07:00'
+      }
+    ];
+
+    let appState = {
+      songs: [],
+      customAlbums: [],
+      users: [...DEFAULT_USERS],
+      activeView: 'home', // 'home' | 'alphabet' | 'album' | 'songs'
+      selectedLetter: null,
+      selectedAlbum: null,
+      searchQuery: '',
+      lyricFontSize: 18,
+      isDarkMode: false,
+      appLogo: 'K',
+      authRole: null,
+      authUserName: '',
+      spreadsheetUrl: '',
+      manualLetterOverride: false,
+      isDemoSession: false,
+      demoExpiresAt: 0
+    };
+
+    let activeReaderSongId = null;
+    let pendingDeleteSongId = null;
+    let toastTimer = null;
+    let demoCountdownInterval = null;
+
+    function isGasInternalRuntime() {
+      return typeof google !== 'undefined' && google && google.script && google.script.run;
+    }
+
+    function getConfiguredGasWebAppUrl() {
+      let savedCustomUrl = '';
+      try {
+        savedCustomUrl = String(localStorage.getItem(STORAGE_KEY_GAS_WEBAPP_URL) || '').trim();
+      } catch (e) {
+        console.error(e);
+      }
+      if (savedCustomUrl && savedCustomUrl.startsWith('http')) {
+        return savedCustomUrl;
+      }
+
+      const url = String(GAS_WEBAPP_URL || '').trim();
+      if (!url || url.includes('PASTE_DEPLOYMENT_ID_ANDA_DI_SINI')) {
+        return '';
+      }
+      return url;
+    }
+
+    function isAdminUser() {
+      return appState.authRole === 'admin';
+    }
+
+    function requireAdminAccess() {
+      if (!isAdminUser()) {
+        showToast('Akses terbatas: hanya Admin yang dapat mengubah data.');
+        return false;
+      }
+      return true;
+    }
+
+    function getNowWIBIso() {
+      const now = new Date();
+      const wibMs = now.getTime() + (7 * 60 * 60 * 1000);
+      return new Date(wibMs).toISOString().replace('Z', '+07:00');
+    }
+
+    function generateWIBId() {
+      const stamp = getNowWIBIso().replace(/[-:T]/g, '').slice(0, 14);
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+      return `WIB-${stamp}-${rand}`;
+    }
+
+    function sanitizeAlbumName(name) {
+      return String(name || '')
+        .replace(/\(\s*koes\s*plus\s*\)/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function extractFirstLetter(str) {
+      const clean = String(str || '').trim().toUpperCase();
+      const match = clean.match(/[A-Z]/);
+      return match ? match[0] : 'A';
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    // =========================================================================
+    // SINKRONISASI GOOGLE APPS SCRIPT (INTERNAL GAS & EXTERNAL WEBAPP URL)
+    // =========================================================================
+    function updateStorageStatusUI(customStatus) {
+      const badge = document.getElementById('syncHeaderBadge');
+      const badgeText = document.getElementById('syncHeaderBadgeText');
+      const syncLabel = document.getElementById('storageSyncLabel');
+
+      const hasGas = isGasInternalRuntime() || Boolean(getConfiguredGasWebAppUrl());
+      const label = customStatus || (hasGas ? 'Terhubung Google Sheet' : 'Mode Simulasi Lokal');
+
+      if (badge) {
+        badge.classList.remove('hidden');
+      }
+      if (badgeText) {
+        badgeText.textContent = label;
+      }
+      if (syncLabel) {
+        syncLabel.textContent = hasGas
+          ? (appState.spreadsheetUrl ? `Cloud Aktif • ${appState.spreadsheetUrl}` : 'Cloud Aktif • Google Apps Script')
+          : 'Penyimpanan Lokal Browser (Simulasi)';
+      }
+    }
+
+    function applyServerDataPayload(data) {
+      if (!data || typeof data !== 'object') return;
+
+      if (data.spreadsheetUrl) {
+        appState.spreadsheetUrl = String(data.spreadsheetUrl).trim();
+        try {
+          localStorage.setItem(STORAGE_KEY_SHEET_URL, appState.spreadsheetUrl);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      if (Array.isArray(data.songs)) {
+        appState.songs = data.songs.map((s) => ({
+          id: String(s.id || generateWIBId()),
+          title: String(s.title || '').trim(),
+          album: sanitizeAlbumName(s.album) || 'Tanpa Album',
+          letter: extractFirstLetter(s.letter || s.title),
+          lyrics: String(s.lyrics || ''),
+          createdAt: String(s.createdAt || getNowWIBIso()),
+          updatedAt: String(s.updatedAt || getNowWIBIso())
+        }));
+        saveSongsToLocalStorage();
+      }
+
+      if (Array.isArray(data.albums)) {
+        const cleaned = data.albums
+          .map((a) => sanitizeAlbumName(a))
+          .filter((a) => a && a.toLowerCase() !== 'tanpa album');
+        appState.customAlbums = Array.from(new Set(cleaned));
+        saveCustomAlbumsToLocalStorage();
+      }
+
+      if (Array.isArray(data.users) && data.users.length > 0) {
+        const mergedUsers = [...appState.users];
+        data.users.forEach((srvUser) => {
+          const uname = String(srvUser.username || '').trim();
+          if (!uname) return;
+          const srvPass = String(srvUser.password || '').trim();
+          const idx = mergedUsers.findIndex((u) => u.username.toLowerCase() === uname.toLowerCase());
+          if (idx >= 0) {
+            mergedUsers[idx].role = String(srvUser.role || mergedUsers[idx].role).toLowerCase();
+            mergedUsers[idx].displayName = String(srvUser.displayName || mergedUsers[idx].displayName);
+            if (srvPass) {
+              mergedUsers[idx].password = srvPass;
+            }
+          } else {
+            mergedUsers.push({
+              username: uname,
+              password: srvPass,
+              role: String(srvUser.role || 'user').toLowerCase(),
+              displayName: String(srvUser.displayName || uname)
+            });
+          }
+        });
+        appState.users = mergedUsers;
+        saveUsersToLocalStorage();
+      }
+
+      if (data.config && typeof data.config === 'object' && data.config.logo) {
+        appState.appLogo = String(data.config.logo).trim() || 'K';
+        try {
+          localStorage.setItem(STORAGE_KEY_LOGO, appState.appLogo);
+        } catch (e) {
+          console.error(e);
+        }
+        renderAppLogo();
+      }
+
+      updateStorageStatusUI('Tersinkronisasi');
+      renderCurrentView();
+      renderRegisteredUsersList();
+    }
+
+    async function loadInitialDataFromServerIfAvailable() {
+      const sheetUrl = appState.spreadsheetUrl || '';
+
+      if (isGasInternalRuntime()) {
+        updateStorageStatusUI('Memuat Sheet...');
+        google.script.run
+          .withSuccessHandler((res) => {
+            applyServerDataPayload(res);
+          })
+          .withFailureHandler((err) => {
+            console.error(err);
+            updateStorageStatusUI('Gagal Muat Sheet');
+          })
+          .getAllData(sheetUrl);
+        return;
+      }
+
+      const webAppUrl = getConfiguredGasWebAppUrl();
+      if (!webAppUrl) {
+        updateStorageStatusUI('Mode Simulasi Lokal');
+        return;
+      }
+
+      updateStorageStatusUI('Memuat Cloud...');
+      try {
+        const sep = webAppUrl.includes('?') ? '&' : '?';
+        const targetUrl = `${webAppUrl}${sep}action=data${sheetUrl ? `&sheetUrl=${encodeURIComponent(sheetUrl)}` : ''}`;
+        const response = await fetch(targetUrl, { method: 'GET' });
+        const json = await response.json();
+        if (json && json.status === 'ok' && json.data) {
+          applyServerDataPayload(json.data);
+        } else {
+          updateStorageStatusUI('Cloud Siap');
+        }
+      } catch (err) {
+        console.error('Gagal mengambil data dari WebApp Code.gs:', err);
+        updateStorageStatusUI('Offline / Lokal');
+      }
+    }
+
+    async function syncStateToServer() {
+      const payload = {
+        action: 'saveFullState',
+        sheetUrl: appState.spreadsheetUrl || '',
+        songs: appState.songs,
+        albums: getAllUniqueAlbums(),
+        config: {
+          logo: appState.appLogo
+        }
+      };
+
+      if (isGasInternalRuntime()) {
+        updateStorageStatusUI('Menyimpan ke Sheet...');
+        google.script.run
+          .withSuccessHandler((res) => {
+            applyServerDataPayload(res);
+          })
+          .withFailureHandler((err) => {
+            console.error(err);
+            updateStorageStatusUI('Gagal Simpan Sheet');
+            showToast('Gagal menyinkronkan ke Google Sheet.');
+          })
+          .saveFullState(payload, appState.spreadsheetUrl || '');
+        return;
+      }
+
+      const webAppUrl = getConfiguredGasWebAppUrl();
+      if (!webAppUrl) {
+        updateStorageStatusUI('Tersimpan Lokal');
+        return;
+      }
+
+      updateStorageStatusUI('Menyimpan Cloud...');
+      try {
+        const response = await fetch(webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await response.json();
+        if (json && json.status === 'ok' && json.data) {
+          applyServerDataPayload(json.data);
+        } else {
+          updateStorageStatusUI('Tersinkronisasi');
+        }
+      } catch (err) {
+        console.error('Gagal mengirim data ke WebApp Code.gs:', err);
+        updateStorageStatusUI('Tersimpan Lokal');
+      }
+    }
+
+    // =========================================================================
+    // PENYIMPANAN LOCALSTORAGE
+    // =========================================================================
+    function loadSongsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SONGS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            appState.songs = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      appState.songs = [...SEED_SONGS];
+      saveSongsToLocalStorage();
+    }
+
+    function saveSongsToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SONGS, JSON.stringify(appState.songs));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function loadCustomAlbumsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_ALBUMS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            appState.customAlbums = parsed;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function saveCustomAlbumsToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CUSTOM_ALBUMS, JSON.stringify(appState.customAlbums));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function loadUsersFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_USERS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            appState.users = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      appState.users = [...DEFAULT_USERS];
+      saveUsersToLocalStorage();
+    }
+
+    function saveUsersToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(appState.users));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function loadPreferencesFromStorage() {
+      try {
+        const savedFont = parseInt(localStorage.getItem(STORAGE_KEY_FONT_SIZE), 10);
+        if (!isNaN(savedFont) && savedFont >= 12 && savedFont <= 36) {
+          appState.lyricFontSize = savedFont;
+        }
+        const savedLogo = localStorage.getItem(STORAGE_KEY_LOGO);
+        if (savedLogo) appState.appLogo = savedLogo;
+
+        const savedDark = localStorage.getItem(STORAGE_KEY_DARK_MODE);
+        appState.isDarkMode = savedDark === 'true';
+
+        const savedSheetUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL);
+        if (savedSheetUrl) appState.spreadsheetUrl = savedSheetUrl;
+
+        const savedRole = localStorage.getItem(STORAGE_KEY_AUTH_ROLE);
+        if (savedRole === 'admin' || savedRole === 'user') {
+          appState.authRole = savedRole;
+        }
+
+        const savedUser = String(localStorage.getItem(STORAGE_KEY_AUTH_USER) || '').trim();
+        if (savedUser) {
+          appState.authUserName = savedUser;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function updateLoggedInUserHeader() {
+      const labelEl = document.getElementById('loggedInUserLabel');
+      if (!labelEl) return;
+      const displayLabel = appState.authUserName
+        ? appState.authUserName
+        : (appState.authRole === 'admin' ? 'Administrator' : 'Pengguna Umum');
+      labelEl.textContent = displayLabel;
+      updateDemoTimerBadgeUI();
+    }
+
+    function formatDemoRemaining(remainingMs) {
+      const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs = String(totalSec % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function updateDemoTimerBadgeUI() {
+      const badge = document.getElementById('demoSessionTimerBadge');
+      if (!badge) return;
+      if (appState.isDemoSession && appState.demoExpiresAt > 0) {
+        const remaining = Math.max(0, appState.demoExpiresAt - Date.now());
+        badge.textContent = `Demo: ${formatDemoRemaining(remaining)}`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function clearDemoSessionTimer() {
+      if (demoCountdownInterval) {
+        clearInterval(demoCountdownInterval);
+        demoCountdownInterval = null;
+      }
+      appState.isDemoSession = false;
+      appState.demoExpiresAt = 0;
+      try {
+        localStorage.removeItem(STORAGE_KEY_DEMO_EXPIRES_AT);
+      } catch (e) {
+        console.error(e);
+      }
+      updateDemoTimerBadgeUI();
+    }
+
+    function startDemoSessionTimer(expiresAtMs) {
+      clearDemoSessionTimer();
+      appState.isDemoSession = true;
+      appState.demoExpiresAt = Number(expiresAtMs) || (Date.now() + DEMO_DURATION_MS);
+      try {
+        localStorage.setItem(STORAGE_KEY_DEMO_EXPIRES_AT, String(appState.demoExpiresAt));
+      } catch (e) {
+        console.error(e);
+      }
+      updateDemoTimerBadgeUI();
+
+      demoCountdownInterval = setInterval(() => {
+        const remaining = appState.demoExpiresAt - Date.now();
+        if (remaining <= 0) {
+          clearDemoSessionTimer();
+          logoutSession('Waktu akun demo 2 menit telah habis. Silakan masuk kembali.');
+          return;
+        }
+        updateDemoTimerBadgeUI();
+      }, 1000);
+    }
+
+    function fillDemoUserCredentials() {
+      const usernameInp = document.getElementById('loginUsernameInput');
+      const passwordInp = document.getElementById('loginPasswordInput');
+      const errEl = document.getElementById('loginErrorMsg');
+
+      if (usernameInp) usernameInp.value = 'demo';
+      if (passwordInp) passwordInp.value = 'demo123';
+      if (errEl) errEl.classList.add('hidden');
+      showToast('Kredensial akun demo (demo / demo123) terisi. Klik "Masuk".');
+    }
+
+    // =========================================================================
+    // AUTENTIKASI & ROLE (ADMIN / USER)
+    // =========================================================================
+    function applyRolePermissionsUI() {
+      const adminOnlyEls = document.querySelectorAll('[data-admin-only="true"]');
+      adminOnlyEls.forEach((el) => {
+        if (isAdminUser()) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      const roleBadge = document.getElementById('activeRoleBadge');
+      if (roleBadge) {
+        roleBadge.textContent = isAdminUser() ? 'ADMIN' : 'USER';
+      }
+
+      const settingsBtn = document.getElementById('navSettingsToggle');
+      if (settingsBtn) {
+        if (isAdminUser()) {
+          settingsBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+          settingsBtn.title = 'Pengaturan & Cloud (Admin)';
+        } else {
+          settingsBtn.classList.add('opacity-40', 'cursor-not-allowed');
+          settingsBtn.title = 'Pengaturan hanya untuk Admin';
+        }
+      }
+    }
+
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const usernameInp = document.getElementById('loginUsernameInput');
+      const passwordInp = document.getElementById('loginPasswordInput');
+      const errEl = document.getElementById('loginErrorMsg');
+      const submitBtn = document.getElementById('loginSubmitBtn');
+
+      const username = String(usernameInp ? usernameInp.value : '').trim();
+      const password = String(passwordInp ? passwordInp.value : '').trim();
+
+      if (!username || !password) {
+        if (errEl) {
+          errEl.textContent = 'Username dan password wajib diisi.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (errEl) errEl.classList.add('hidden');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Memeriksa akun...';
+      }
+
+      const finishLogin = (role, displayName, loginUsername) => {
+        const normalizedRole = role === 'admin' ? 'admin' : 'user';
+        const activeUsername = String(loginUsername || username || '').trim().toLowerCase();
+        const resolvedName = String(displayName || loginUsername || username || '').trim();
+        const isDemoAccount = normalizedRole === 'user' && activeUsername === 'demo';
+
+        appState.authRole = normalizedRole;
+        appState.authUserName = resolvedName;
+        try {
+          localStorage.setItem(STORAGE_KEY_AUTH_ROLE, appState.authRole);
+          localStorage.setItem(STORAGE_KEY_AUTH_USER, appState.authUserName);
+        } catch (e) {
+          console.error(e);
+        }
+
+        if (isDemoAccount) {
+          startDemoSessionTimer(Date.now() + DEMO_DURATION_MS);
+        } else {
+          clearDemoSessionTimer();
+        }
+
+        const loginGate = document.getElementById('loginGateScreen');
+        const mainShell = document.getElementById('mainAppShell');
+        if (loginGate) loginGate.classList.add('hidden');
+        if (mainShell) mainShell.classList.remove('hidden');
+
+        updateLoggedInUserHeader();
+        applyRolePermissionsUI();
+        openHomeView();
+        loadInitialDataFromServerIfAvailable();
+        showToast(
+          isDemoAccount
+            ? `Selamat datang, ${resolvedName}! Batas waktu sesi demo 120 detik.`
+            : `Selamat datang, ${resolvedName}!`
+        );
+      };
+
+      const resetBtn = () => {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Masuk';
+        }
+      };
+
+      if (isGasInternalRuntime()) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            resetBtn();
+            if (res && res.status === 'ok' && res.user) {
+              finishLogin(res.user.role, res.user.displayName, res.user.username || username);
+            } else {
+              verifyLocalFallbackLogin(username, password, finishLogin, errEl);
+            }
+          })
+          .withFailureHandler(() => {
+            resetBtn();
+            verifyLocalFallbackLogin(username, password, finishLogin, errEl);
+          })
+          .verifyLogin(username, password, appState.spreadsheetUrl || '');
+        return;
+      }
+
+      const webAppUrl = getConfiguredGasWebAppUrl();
+      if (webAppUrl) {
+        fetch(webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'verifyLogin',
+            username,
+            password,
+            sheetUrl: appState.spreadsheetUrl || ''
+          })
+        })
+          .then((resp) => resp.json())
+          .then((res) => {
+            resetBtn();
+            if (res && res.status === 'ok' && res.user) {
+              finishLogin(res.user.role, res.user.displayName, res.user.username || username);
+            } else {
+              verifyLocalFallbackLogin(username, password, finishLogin, errEl);
+            }
+          })
+          .catch((err) => {
+            console.warn('Fallback ke autentikasi lokal:', err);
+            resetBtn();
+            verifyLocalFallbackLogin(username, password, finishLogin, errEl);
+          });
+        return;
+      }
+
+      resetBtn();
+      verifyLocalFallbackLogin(username, password, finishLogin, errEl);
+    }
+
+    function verifyLocalFallbackLogin(username, password, finishLogin, errEl) {
+      const found = appState.users.find(
+        (u) => u.username.toLowerCase() === username.toLowerCase() && String(u.password || '') === password
+      );
+      if (found) {
+        finishLogin(found.role, found.displayName, found.username);
+      } else if (errEl) {
+        errEl.textContent = 'Username atau password tidak sesuai.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function logoutSession(customMessage) {
+      clearDemoSessionTimer();
+      appState.authRole = null;
+      appState.authUserName = '';
+      try {
+        localStorage.removeItem(STORAGE_KEY_AUTH_ROLE);
+        localStorage.removeItem(STORAGE_KEY_AUTH_USER);
+      } catch (e) {
+        console.error(e);
+      }
+      closeBottomPopover();
+      closeLyricReader();
+      const loginGate = document.getElementById('loginGateScreen');
+      const mainShell = document.getElementById('mainAppShell');
+      if (mainShell) mainShell.classList.add('hidden');
+      if (loginGate) loginGate.classList.remove('hidden');
+      showToast(customMessage || 'Anda telah keluar dari sesi.');
+    }
+
+    // =========================================================================
+    // MANAJEMEN USER (KHUSUS ADMIN)
+    // =========================================================================
+    function syncAddUserSubmitButtonLabel() {
+      const roleSelect = document.getElementById('newUserRoleSelect');
+      const btn = document.getElementById('addUserSubmitBtn');
+      if (!roleSelect || !btn) return;
+      btn.textContent = roleSelect.value === 'admin' ? 'Simpan Admin' : 'Simpan User';
+    }
+
+    function openUserManagementModal(defaultRole) {
+      if (!requireAdminAccess()) return;
+      const roleSelect = document.getElementById('newUserRoleSelect');
+      const nameInp = document.getElementById('newUserDisplayNameInput');
+      const userInp = document.getElementById('newUsernameInput');
+      const passInp = document.getElementById('newUserPasswordInput');
+      const errEl = document.getElementById('addUserFormError');
+
+      if (roleSelect) roleSelect.value = defaultRole === 'admin' ? 'admin' : 'user';
+      if (nameInp) nameInp.value = '';
+      if (userInp) userInp.value = '';
+      if (passInp) passInp.value = '';
+      if (errEl) errEl.classList.add('hidden');
+
+      syncAddUserSubmitButtonLabel();
+      renderRegisteredUsersList();
+
+      const modal = document.getElementById('userManagementModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeUserManagementModal() {
+      const modal = document.getElementById('userManagementModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function renderRegisteredUsersList() {
+      const container = document.getElementById('registeredUsersList');
+      if (!container) return;
+      container.innerHTML = appState.users
+        .map(
+          (u) => `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl border border-archive-line bg-archive-bg">
+            <div>
+              <p class="font-bold text-archive-ink">${escapeHtml(u.displayName || u.username)}</p>
+              <p class="text-[11px] text-archive-muted">@${escapeHtml(u.username)}</p>
+            </div>
+            <span class="uppercase text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+              u.role === 'admin'
+                ? 'bg-archive-accentSoft text-archive-accent'
+                : 'bg-archive-sageSoft text-archive-sage'
+            }">${escapeHtml(u.role)}</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function handleAddAdminUserSubmit(event) {
+      event.preventDefault();
+      if (!requireAdminAccess()) return;
+
+      const roleSelect = document.getElementById('newUserRoleSelect');
+      const nameInp = document.getElementById('newUserDisplayNameInput');
+      const userInp = document.getElementById('newUsernameInput');
+      const passInp = document.getElementById('newUserPasswordInput');
+      const errEl = document.getElementById('addUserFormError');
+
+      const role = roleSelect && roleSelect.value === 'admin' ? 'admin' : 'user';
+      const displayName = String(nameInp ? nameInp.value : '').trim();
+      const username = String(userInp ? userInp.value : '').trim();
+      const password = String(passInp ? passInp.value : '').trim();
+
+      if (!username || !password) {
+        if (errEl) {
+          errEl.textContent = 'Username dan password wajib diisi.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const duplicate = appState.users.some(
+        (u) => u.username.toLowerCase() === username.toLowerCase()
+      );
+      if (duplicate) {
+        if (errEl) {
+          errEl.textContent = 'Username tersebut sudah terdaftar.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (errEl) errEl.classList.add('hidden');
+
+      const newUserObj = {
+        username,
+        password,
+        role,
+        displayName: displayName || username
+      };
+
+      const completeLocalAdd = () => {
+        appState.users.push(newUserObj);
+        saveUsersToLocalStorage();
+        renderRegisteredUsersList();
+        if (nameInp) nameInp.value = '';
+        if (userInp) userInp.value = '';
+        if (passInp) passInp.value = '';
+        showToast(`Akun ${role.toUpperCase()} "${username}" berhasil ditambahkan.`);
+      };
+
+      if (isGasInternalRuntime()) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.status === 'ok' && res.data) {
+              applyServerDataPayload(res.data);
+            } else {
+              completeLocalAdd();
+            }
+            if (nameInp) nameInp.value = '';
+            if (userInp) userInp.value = '';
+            if (passInp) passInp.value = '';
+            showToast(`Akun ${role.toUpperCase()} "${username}" tersimpan.`);
+          })
+          .withFailureHandler((err) => {
+            console.error(err);
+            completeLocalAdd();
+          })
+          .addAdminUser(newUserObj, appState.spreadsheetUrl || '', appState.authRole);
+        return;
+      }
+
+      const webAppUrl = getConfiguredGasWebAppUrl();
+      if (webAppUrl) {
+        fetch(webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'addAdminUser',
+            user: newUserObj,
+            role: appState.authRole,
+            sheetUrl: appState.spreadsheetUrl || ''
+          })
+        })
+          .then((resp) => resp.json())
+          .then((res) => {
+            if (res && res.status === 'ok' && res.data) {
+              applyServerDataPayload(res.data);
+            } else {
+              completeLocalAdd();
+            }
+            if (nameInp) nameInp.value = '';
+            if (userInp) userInp.value = '';
+            if (passInp) passInp.value = '';
+            showToast(`Akun ${role.toUpperCase()} "${username}" tersimpan.`);
+          })
+          .catch((err) => {
+            console.error(err);
+            completeLocalAdd();
+          });
+        return;
+      }
+
+      completeLocalAdd();
+    }
+
+    // =========================================================================
+    // NAVIGASI, FILTER, PENCARIAN & RENDER TAMPILAN
+    // =========================================================================
+    function getAllUniqueAlbums() {
+      const map = new Map();
+      appState.songs.forEach((s) => {
+        const clean = sanitizeAlbumName(s.album);
+        if (clean && clean.toLowerCase() !== 'tanpa album') {
+          map.set(clean.toLowerCase(), clean);
+        }
+      });
+      appState.customAlbums.forEach((a) => {
+        const clean = sanitizeAlbumName(a);
+        if (clean && clean.toLowerCase() !== 'tanpa album') {
+          map.set(clean.toLowerCase(), clean);
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'id'));
+    }
+
+    function getFilteredSongs() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      return appState.songs
+        .filter((song) => {
+          if (appState.selectedLetter && song.letter !== appState.selectedLetter) {
+            return false;
+          }
+          if (appState.selectedAlbum) {
+            const albumClean = sanitizeAlbumName(song.album) || 'Tanpa Album';
+            if (albumClean.toLowerCase() !== appState.selectedAlbum.toLowerCase()) {
+              return false;
+            }
+          }
+          if (q) {
+            const hay = `${song.title} ${song.album} ${song.lyrics}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.title.localeCompare(b.title, 'id'));
+    }
+
+    function updateBottomNavActiveState() {
+      const map = {
+        home: 'navHomeBtn',
+        songs: 'navAllSongsBtn',
+        alphabet: 'navAlphabetBtn',
+        album: 'navAlbumBtn'
+      };
+      Object.entries(map).forEach(([viewKey, btnId]) => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        if (appState.activeView === viewKey) {
+          btn.classList.add('text-archive-accent', 'bg-archive-accentSoft');
+          btn.classList.remove('text-archive-muted');
+        } else {
+          btn.classList.remove('text-archive-accent', 'bg-archive-accentSoft');
+          btn.classList.add('text-archive-muted');
+        }
+      });
+    }
+
+    function openHomeView() {
+      appState.activeView = 'home';
+      appState.selectedLetter = null;
+      appState.selectedAlbum = null;
+      renderCurrentView();
+    }
+
+    function openAlphabetDirectoryView() {
+      appState.activeView = 'alphabet';
+      renderCurrentView();
+    }
+
+    function openAlbumDirectoryView() {
+      appState.activeView = 'album';
+      renderCurrentView();
+    }
+
+    function selectAllSongs() {
+      appState.activeView = 'songs';
+      appState.selectedLetter = null;
+      appState.selectedAlbum = null;
+      renderCurrentView();
+    }
+
+    function selectLetterFilter(letter) {
+      appState.activeView = 'songs';
+      appState.selectedLetter = letter;
+      appState.selectedAlbum = null;
+      renderCurrentView();
+    }
+
+    function selectAlbumFilter(albumName) {
+      appState.activeView = 'songs';
+      appState.selectedAlbum = albumName;
+      appState.selectedLetter = null;
+      renderCurrentView();
+    }
+
+    function handleSearchInput(val) {
+      appState.searchQuery = String(val || '');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', appState.searchQuery.trim() === '');
+      }
+      if (appState.searchQuery.trim() !== '') {
+        appState.activeView = 'songs';
+      }
+      renderCurrentView();
+    }
+
+    function clearSearchInput() {
+      const inp = document.getElementById('songSearchInput');
+      if (inp) inp.value = '';
+      handleSearchInput('');
+    }
+
+    function resetAllFilters() {
+      appState.selectedLetter = null;
+      appState.selectedAlbum = null;
+      clearSearchInput();
+      appState.activeView = 'songs';
+      renderCurrentView();
+    }
+
+    function renderAlphabetButtons(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const counts = {};
+      ALPHABET.forEach((l) => (counts[l] = 0));
+      appState.songs.forEach((s) => {
+        const l = extractFirstLetter(s.letter || s.title);
+        counts[l] = (counts[l] || 0) + 1;
+      });
+
+      container.innerHTML = ALPHABET.map((letter) => {
+        const count = counts[letter] || 0;
+        const isActive = appState.selectedLetter === letter;
+        return `
+          <button
+            type="button"
+            onclick="selectLetterFilter('${letter}')"
+            class="flex flex-col items-center justify-center p-2.5 rounded-xl border transition-all ${
+              isActive
+                ? 'border-archive-accent bg-archive-accent text-white shadow-xs'
+                : count > 0
+                  ? 'border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink'
+                  : 'border-archive-line/60 bg-archive-bg/40 text-archive-muted'
+            }"
+          >
+            <span class="text-sm font-extrabold">${letter}</span>
+            <span class="text-[10px] ${isActive ? 'text-white/90' : 'text-archive-muted'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAlbumCards(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const albums = getAllUniqueAlbums();
+      const hasUnassigned = appState.songs.some(
+        (s) => (sanitizeAlbumName(s.album) || 'Tanpa Album').toLowerCase() === 'tanpa album'
+      );
+      const displayAlbums = hasUnassigned ? [...albums, 'Tanpa Album'] : albums;
+
+      if (displayAlbums.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-xs text-archive-muted py-4 text-center">Belum ada album tersimpan.</p>`;
+        return;
+      }
+
+      container.innerHTML = displayAlbums
+        .map((albumName) => {
+          const count = appState.songs.filter(
+            (s) => (sanitizeAlbumName(s.album) || 'Tanpa Album').toLowerCase() === albumName.toLowerCase()
+          ).length;
+          const safeAlbum = escapeHtml(albumName);
+          const encodedAlbum = encodeURIComponent(albumName);
+
+          return `
+            <div class="group flex items-center justify-between gap-2 p-3.5 rounded-2xl border border-archive-line bg-archive-bg hover:border-archive-accent transition-colors">
+              <button
+                type="button"
+                onclick="selectAlbumFilter(decodeURIComponent('${encodedAlbum}'))"
+                class="flex-1 text-left min-w-0"
+              >
+                <p class="text-sm font-extrabold text-archive-ink group-hover:text-archive-accent truncate">${safeAlbum}</p>
+                <p class="text-[11px] text-archive-muted">${count} lagu</p>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderSongList() {
+      const list = getFilteredSongs();
+      const container = document.getElementById('songCardsContainer');
+      const emptyState = document.getElementById('emptySongState');
+      const summaryText = document.getElementById('songListSummaryText');
+
+      if (summaryText) {
+        summaryText.textContent = `Menampilkan ${list.length} lagu`;
+      }
+
+      if (!container || !emptyState) return;
+
+      if (list.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = list
+        .map((song) => {
+          const previewLine = String(song.lyrics || '')
+            .split('\n')
+            .map((l) => l.trim())
+            .find((l) => l.length > 0) || '';
+          const safeId = escapeHtml(song.id);
+
+          return `
+            <div class="bg-archive-paper border border-archive-line hover:border-archive-accent rounded-2xl p-4 flex items-center justify-between gap-3 transition-colors shadow-2xs">
+              <button
+                type="button"
+                onclick="openLyricReader('${safeId}')"
+                class="flex-1 min-w-0 text-left space-y-1"
+              >
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-extrabold text-archive-ink truncate">${escapeHtml(song.title)}</h3>
+                </div>
+                <div class="flex items-center gap-2 text-[11px] text-archive-muted">
+                  <span class="px-2 py-0.5 rounded-md bg-archive-sageSoft text-archive-sage font-semibold shrink-0">
+                    ${escapeHtml(song.album || 'Tanpa Album')}
+                  </span>
+                  <span class="truncate">${escapeHtml(previewLine)}</span>
+                </div>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderCurrentView() {
+      const homeView = document.getElementById('homeDirectoryView');
+      const alphaView = document.getElementById('alphabetDirectoryView');
+      const albumView = document.getElementById('albumDirectoryView');
+      const songSection = document.getElementById('songListSection');
+      const heading = document.getElementById('activeViewHeading');
+      const subheading = document.getElementById('activeViewSubheading');
+      const pills = document.getElementById('activeFilterPills');
+      const totalCountEl = document.getElementById('homeTotalSongsCount');
+
+      if (totalCountEl) totalCountEl.textContent = String(appState.songs.length);
+
+      if (homeView) homeView.classList.add('hidden');
+      if (alphaView) alphaView.classList.add('hidden');
+      if (albumView) albumView.classList.add('hidden');
+      if (songSection) songSection.classList.add('hidden');
+
+      if (pills) {
+        const activePills = [];
+        if (appState.selectedLetter) {
+          activePills.push(`<span class="px-2.5 py-1 rounded-full bg-archive-accentSoft text-archive-accent text-xs font-bold">Abjad: ${escapeHtml(appState.selectedLetter)}</span>`);
+        }
+        if (appState.selectedAlbum) {
+          activePills.push(`<span class="px-2.5 py-1 rounded-full bg-archive-sageSoft text-archive-sage text-xs font-bold">Album: ${escapeHtml(appState.selectedAlbum)}</span>`);
+        }
+        if (appState.selectedLetter || appState.selectedAlbum || appState.searchQuery.trim()) {
+          activePills.push(`<button type="button" onclick="resetAllFilters()" class="px-2.5 py-1 rounded-full border border-archive-line bg-archive-paper text-xs font-bold text-archive-ink hover:border-archive-accent">Reset ✕</button>`);
+        }
+        pills.innerHTML = activePills.join('');
+      }
+
+      if (appState.activeView === 'home') {
+        if (homeView) homeView.classList.remove('hidden');
+        if (heading) heading.textContent = 'Beranda — Abjad & Album';
+        if (subheading) subheading.textContent = 'Pilih huruf abjad A–Z atau album untuk membuka daftar lagu';
+        renderAlphabetButtons('homeAlphabetGrid');
+        renderAlbumCards('berandaAlbumGrid');
+      } else if (appState.activeView === 'alphabet') {
+        if (alphaView) alphaView.classList.remove('hidden');
+        if (heading) heading.textContent = 'Indeks Abjad A–Z';
+        if (subheading) subheading.textContent = 'Ketuk huruf untuk menampilkan lagu berawalan huruf tersebut';
+        renderAlphabetButtons('directoryAlphabetGrid');
+      } else if (appState.activeView === 'album') {
+        if (albumView) albumView.classList.remove('hidden');
+        if (heading) heading.textContent = 'Koleksi Album';
+        if (subheading) subheading.textContent = 'Pilih album untuk menelusuri seluruh lagu di dalamnya';
+        renderAlbumCards('homeAlbumGrid');
+      } else {
+        if (songSection) songSection.classList.remove('hidden');
+        if (heading && subheading) {
+          if (appState.selectedLetter) {
+            heading.textContent = `Daftar Lagu — Abjad "${appState.selectedLetter}"`;
+            subheading.textContent = 'Ketuk judul lagu untuk membuka pembaca lirik layar penuh';
+          } else if (appState.selectedAlbum) {
+            heading.textContent = `Album — ${appState.selectedAlbum}`;
+            subheading.textContent = 'Daftar lagu dalam album terpilih';
+          } else if (appState.searchQuery.trim()) {
+            heading.textContent = `Hasil Pencarian "${appState.searchQuery.trim()}"`;
+            subheading.textContent = 'Menampilkan lagu yang cocok dengan kata kunci';
+          } else {
+            heading.textContent = 'Semua Daftar Lagu';
+            subheading.textContent = 'Urutan abjad A–Z seluruh koleksi lirik';
+          }
+        }
+        renderSongList();
+      }
+
+      updateBottomNavActiveState();
+      applyRolePermissionsUI();
+    }
+
+    // =========================================================================
+    // PEMBACA LIRIK LAYAR PENUH
+    // =========================================================================
+    function openLyricReader(songId) {
+      const song = appState.songs.find((s) => s.id === songId);
+      if (!song) return;
+      activeReaderSongId = song.id;
+
+      const albumBadge = document.getElementById('readerAlbumBadge');
+      const titleEl = document.getElementById('readerSongTitle');
+      const lyricBody = document.getElementById('readerLyricBody');
+      const overlay = document.getElementById('lyricReaderOverlay');
+
+      if (albumBadge) albumBadge.textContent = song.album || 'Tanpa Album';
+      if (titleEl) titleEl.textContent = String(song.title || '').toUpperCase();
+
+      if (lyricBody) {
+        lyricBody.textContent = song.lyrics;
+        lyricBody.style.fontSize = `${appState.lyricFontSize}px`;
+      }
+
+      if (overlay) overlay.classList.remove('hidden');
+      applyRolePermissionsUI();
+    }
+
+    function closeLyricReader() {
+      activeReaderSongId = null;
+      const overlay = document.getElementById('lyricReaderOverlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function adjustLyricFontSize(delta) {
+      appState.lyricFontSize = Math.min(36, Math.max(12, appState.lyricFontSize + delta));
+      const lyricBody = document.getElementById('readerLyricBody');
+      if (lyricBody) {
+        lyricBody.style.fontSize = `${appState.lyricFontSize}px`;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY_FONT_SIZE, String(appState.lyricFontSize));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // =========================================================================
+    // CRUD LAGU & ALBUM (KHUSUS ADMIN + SINKRON CLOUD)
+    // =========================================================================
+    function initAlphabetSelectOptions() {
+      const sel = document.getElementById('songLetterSelect');
+      if (!sel) return;
+      sel.innerHTML = ALPHABET.map((l) => `<option value="${l}">${l}</option>`).join('');
+    }
+
+    function updateAlbumDatalist() {
+      const datalist = document.getElementById('albumSuggestionsList');
+      if (!datalist) return;
+      datalist.innerHTML = getAllUniqueAlbums()
+        .map((a) => `<option value="${escapeHtml(a)}"></option>`)
+        .join('');
+    }
+
+    function handleSongTitleAutoLetter(titleVal) {
+      if (appState.manualLetterOverride) return;
+      const sel = document.getElementById('songLetterSelect');
+      if (sel) {
+        sel.value = extractFirstLetter(titleVal);
+      }
+    }
+
+    function openAddSongModal() {
+      if (!requireAdminAccess()) return;
+      appState.manualLetterOverride = false;
+      updateAlbumDatalist();
+
+      document.getElementById('songModalTitle').textContent = 'Tambah Lagu Baru';
+      document.getElementById('editSongId').value = '';
+      document.getElementById('editSongCreatedAt').value = '';
+      document.getElementById('songTitleInput').value = '';
+      document.getElementById('songAlbumInput').value = appState.selectedAlbum && appState.selectedAlbum !== 'Tanpa Album' ? appState.selectedAlbum : '';
+      document.getElementById('songLetterSelect').value = appState.selectedLetter || 'A';
+      document.getElementById('songLyricsInput').value = '';
+      document.getElementById('songFormError').classList.add('hidden');
+
+      const modal = document.getElementById('songFormModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditSongModal(songId) {
+      if (!requireAdminAccess()) return;
+      const song = appState.songs.find((s) => s.id === songId);
+      if (!song) return;
+
+      appState.manualLetterOverride = true;
+      updateAlbumDatalist();
+
+      document.getElementById('songModalTitle').textContent = 'Edit Lagu';
+      document.getElementById('editSongId').value = song.id;
+      document.getElementById('editSongCreatedAt').value = song.createdAt || '';
+      document.getElementById('songTitleInput').value = song.title;
+      document.getElementById('songAlbumInput').value = song.album === 'Tanpa Album' ? '' : song.album;
+      document.getElementById('songLetterSelect').value = song.letter || extractFirstLetter(song.title);
+      document.getElementById('songLyricsInput').value = song.lyrics;
+      document.getElementById('songFormError').classList.add('hidden');
+
+      const modal = document.getElementById('songFormModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSongFormModal() {
+      const modal = document.getElementById('songFormModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveSongSubmit(event) {
+      event.preventDefault();
+      if (!requireAdminAccess()) return;
+
+      const idVal = document.getElementById('editSongId').value.trim();
+      const createdVal = document.getElementById('editSongCreatedAt').value.trim();
+      const title = document.getElementById('songTitleInput').value.trim();
+      const album = sanitizeAlbumName(document.getElementById('songAlbumInput').value) || 'Tanpa Album';
+      const letter = document.getElementById('songLetterSelect').value || extractFirstLetter(title);
+      const lyrics = document.getElementById('songLyricsInput').value.trim();
+      const errEl = document.getElementById('songFormError');
+
+      if (!title || !lyrics) {
+        errEl.textContent = 'Judul lagu dan lirik lagu wajib diisi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const now = getNowWIBIso();
+      if (idVal) {
+        const idx = appState.songs.findIndex((s) => s.id === idVal);
+        if (idx >= 0) {
+          appState.songs[idx] = {
+            ...appState.songs[idx],
+            title,
+            album,
+            letter,
+            lyrics,
+            createdAt: createdVal || appState.songs[idx].createdAt || now,
+            updatedAt: now
+          };
+        }
+        if (activeReaderSongId === idVal) {
+          openLyricReader(idVal);
+        }
+        showToast('Perubahan lagu disimpan.');
+      } else {
+        const newSong = {
+          id: generateWIBId(),
+          title,
+          album,
+          letter,
+          lyrics,
+          createdAt: now,
+          updatedAt: now
+        };
+        appState.songs.unshift(newSong);
+        showToast('Lagu baru berhasil ditambahkan.');
+      }
+
+      if (album.toLowerCase() !== 'tanpa album' && !appState.customAlbums.some((a) => a.toLowerCase() === album.toLowerCase())) {
+        appState.customAlbums.push(album);
+        saveCustomAlbumsToLocalStorage();
+      }
+
+      saveSongsToLocalStorage();
+      closeSongFormModal();
+      renderCurrentView();
+      syncStateToServer();
+    }
+
+    function openAddAlbumModal() {
+      if (!requireAdminAccess()) return;
+      document.getElementById('newAlbumNameInput').value = '';
+      document.getElementById('addAlbumError').classList.add('hidden');
+      const modal = document.getElementById('addAlbumModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddAlbumModal() {
+      const modal = document.getElementById('addAlbumModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveAlbumSubmit(event) {
+      event.preventDefault();
+      if (!requireAdminAccess()) return;
+      const rawName = document.getElementById('newAlbumNameInput').value;
+      const cleanName = sanitizeAlbumName(rawName);
+      const errEl = document.getElementById('addAlbumError');
+
+      if (!cleanName || cleanName.toLowerCase() === 'tanpa album') {
+        errEl.textContent = 'Masukkan nama album yang valid.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const exists = getAllUniqueAlbums().some((a) => a.toLowerCase() === cleanName.toLowerCase());
+      if (exists) {
+        errEl.textContent = 'Nama album tersebut sudah ada.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      appState.customAlbums.push(cleanName);
+      saveCustomAlbumsToLocalStorage();
+      closeAddAlbumModal();
+      renderCurrentView();
+      showToast(`Album "${cleanName}" ditambahkan.`);
+      syncStateToServer();
+    }
+
+    function openEditAlbumModal(originalName) {
+      if (!requireAdminAccess()) return;
+      document.getElementById('editAlbumOriginalName').value = originalName;
+      document.getElementById('editAlbumNewNameInput').value = originalName;
+      document.getElementById('editAlbumError').classList.add('hidden');
+      const modal = document.getElementById('editAlbumModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditAlbumModal() {
+      const modal = document.getElementById('editAlbumModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveEditAlbumSubmit(event) {
+      event.preventDefault();
+      if (!requireAdminAccess()) return;
+      const orig = document.getElementById('editAlbumOriginalName').value;
+      const nextName = sanitizeAlbumName(document.getElementById('editAlbumNewNameInput').value);
+      const errEl = document.getElementById('editAlbumError');
+
+      if (!nextName || nextName.toLowerCase() === 'tanpa album') {
+        errEl.textContent = 'Nama album baru tidak valid.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      appState.songs.forEach((s) => {
+        if (sanitizeAlbumName(s.album).toLowerCase() === orig.toLowerCase()) {
+          s.album = nextName;
+          s.updatedAt = getNowWIBIso();
+        }
+      });
+      appState.customAlbums = appState.customAlbums.filter((a) => a.toLowerCase() !== orig.toLowerCase());
+      if (!appState.customAlbums.some((a) => a.toLowerCase() === nextName.toLowerCase()) && nextName.toLowerCase() !== 'tanpa album') {
+        appState.customAlbums.push(nextName);
+      }
+      if (appState.selectedAlbum && appState.selectedAlbum.toLowerCase() === orig.toLowerCase()) {
+        appState.selectedAlbum = nextName;
+      }
+
+      saveSongsToLocalStorage();
+      saveCustomAlbumsToLocalStorage();
+      closeEditAlbumModal();
+      renderCurrentView();
+      showToast(`Album "${nextName}" diperbarui.`);
+      syncStateToServer();
+    }
+
+    function populateDeleteAlbumOptions(query) {
+      const sel = document.getElementById('deleteAlbumSelect');
+      if (!sel) return;
+      const q = String(query || '').trim().toLowerCase();
+      const albums = getAllUniqueAlbums().filter((a) => !q || a.toLowerCase().includes(q));
+      if (albums.length === 0) {
+        sel.innerHTML = `<option value="">-- Album tidak ditemukan --</option>`;
+        return;
+      }
+      sel.innerHTML = albums.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+    }
+
+    function filterDeleteAlbumOptions(query) {
+      populateDeleteAlbumOptions(query);
+    }
+
+    function openDeleteAlbumModal() {
+      if (!requireAdminAccess()) return;
+      const albums = getAllUniqueAlbums();
+      if (albums.length === 0) {
+        showToast('Tidak ada album yang dapat dihapus.');
+        return;
+      }
+      const searchInp = document.getElementById('deleteAlbumSearchInput');
+      if (searchInp) searchInp.value = '';
+      populateDeleteAlbumOptions('');
+      const modal = document.getElementById('deleteAlbumModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteAlbumModal() {
+      const modal = document.getElementById('deleteAlbumModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmDeleteAlbum() {
+      if (!requireAdminAccess()) return;
+      const target = document.getElementById('deleteAlbumSelect').value;
+      if (!target) return;
+
+      appState.songs.forEach((s) => {
+        if (sanitizeAlbumName(s.album).toLowerCase() === target.toLowerCase()) {
+          s.album = 'Tanpa Album';
+          s.updatedAt = getNowWIBIso();
+        }
+      });
+      appState.customAlbums = appState.customAlbums.filter((a) => a.toLowerCase() !== target.toLowerCase());
+      if (appState.selectedAlbum && appState.selectedAlbum.toLowerCase() === target.toLowerCase()) {
+        appState.selectedAlbum = null;
+      }
+
+      saveSongsToLocalStorage();
+      saveCustomAlbumsToLocalStorage();
+      closeDeleteAlbumModal();
+      renderCurrentView();
+      showToast(`Album "${target}" dihapus.`);
+      syncStateToServer();
+    }
+
+    function openDeleteConfirmModal(songId) {
+      if (!requireAdminAccess()) return;
+      const song = appState.songs.find((s) => s.id === songId);
+      if (!song) return;
+      pendingDeleteSongId = song.id;
+      const titleEl = document.getElementById('deleteTargetSongTitle');
+      if (titleEl) titleEl.textContent = song.title;
+      const modal = document.getElementById('deleteConfirmModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function populateDeleteSongOptions(query) {
+      const sel = document.getElementById('deleteSongDropdown');
+      if (!sel) return;
+      const q = String(query || '').trim().toLowerCase();
+      const sorted = [...appState.songs]
+        .sort((a, b) => a.title.localeCompare(b.title, 'id'))
+        .filter((s) => {
+          if (!q) return true;
+          const title = String(s.title || '').toLowerCase();
+          const album = String(s.album || '').toLowerCase();
+          return title.includes(q) || album.includes(q);
+        });
+
+      if (sorted.length === 0) {
+        sel.innerHTML = `<option value="">-- Lagu tidak ditemukan --</option>`;
+        return;
+      }
+
+      sel.innerHTML = sorted
+        .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)} (${escapeHtml(s.album)})</option>`)
+        .join('');
+    }
+
+    function filterDeleteSongOptions(query) {
+      populateDeleteSongOptions(query);
+    }
+
+    function openDeleteSongSelectModal() {
+      if (!requireAdminAccess()) return;
+      if (appState.songs.length === 0) {
+        showToast('Daftar lagu masih kosong.');
+        return;
+      }
+      const searchInp = document.getElementById('deleteSongSearchInput');
+      if (searchInp) searchInp.value = '';
+      populateDeleteSongOptions('');
+      const modal = document.getElementById('deleteSongSelectModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteSongSelectModal() {
+      const modal = document.getElementById('deleteSongSelectModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmDeleteSongFromDropdown() {
+      if (!requireAdminAccess()) return;
+      const targetId = document.getElementById('deleteSongDropdown').value;
+      if (!targetId) return;
+      appState.songs = appState.songs.filter((s) => s.id !== targetId);
+      saveSongsToLocalStorage();
+      closeDeleteSongSelectModal();
+      if (activeReaderSongId === targetId) {
+        closeLyricReader();
+      }
+      renderCurrentView();
+      showToast('Lagu berhasil dihapus.');
+      syncStateToServer();
+    }
+
+    // =========================================================================
+    // LOGO, TEMA SIANG/MALAM, POPOVER PENGATURAN & JAM HEADER
+    // =========================================================================
+    function renderAppLogo() {
+      const container = document.getElementById('loginLogoContainer');
+      if (!container) return;
+      const logoVal = String(appState.appLogo || 'K').trim();
+      if (logoVal.startsWith('http') || logoVal.startsWith('data:image')) {
+        container.innerHTML = `<img src="${escapeHtml(logoVal)}" alt="Logo Login" class="w-full h-full object-cover" onerror="this.parentElement.textContent='K'" />`;
+      } else {
+        container.textContent = logoVal.slice(0, 3) || 'K';
+      }
+    }
+
+    function openChangeLogoModal() {
+      if (!requireAdminAccess()) return;
+      const fileInp = document.getElementById('logoFileInput');
+      if (fileInp) fileInp.value = '';
+      const modal = document.getElementById('changeLogoModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeChangeLogoModal() {
+      const modal = document.getElementById('changeLogoModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveAppLogo() {
+      if (!requireAdminAccess()) return;
+      const fileInput = document.getElementById('logoFileInput');
+
+      if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+        showToast('Silakan pilih file gambar terlebih dahulu.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const imageDataUrl = String(ev.target.result || '');
+        if (!imageDataUrl) {
+          showToast('Gagal membaca file gambar.');
+          return;
+        }
+        appState.appLogo = imageDataUrl;
+        try {
+          localStorage.setItem(STORAGE_KEY_LOGO, appState.appLogo);
+        } catch (e) {
+          console.error(e);
+        }
+        renderAppLogo();
+        closeChangeLogoModal();
+        showToast('Logo halaman login diperbarui.');
+        syncStateToServer();
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function resetAppLogo() {
+      if (!requireAdminAccess()) return;
+      appState.appLogo = 'K';
+      try {
+        localStorage.setItem(STORAGE_KEY_LOGO, 'K');
+      } catch (e) {
+        console.error(e);
+      }
+      renderAppLogo();
+      closeChangeLogoModal();
+      showToast('Logo dikembalikan ke default.');
+      syncStateToServer();
+    }
+
+    function applyThemeModeUI() {
+      const htmlEl = document.documentElement;
+      if (appState.isDarkMode) {
+        htmlEl.classList.add('dark');
+      } else {
+        htmlEl.classList.remove('dark');
+      }
+    }
+
+    function toggleDayNightMode() {
+      appState.isDarkMode = !appState.isDarkMode;
+      try {
+        localStorage.setItem(STORAGE_KEY_DARK_MODE, String(appState.isDarkMode));
+      } catch (e) {
+        console.error(e);
+      }
+      applyThemeModeUI();
+    }
+
+    function handleSettingsNavClick() {
+      if (!requireAdminAccess()) return;
+      const drawer = document.getElementById('bottomPopoverDrawer');
+      if (!drawer) return;
+      drawer.classList.toggle('hidden');
+      updateStorageStatusUI();
+    }
+
+    function closeBottomPopover() {
+      const drawer = document.getElementById('bottomPopoverDrawer');
+      if (drawer) drawer.classList.add('hidden');
+    }
+
+    function openCloudSyncModal() {
+      if (!requireAdminAccess()) return;
+      const gasUrlInp = document.getElementById('gasWebAppUrlInput');
+      const inp = document.getElementById('gasEndpointInput');
+      const linkBtn = document.getElementById('openSpreadsheetExternalBtn');
+      const activeGasUrl = getConfiguredGasWebAppUrl();
+      if (gasUrlInp) gasUrlInp.value = activeGasUrl;
+
+      const url = appState.spreadsheetUrl || (activeGasUrl ? 'Otomatis dibuat oleh Code.gs saat sinkronisasi' : 'Belum terhubung ke Google Spreadsheet');
+      if (inp) inp.value = url;
+      if (linkBtn) {
+        if (appState.spreadsheetUrl && appState.spreadsheetUrl.startsWith('http')) {
+          linkBtn.href = appState.spreadsheetUrl;
+          linkBtn.classList.remove('hidden');
+        } else {
+          linkBtn.classList.add('hidden');
+        }
+      }
+      const modal = document.getElementById('cloudSyncModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCloudSyncModal() {
+      const modal = document.getElementById('cloudSyncModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveGasWebAppEndpoint() {
+      if (!requireAdminAccess()) return;
+      const gasUrlInp = document.getElementById('gasWebAppUrlInput');
+      const rawUrl = String(gasUrlInp ? gasUrlInp.value : '').trim();
+
+      if (!rawUrl || !rawUrl.startsWith('https://script.google.com/')) {
+        showToast('Masukkan link WebApp Google Apps Script yang valid (https://script.google.com/.../exec).');
+        return;
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY_GAS_WEBAPP_URL, rawUrl);
+      } catch (e) {
+        console.error(e);
+      }
+
+      closeCloudSyncModal();
+      updateStorageStatusUI('Menghubungkan...');
+      showToast('Link WebApp Code.gs disimpan. Menyinkronkan data...');
+      loadInitialDataFromServerIfAvailable();
+    }
+
+    function resetGasWebAppEndpoint() {
+      if (!requireAdminAccess()) return;
+      try {
+        localStorage.removeItem(STORAGE_KEY_GAS_WEBAPP_URL);
+      } catch (e) {
+        console.error(e);
+      }
+      const gasUrlInp = document.getElementById('gasWebAppUrlInput');
+      if (gasUrlInp) gasUrlInp.value = getConfiguredGasWebAppUrl();
+      updateStorageStatusUI();
+      showToast('Link WebApp Code.gs direset.');
+    }
+
+    function updateHeaderClock() {
+      const now = new Date();
+      const timeStr = `${now.toLocaleTimeString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      })} WIB`;
+      const dateStr = now.toLocaleDateString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+
+      const hTime = document.getElementById('headerClockTime');
+      const hDate = document.getElementById('headerClockDate');
+      const rTime = document.getElementById('readerClockTime');
+      const rDate = document.getElementById('readerClockDate');
+
+      if (hTime) hTime.textContent = timeStr;
+      if (hDate) hDate.textContent = dateStr;
+      if (rTime) rTime.textContent = timeStr;
+      if (rDate) rDate.textContent = dateStr;
+    }
+
+    function startHeaderClock() {
+      updateHeaderClock();
+      setInterval(updateHeaderClock, 1000);
+    }
+
+    function initApp() {
+      loadPreferencesFromStorage();
+      loadSongsFromStorage();
+      loadCustomAlbumsFromStorage();
+      loadUsersFromStorage();
+
+      applyThemeModeUI();
+      renderAppLogo();
+      initAlphabetSelectOptions();
+      startHeaderClock();
+
+      const loginGate = document.getElementById('loginGateScreen');
+      const mainShell = document.getElementById('mainAppShell');
+
+      if (appState.authRole === 'admin' || appState.authRole === 'user') {
+        let restoredDemoExpiresAt = 0;
+        try {
+          restoredDemoExpiresAt = parseInt(localStorage.getItem(STORAGE_KEY_DEMO_EXPIRES_AT) || '0', 10);
+        } catch (e) {
+          console.error(e);
+        }
+
+        if (appState.authRole === 'user' && appState.authUserName.toLowerCase() === 'akun demo' && restoredDemoExpiresAt > 0) {
+          if (Date.now() >= restoredDemoExpiresAt) {
+            logoutSession('Waktu akun demo 120 detik telah habis. Silakan masuk kembali.');
+            return;
+          }
+          startDemoSessionTimer(restoredDemoExpiresAt);
+        }
+
+        if (loginGate) loginGate.classList.add('hidden');
+        if (mainShell) mainShell.classList.remove('hidden');
+        updateLoggedInUserHeader();
+        applyRolePermissionsUI();
+        openHomeView();
+        loadInitialDataFromServerIfAvailable();
+      } else {
+        if (loginGate) loginGate.classList.remove('hidden');
+        if (mainShell) mainShell.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
