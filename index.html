@@ -193,12 +193,16 @@
             type="button"
             onclick="logoutSession()"
             title="Keluar Sesi"
-            class="px-3 py-2 rounded-xl border border-pink-300 bg-pink-50 hover:bg-pink-100 hover:border-pink-400 text-xs font-bold text-pink-700 dark:bg-pink-950/50 dark:border-pink-800 dark:text-pink-300 dark:hover:bg-pink-900/60 transition-colors"
+            aria-label="Keluar Sesi"
+            class="p-2.5 rounded-xl border border-pink-300 bg-pink-50 hover:bg-pink-100 hover:border-pink-400 text-pink-700 dark:bg-pink-950/50 dark:border-pink-800 dark:text-pink-300 dark:hover:bg-pink-900/60 transition-colors flex items-center justify-center"
           >
-            Keluar
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
           </button>
 
-          <div class="pl-2 border-l border-archive-line flex flex-nowrap items-center justify-end gap-1.5 sm:gap-2 text-right whitespace-nowrap">
           <div class="pl-2 border-l border-archive-line flex flex-col items-end justify-center text-right whitespace-nowrap leading-tight">
             <span id="headerClockTime" class="text-[11px] sm:text-xs font-extrabold text-archive-ink tabular-nums">00:00:00 WIB</span>
             <span id="headerClockDate" class="text-[10px] sm:text-[11px] font-medium text-archive-muted">-</span>
