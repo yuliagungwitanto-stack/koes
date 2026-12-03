@@ -176,36 +176,36 @@
                 <span id="syncHeaderBadgeText">Siap</span>
               </span>
             </div>
-          </div>
-        </button>
+        <div id="qrisBarcodeDisplayBox" class="w-full max-w-[240px] mx-auto bg-white p-2 rounded-2xl border border-archive-line shadow-2xs flex items-center justify-center overflow-hidden">
+          <img
+            id="qrisBarcodeImage"
+            src=""
+            alt="Barcode QRIS Pembayaran"
+            class="hidden w-48 h-48 object-contain"
+          />
+          <div id="qrisDefaultPlaceholderSvg" class="w-full bg-white text-slate-900 rounded-xl border border-slate-200 p-2 space-y-1.5 relative overflow-hidden">
+            <div class="flex items-start justify-between gap-1.5 px-0.5">
+              <div class="text-left leading-none">
+                <div class="inline-flex items-center border-2 border-slate-900 px-1 py-0.5 font-black text-xs tracking-tighter text-slate-900">
+                  QRIS
+                </div>
+                <span class="block text-[7px] font-extrabold text-slate-900 mt-0.5">QR Code Standar</span>
+                <span class="block text-[7px] font-extrabold text-slate-900">Pembayaran Nasional</span>
+              </div>
+              <div class="text-right leading-none">
+                <div class="inline-block text-[10px] font-black tracking-tight text-sky-950">GPN</div>
+              </div>
+            </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onclick="toggleDayNightMode()"
-            title="Mode Siang / Malam"
-            class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink text-xs font-bold"
-          >
-            🌓
-          </button>
+            <div class="text-center leading-tight pt-0.5">
+              <p class="text-[10px] font-black text-slate-900 uppercase tracking-tight">KEBEK, DIGITAL &amp; KREATIF</p>
+              <p class="text-[8px] font-bold text-slate-800 mt-0.5">NMID: ID1026599884750</p>
+              <p class="text-[8px] font-extrabold text-slate-900 mt-0.5">A01</p>
+            </div>
 
-          <button
-            type="button"
-            onclick="logoutSession()"
-            title="Keluar Sesi"
-            aria-label="Keluar Sesi"
-            class="p-2.5 rounded-xl border border-pink-300 bg-pink-50 hover:bg-pink-100 hover:border-pink-400 text-pink-700 dark:bg-pink-950/50 dark:border-pink-800 dark:text-pink-300 dark:hover:bg-pink-900/60 transition-colors flex items-center justify-center"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-          </button>
+            <canvas id="qrisOfficialMatrixCanvas" width="174" height="174" class="w-40 h-40 mx-auto block bg-white"></canvas>
 
-          <div class="pl-2 border-l border-archive-line flex flex-col items-end justify-center text-right whitespace-nowrap leading-tight">
-            <span id="headerClockTime" class="text-[11px] sm:text-xs font-extrabold text-archive-ink tabular-nums">00:00:00 WIB</span>
-            <span id="headerClockDate" class="text-[10px] sm:text-[11px] font-medium text-archive-muted">-</span>
+            <p class="text-[7px] font-bold text-slate-800 text-center pt-0.5">Dicetak oleh: 93600914</p>
           </div>
         </div>
       </div>
@@ -1767,7 +1767,7 @@
           for (let c = 0; c < 7; c++) {
             const border = r === 0 || r === 6 || c === 0 || c === 6;
             const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            ctx.fillStyle = (border || inner) ? '#111827' : '#ffffff';
+            ctx.fillStyle = (border || inner) ? '#0f172a' : '#ffffff';
             ctx.fillRect(
               offset + (startC + c) * cell,
               offset + (startR + r) * cell,
@@ -1778,8 +1778,8 @@
         }
       };
 
-      // Seed deterministik dari NMID KEBEK, DIGITAL & KREATIF (ID1026599884750-A01-93600914)
-      const seedText = 'QRIS|KEBEK, DIGITAL & KREATIF|ID1026599884750|A01|93600914';
+      // Pola matriks QR yang rapat menyerupai barcode QRIS terlampir
+      const seedText = 'QRIS-KEBEK-DIGITAL-KREATIF-ID1026599884750-A01-93600914';
       let hash = 2166136261;
       for (let i = 0; i < seedText.length; i++) {
         hash ^= seedText.charCodeAt(i);
@@ -1789,24 +1789,22 @@
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
           if (isFinder(r, c)) continue;
-          // Timing pattern pada baris & kolom ke-6
           if (r === 6 || c === 6) {
-            ctx.fillStyle = ((r + c) % 2 === 0) ? '#111827' : '#ffffff';
+            ctx.fillStyle = ((r + c) % 2 === 0) ? '#0f172a' : '#ffffff';
             ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
             continue;
           }
-          // Alignment square kecil di dekat kanan bawah
           if (r >= 20 && r <= 24 && c >= 20 && c <= 24) {
             const onEdge = r === 20 || r === 24 || c === 20 || c === 24;
             const center = r === 22 && c === 22;
-            ctx.fillStyle = (onEdge || center) ? '#111827' : '#ffffff';
+            ctx.fillStyle = (onEdge || center) ? '#0f172a' : '#ffffff';
             ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
             continue;
           }
 
-          const mix = ((r * 73856093) ^ (c * 19349663) ^ hash) >>> 0;
-          if ((mix % 10) < 4) {
-            ctx.fillStyle = '#111827';
+          const mix = ((r * 1103515245 + c * 12345 + (r ^ c) * 2654435761) ^ hash) >>> 0;
+          if ((mix % 100) < 52) {
+            ctx.fillStyle = '#0f172a';
             ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
           }
         }
