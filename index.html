@@ -871,6 +871,31 @@
             id="openSpreadsheetExternalBtn"
             href="#"
             target="_blank"
+            rel="noopener noreferrer"
+            class="hidden px-3 py-2 rounded-xl border border-archive-sage bg-archive-sageSoft text-archive-sage font-bold"
+          >
+            Buka Sheet
+          </a>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="resetGasWebAppEndpoint()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold text-archive-muted">Reset</button>
+            <button type="button" onclick="saveGasWebAppEndpoint()" class="px-4 py-2 rounded-xl bg-archive-accent text-white font-bold">Simpan &amp; Sinkron</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PENAWARAN REGISTRASI PEMBAYARAN QRIS SETELAH DEMO 120 DETIK -->
+  <div id="demoUpgradeOfferModal" class="hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-archive-ink">Penawaran Registrasi Akun User</h3>
+          <p class="text-[11px] text-archive-muted">Sesi demo 120 detik selesai — bayar via QRIS untuk membuat akun user</p>
+        </div>
+        <button type="button" onclick="closeDemoUpgradeOfferModal()" class="text-xs font-bold text-archive-muted hover:text-archive-ink px-2 py-1">✕</button>
+      </div>
+
       <!-- KARTU BARCODE QRIS & PEMBAYARAN OTOMATIS -->
       <div class="bg-archive-bg border border-archive-line rounded-2xl p-3.5 space-y-2.5 text-center">
         <div class="flex items-center justify-between text-[11px] px-1">
