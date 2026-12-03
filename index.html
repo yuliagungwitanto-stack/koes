@@ -938,6 +938,55 @@
     </div>
   </div>
 
+  <!-- MODAL LINK WEBAPP & GOOGLE SPREADSHEET (KHUSUS ADMIN) -->
+  <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-3">
+        <h3 class="text-base font-extrabold text-archive-ink">Link WebApp &amp; Google Spreadsheet</h3>
+        <button type="button" onclick="closeCloudSyncModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="gasWebAppUrlInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">URL WebApp Google Apps Script</label>
+          <input
+            type="text"
+            id="gasWebAppUrlInput"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+        </div>
+
+        <div>
+          <label for="gasEndpointInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">URL Google Spreadsheet Database</label>
+          <input
+            type="text"
+            id="gasEndpointInput"
+            readonly
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-muted"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <a
+          id="openSpreadsheetExternalBtn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden px-3 py-2 rounded-xl border border-archive-sage bg-archive-sageSoft text-archive-sage text-xs font-bold hover:opacity-90"
+        >
+          Buka Spreadsheet ↗
+        </a>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="resetGasWebAppEndpoint()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold text-archive-muted">Reset</button>
+          <button type="button" onclick="closeCloudSyncModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Tutup</button>
+          <button type="button" onclick="saveGasWebAppEndpoint()" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-bold">Simpan &amp; Sinkron</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFIKASI -->
   <div
     id="toastNotification"
@@ -946,25 +995,26 @@
 
   <script>
     // =========================================================================
-    // [TEMPAT MENGISI LINK URL WEBAPP CODE.GS YANG SUDAH DI-DEPLOY]
-    // Ganti teks di dalam tanda kutip di bawah ini dengan URL WebApp Anda:
-    // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
+    // KONSTANTA, STATE & SEED DATA
     // =========================================================================
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyho9l_oxwOEx8JDS1OtY7gYBRHOTDL-0yuJNuc6XJ04ufILKV-IhLzVODwO8Wx5Cog/exec';
-    // =========================================================================
 
-    const STORAGE_KEY_SONGS = 'kebek_songs_archive_v1';
-    const STORAGE_KEY_FONT_SIZE = 'kebek_lyric_font_size_v1';
-    const STORAGE_KEY_LOGO = 'kebek_app_logo_v1';
-    const STORAGE_KEY_DARK_MODE = 'kebek_dark_mode_v1';
-    const STORAGE_KEY_CUSTOM_ALBUMS = 'kebek_custom_albums_v1';
-    const STORAGE_KEY_AUTH_ROLE = 'kebek_auth_role_v1';
-    const STORAGE_KEY_AUTH_USER = 'kebek_auth_user_v1';
-    const STORAGE_KEY_SHEET_URL = 'kebek_auto_sheet_url_v1';
-    const STORAGE_KEY_GAS_WEBAPP_URL = 'kebek_gas_webapp_url_v1';
-    const STORAGE_KEY_USERS = 'kebek_local_users_v1';
-    const STORAGE_KEY_DEMO_EXPIRES_AT = 'kebek_demo_expires_at_v1';
+    const STORAGE_KEY_SONGS = 'kebek_songs_v2';
+    const STORAGE_KEY_ALBUMS = 'kebek_custom_albums_v2';
+    const STORAGE_KEY_USERS = 'kebek_users_v2';
+    const STORAGE_KEY_DARK_MODE = 'kebek_dark_mode_v2';
+    const STORAGE_KEY_FONT_SIZE = 'kebek_lyric_font_size_v2';
+    const STORAGE_KEY_LOGO = 'kebek_app_logo_v2';
+    const STORAGE_KEY_AUTH_ROLE = 'kebek_auth_role_v2';
+    const STORAGE_KEY_AUTH_USER = 'kebek_auth_user_v2';
+    const STORAGE_KEY_SESSION_TOKEN = 'kebek_session_token_v2';
+    const STORAGE_KEY_DEMO_EXPIRES_AT = 'kebek_demo_expires_at_v2';
+    const STORAGE_KEY_GAS_WEBAPP_URL = 'kebek_gas_webapp_url_v2';
+    const STORAGE_KEY_SPREADSHEET_URL = 'kebek_spreadsheet_url_v2';
+    const STORAGE_KEY_USER_LOCKS = 'kebek_user_active_locks_v2';
+
     const DEMO_DURATION_MS = 120 * 1000;
+    const USER_LOCK_TTL_MS = 5 * 60 * 1000;
     const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
     const DEFAULT_USERS = [
@@ -975,96 +1025,93 @@
 
     const SEED_SONGS = [
       {
-        id: 'WIB-20260101-090000-KP01',
+        id: 'WIB-20260101-080000-K001',
         title: 'Kolam Susu',
         album: 'Vol. 8',
         letter: 'K',
-        lyrics: 'Bukan lautan hanya kolam susu\nKail dan jalan cukup menghidupimu\nTiada badai tiada topan kau temui\nIkan dan udang menghampiri dirimu\n\nOrang bilang tanah kita tanah surga\nTongkat kayu dan batu jadi tanaman\nOrang bilang tanah kita tanah surga\nTongkat kayu dan batu jadi tanaman',
-        createdAt: '2026-01-01T09:00:00+07:00',
-        updatedAt: '2026-01-01T09:00:00+07:00'
+        lyrics: 'Bukan lautan hanya kolam susu\nKail dan jalan cukup menghidupmu\nTiada badai tiada topan kau temui\nIkan dan udang menghampiri dirimu\n\nOrang bilang tanah kita tanah surga\nTongkat kayu dan batu jadi tanaman\nOrang bilang tanah kita tanah surga\nTongkat kayu dan batu jadi tanaman',
+        createdAt: '2026-01-01T08:00:00+07:00',
+        updatedAt: '2026-01-01T08:00:00+07:00'
       },
       {
-        id: 'WIB-20260101-090500-KP02',
+        id: 'WIB-20260101-080500-B002',
         title: 'Bujangan',
         album: 'Vol. 9',
         letter: 'B',
-        lyrics: 'Begini nasib jadi bujangan\nKe mana-mana asalkan suka\nTiada orang yang melarang\n\nHati senang walaupun tak punya uang\nHati senang walaupun tak punya uang',
-        createdAt: '2026-01-01T09:05:00+07:00',
-        updatedAt: '2026-01-01T09:05:00+07:00'
+        lyrics: 'Begini nasib jadi bujangan\nKe mana-mana asalkan suka\nTiada orang yang melarang\n\nHati senang walaupun tak punya uang\nHati senang walaupun tak punya uang\nApa susahnya hidup bujangan\nSetiap hari hanya bernyanyi\nTak pernah hatinya bersedih',
+        createdAt: '2026-01-01T08:05:00+07:00',
+        updatedAt: '2026-01-01T08:05:00+07:00'
       },
       {
-        id: 'WIB-20260101-091000-KP03',
+        id: 'WIB-20260101-081000-D003',
         title: 'Diana',
-        album: 'Vol. 4',
-        letter: 'D',
-        lyrics: 'Di gunung tinggi kutemui\nGadis manis putri paman petani\nCantik menarik menawan hati\nDiana namanya manja sekali\n\nDiana kekasihku\nBilang pada orang tuamu\nCincin permata yang jeli itu\nTanda kasih sayang untukmu',
-        createdAt: '2026-01-01T09:10:00+07:00',
-        updatedAt: '2026-01-01T09:10:00+07:00'
-      },
-      {
-        id: 'WIB-20260101-091500-KP04',
-        title: 'Kembali ke Jakarta',
-        album: 'Vol. 1',
-        letter: 'K',
-        lyrics: 'Di sana rumahku dalam kabut biru\nHatiku sedih di hari Minggu\nDi sana kasihku berdiri menunggu\nDi batas waktu yang telah tertentu\n\nKe Jakarta aku kan kembali\nWalaupun apa yang kan terjadi',
-        createdAt: '2026-01-01T09:15:00+07:00',
-        updatedAt: '2026-01-01T09:15:00+07:00'
-      },
-      {
-        id: 'WIB-20260101-092000-KP05',
-        title: 'Nusantara I',
         album: 'Vol. 5',
-        letter: 'N',
-        lyrics: 'Hutan rimba lautan luas\nMembentang di khatulistiwa\nNusantara indah permai\nNusantara yang kucinta\n\nNusantara kita semua\nNusantara bahagia',
-        createdAt: '2026-01-01T09:20:00+07:00',
-        updatedAt: '2026-01-01T09:20:00+07:00'
+        letter: 'D',
+        lyrics: 'Di gunung tinggi kutemui\nGadis manis putri paman petani\nCantik menarik menawan hati\nDiana namanya manja sekali\n\nWaktu kutanya dia hanya diam\nTersenyum malu lalu berpaling\nOh Diana, oh Diana\nKasihku padamu tiada terkira',
+        createdAt: '2026-01-01T08:10:00+07:00',
+        updatedAt: '2026-01-01T08:10:00+07:00'
+      },
+      {
+        id: 'WIB-20260101-081500-K004',
+        title: 'Kembali Ke Jakarta',
+        album: 'Dheg Dheg Plas',
+        letter: 'K',
+        lyrics: 'Di sana rumahku dalam kabut biru\nHatiku sedih di hari Minggu\nDi sana kasihku berdiri menunggu\nDi batas waktu yang telah tertentu\n\nKe Jakarta aku kan kembali\nWalaupun apa yang kan terjadi\nKe Jakarta aku kan kembali\nWalaupun apa yang kan terjadi',
+        createdAt: '2026-01-01T08:15:00+07:00',
+        updatedAt: '2026-01-01T08:15:00+07:00'
+      },
+      {
+        id: 'WIB-20260101-082000-M005',
+        title: 'Manis dan Sayang',
+        album: 'Dheg Dheg Plas',
+        letter: 'M',
+        lyrics: 'Tersenyum dianya padaku\nManis manis manis\nKubelai rambutnya yang hitam\nSayang sayang sayang\n\nAlangkah senang hatiku\nBila dekat denganmu\nAlangkah senang hatiku\nSayang hanya untukmu',
+        createdAt: '2026-01-01T08:20:00+07:00',
+        updatedAt: '2026-01-01T08:20:00+07:00'
       }
     ];
 
-    let appState = {
+    const appState = {
       songs: [],
       customAlbums: [],
-      users: [...DEFAULT_USERS],
-      activeView: 'home', // 'home' | 'alphabet' | 'album' | 'songs'
+      users: [],
+      activeView: 'home',
       selectedLetter: null,
       selectedAlbum: null,
       searchQuery: '',
-      lyricFontSize: 18,
       isDarkMode: false,
+      lyricFontSize: 18,
       appLogo: 'K',
       authRole: null,
       authUserName: '',
-      spreadsheetUrl: '',
-      manualLetterOverride: false,
+      authUsernameRaw: '',
+      sessionToken: '',
       isDemoSession: false,
-      demoExpiresAt: 0
+      demoExpiresAt: 0,
+      spreadsheetUrl: '',
+      manualLetterOverride: false
     };
 
     let activeReaderSongId = null;
     let pendingDeleteSongId = null;
     let toastTimer = null;
     let demoCountdownInterval = null;
+    let userSessionHeartbeatInterval = null;
 
     function isGasInternalRuntime() {
       return typeof google !== 'undefined' && google && google.script && google.script.run;
     }
 
     function getConfiguredGasWebAppUrl() {
-      let savedCustomUrl = '';
       try {
-        savedCustomUrl = String(localStorage.getItem(STORAGE_KEY_GAS_WEBAPP_URL) || '').trim();
+        const customUrl = String(localStorage.getItem(STORAGE_KEY_GAS_WEBAPP_URL) || '').trim();
+        if (customUrl && customUrl.startsWith('https://script.google.com/')) {
+          return customUrl;
+        }
       } catch (e) {
         console.error(e);
       }
-      if (savedCustomUrl && savedCustomUrl.startsWith('http')) {
-        return savedCustomUrl;
-      }
-
-      const url = String(GAS_WEBAPP_URL || '').trim();
-      if (!url || url.includes('PASTE_DEPLOYMENT_ID_ANDA_DI_SINI')) {
-        return '';
-      }
-      return url;
+      return GAS_WEBAPP_URL;
     }
 
     function isAdminUser() {
@@ -1072,23 +1119,18 @@
     }
 
     function requireAdminAccess() {
-      if (!isAdminUser()) {
-        showToast('Akses terbatas: hanya Admin yang dapat mengubah data.');
-        return false;
-      }
-      return true;
+      if (isAdminUser()) return true;
+      showToast('Akses ditolak: fitur ini khusus Admin.');
+      return false;
     }
 
-    function getNowWIBIso() {
-      const now = new Date();
-      const wibMs = now.getTime() + (7 * 60 * 60 * 1000);
-      return new Date(wibMs).toISOString().replace('Z', '+07:00');
-    }
-
-    function generateWIBId() {
-      const stamp = getNowWIBIso().replace(/[-:T]/g, '').slice(0, 14);
-      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
-      return `WIB-${stamp}-${rand}`;
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function sanitizeAlbumName(name) {
@@ -1098,232 +1140,84 @@
         .trim();
     }
 
-    function extractFirstLetter(str) {
-      const clean = String(str || '').trim().toUpperCase();
+    function extractFirstLetter(text) {
+      const clean = String(text || '').trim().toUpperCase();
       const match = clean.match(/[A-Z]/);
       return match ? match[0] : 'A';
     }
 
-    function escapeHtml(text) {
-      return String(text || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function getNowWIBIso() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }).format(now);
+      return `${parts.replace(' ', 'T')}+07:00`;
+    }
+
+    function generateWIBId() {
+      const stamp = getNowWIBIso().replace(/[-:]/g, '').slice(0, 15);
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+      return `WIB-${stamp}-${rand}`;
+    }
+
+    function generateSessionToken() {
+      return `SES-${Date.now()}-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
     }
 
     function showToast(message) {
-      const toast = document.getElementById('toastNotification');
-      if (!toast) return;
-      toast.textContent = message;
-      toast.classList.remove('opacity-0', 'translate-y-2');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimer);
+      const el = document.getElementById('toastNotification');
+      if (!el) return;
+      el.textContent = String(message || '');
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        toast.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
       }, 3000);
     }
 
     // =========================================================================
-    // SINKRONISASI GOOGLE APPS SCRIPT (INTERNAL GAS & EXTERNAL WEBAPP URL)
+    // PENYIMPANAN LOKAL & SINKRONISASI CLOUD
     // =========================================================================
-    function updateStorageStatusUI(customStatus) {
-      const badge = document.getElementById('syncHeaderBadge');
-      const badgeText = document.getElementById('syncHeaderBadgeText');
-      const syncLabel = document.getElementById('storageSyncLabel');
-
-      const hasGas = isGasInternalRuntime() || Boolean(getConfiguredGasWebAppUrl());
-      const label = customStatus || (hasGas ? 'Terhubung Google Sheet' : 'Mode Simulasi Lokal');
-
-      if (badge) {
-        badge.classList.remove('hidden');
-      }
-      if (badgeText) {
-        badgeText.textContent = label;
-      }
-      if (syncLabel) {
-        syncLabel.textContent = hasGas
-          ? (appState.spreadsheetUrl ? `Cloud Aktif • ${appState.spreadsheetUrl}` : 'Cloud Aktif • Google Apps Script')
-          : 'Penyimpanan Lokal Browser (Simulasi)';
-      }
-    }
-
-    function applyServerDataPayload(data) {
-      if (!data || typeof data !== 'object') return;
-
-      if (data.spreadsheetUrl) {
-        appState.spreadsheetUrl = String(data.spreadsheetUrl).trim();
-        try {
-          localStorage.setItem(STORAGE_KEY_SHEET_URL, appState.spreadsheetUrl);
-        } catch (e) {
-          console.error(e);
-        }
-      }
-
-      if (Array.isArray(data.songs)) {
-        appState.songs = data.songs.map((s) => ({
-          id: String(s.id || generateWIBId()),
-          title: String(s.title || '').trim(),
-          album: sanitizeAlbumName(s.album) || 'Tanpa Album',
-          letter: extractFirstLetter(s.letter || s.title),
-          lyrics: String(s.lyrics || ''),
-          createdAt: String(s.createdAt || getNowWIBIso()),
-          updatedAt: String(s.updatedAt || getNowWIBIso())
-        }));
-        saveSongsToLocalStorage();
-      }
-
-      if (Array.isArray(data.albums)) {
-        const cleaned = data.albums
-          .map((a) => sanitizeAlbumName(a))
-          .filter((a) => a && a.toLowerCase() !== 'tanpa album');
-        appState.customAlbums = Array.from(new Set(cleaned));
-        saveCustomAlbumsToLocalStorage();
-      }
-
-      if (Array.isArray(data.users) && data.users.length > 0) {
-        const mergedUsers = [...appState.users];
-        data.users.forEach((srvUser) => {
-          const uname = String(srvUser.username || '').trim();
-          if (!uname) return;
-          const srvPass = String(srvUser.password || '').trim();
-          const idx = mergedUsers.findIndex((u) => u.username.toLowerCase() === uname.toLowerCase());
-          if (idx >= 0) {
-            mergedUsers[idx].role = String(srvUser.role || mergedUsers[idx].role).toLowerCase();
-            mergedUsers[idx].displayName = String(srvUser.displayName || mergedUsers[idx].displayName);
-            if (srvPass) {
-              mergedUsers[idx].password = srvPass;
-            }
-          } else {
-            mergedUsers.push({
-              username: uname,
-              password: srvPass,
-              role: String(srvUser.role || 'user').toLowerCase(),
-              displayName: String(srvUser.displayName || uname)
-            });
-          }
-        });
-        appState.users = mergedUsers;
-        saveUsersToLocalStorage();
-      }
-
-      if (data.config && typeof data.config === 'object' && data.config.logo) {
-        appState.appLogo = String(data.config.logo).trim() || 'K';
-        try {
-          localStorage.setItem(STORAGE_KEY_LOGO, appState.appLogo);
-        } catch (e) {
-          console.error(e);
-        }
-        renderAppLogo();
-      }
-
-      updateStorageStatusUI('Tersinkronisasi');
-      renderCurrentView();
-      renderRegisteredUsersList();
-    }
-
-    async function loadInitialDataFromServerIfAvailable() {
-      const sheetUrl = appState.spreadsheetUrl || '';
-
-      if (isGasInternalRuntime()) {
-        updateStorageStatusUI('Memuat Sheet...');
-        google.script.run
-          .withSuccessHandler((res) => {
-            applyServerDataPayload(res);
-          })
-          .withFailureHandler((err) => {
-            console.error(err);
-            updateStorageStatusUI('Gagal Muat Sheet');
-          })
-          .getAllData(sheetUrl);
-        return;
-      }
-
-      const webAppUrl = getConfiguredGasWebAppUrl();
-      if (!webAppUrl) {
-        updateStorageStatusUI('Mode Simulasi Lokal');
-        return;
-      }
-
-      updateStorageStatusUI('Memuat Cloud...');
+    function loadPreferencesFromStorage() {
       try {
-        const sep = webAppUrl.includes('?') ? '&' : '?';
-        const targetUrl = `${webAppUrl}${sep}action=data${sheetUrl ? `&sheetUrl=${encodeURIComponent(sheetUrl)}` : ''}`;
-        const response = await fetch(targetUrl, { method: 'GET' });
-        const json = await response.json();
-        if (json && json.status === 'ok' && json.data) {
-          applyServerDataPayload(json.data);
-        } else {
-          updateStorageStatusUI('Cloud Siap');
+        appState.isDarkMode = localStorage.getItem(STORAGE_KEY_DARK_MODE) === 'true';
+        const savedSize = parseInt(localStorage.getItem(STORAGE_KEY_FONT_SIZE) || '18', 10);
+        if (!isNaN(savedSize) && savedSize >= 12 && savedSize <= 36) {
+          appState.lyricFontSize = savedSize;
         }
-      } catch (err) {
-        console.error('Gagal mengambil data dari WebApp Code.gs:', err);
-        updateStorageStatusUI('Offline / Lokal');
+        const savedLogo = localStorage.getItem(STORAGE_KEY_LOGO);
+        if (savedLogo) appState.appLogo = savedLogo;
+
+        const savedRole = localStorage.getItem(STORAGE_KEY_AUTH_ROLE);
+        const savedUser = localStorage.getItem(STORAGE_KEY_AUTH_USER);
+        const savedToken = localStorage.getItem(STORAGE_KEY_SESSION_TOKEN);
+        if (savedRole === 'admin' || savedRole === 'user') {
+          appState.authRole = savedRole;
+          appState.authUserName = savedUser || (savedRole === 'admin' ? 'Administrator' : 'Pengguna');
+          appState.sessionToken = savedToken || '';
+        }
+
+        const savedSheetUrl = localStorage.getItem(STORAGE_KEY_SPREADSHEET_URL);
+        if (savedSheetUrl) appState.spreadsheetUrl = savedSheetUrl;
+      } catch (e) {
+        console.error(e);
       }
     }
 
-    async function syncStateToServer() {
-      const payload = {
-        action: 'saveFullState',
-        sheetUrl: appState.spreadsheetUrl || '',
-        songs: appState.songs,
-        albums: getAllUniqueAlbums(),
-        config: {
-          logo: appState.appLogo
-        }
-      };
-
-      if (isGasInternalRuntime()) {
-        updateStorageStatusUI('Menyimpan ke Sheet...');
-        google.script.run
-          .withSuccessHandler((res) => {
-            applyServerDataPayload(res);
-          })
-          .withFailureHandler((err) => {
-            console.error(err);
-            updateStorageStatusUI('Gagal Simpan Sheet');
-            showToast('Gagal menyinkronkan ke Google Sheet.');
-          })
-          .saveFullState(payload, appState.spreadsheetUrl || '');
-        return;
-      }
-
-      const webAppUrl = getConfiguredGasWebAppUrl();
-      if (!webAppUrl) {
-        updateStorageStatusUI('Tersimpan Lokal');
-        return;
-      }
-
-      updateStorageStatusUI('Menyimpan Cloud...');
-      try {
-        const response = await fetch(webAppUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const json = await response.json();
-        if (json && json.status === 'ok' && json.data) {
-          applyServerDataPayload(json.data);
-        } else {
-          updateStorageStatusUI('Tersinkronisasi');
-        }
-      } catch (err) {
-        console.error('Gagal mengirim data ke WebApp Code.gs:', err);
-        updateStorageStatusUI('Tersimpan Lokal');
-      }
-    }
-
-    // =========================================================================
-    // PENYIMPANAN LOCALSTORAGE
-    // =========================================================================
     function loadSongsFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_SONGS);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
+          if (Array.isArray(parsed) && parsed.length > 0) {
             appState.songs = parsed;
             return;
           }
@@ -1331,7 +1225,7 @@
       } catch (e) {
         console.error(e);
       }
-      appState.songs = [...SEED_SONGS];
+      appState.songs = JSON.parse(JSON.stringify(SEED_SONGS));
       saveSongsToLocalStorage();
     }
 
@@ -1345,21 +1239,23 @@
 
     function loadCustomAlbumsFromStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_ALBUMS);
+        const raw = localStorage.getItem(STORAGE_KEY_ALBUMS);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
             appState.customAlbums = parsed;
+            return;
           }
         }
       } catch (e) {
         console.error(e);
       }
+      appState.customAlbums = [];
     }
 
     function saveCustomAlbumsToLocalStorage() {
       try {
-        localStorage.setItem(STORAGE_KEY_CUSTOM_ALBUMS, JSON.stringify(appState.customAlbums));
+        localStorage.setItem(STORAGE_KEY_ALBUMS, JSON.stringify(appState.customAlbums));
       } catch (e) {
         console.error(e);
       }
@@ -1378,7 +1274,7 @@
       } catch (e) {
         console.error(e);
       }
-      appState.users = [...DEFAULT_USERS];
+      appState.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
       saveUsersToLocalStorage();
     }
 
@@ -1390,62 +1286,270 @@
       }
     }
 
-    function loadPreferencesFromStorage() {
+    function updateStorageStatusUI(customLabel) {
+      const badgeText = document.getElementById('syncHeaderBadgeText');
+      const drawerLabel = document.getElementById('storageSyncLabel');
+      const webAppUrl = getConfiguredGasWebAppUrl();
+      const label = customLabel || (isGasInternalRuntime() || webAppUrl ? 'Terhubung Cloud GAS' : 'Mode Lokal');
+
+      if (badgeText) badgeText.textContent = label;
+      if (drawerLabel) drawerLabel.textContent = label;
+    }
+
+    function applyServerDataPayload(data) {
+      if (!data || typeof data !== 'object') return;
+
+      if (data.spreadsheetUrl) {
+        appState.spreadsheetUrl = String(data.spreadsheetUrl);
+        try {
+          localStorage.setItem(STORAGE_KEY_SPREADSHEET_URL, appState.spreadsheetUrl);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      if (Array.isArray(data.songs) && data.songs.length > 0) {
+        const existingMap = new Map(appState.songs.map((s) => [s.id, s]));
+        appState.songs = data.songs.map((s) => {
+          const localMatch = existingMap.get(s.id) || {};
+          return {
+            id: String(s.id || generateWIBId()),
+            title: String(s.title || '').trim(),
+            album: sanitizeAlbumName(s.album) || 'Tanpa Album',
+            letter: extractFirstLetter(s.letter || s.title),
+            lyrics: String(s.lyrics || ''),
+            lyricsHtml: s.lyricsHtml || localMatch.lyricsHtml || '',
+            fontFamily: s.fontFamily || localMatch.fontFamily || 'Lora, Georgia, serif',
+            fontColor: s.fontColor || localMatch.fontColor || '',
+            createdAt: String(s.createdAt || ''),
+            updatedAt: String(s.updatedAt || '')
+          };
+        });
+        saveSongsToLocalStorage();
+      }
+
+      if (Array.isArray(data.albums)) {
+        appState.customAlbums = data.albums
+          .map((a) => sanitizeAlbumName(a))
+          .filter((a) => a && a.toLowerCase() !== 'tanpa album');
+        saveCustomAlbumsToLocalStorage();
+      }
+
+      if (Array.isArray(data.users) && data.users.length > 0) {
+        appState.users = data.users.map((u) => ({
+          username: String(u.username || '').trim(),
+          password: String(u.password || '').trim(),
+          role: String(u.role || 'user').trim().toLowerCase() === 'admin' ? 'admin' : 'user',
+          displayName: String(u.displayName || u.username || '').trim()
+        }));
+        saveUsersToLocalStorage();
+        renderRegisteredUsersList();
+      }
+
+      if (data.config && data.config.logo) {
+        appState.appLogo = String(data.config.logo);
+        try {
+          localStorage.setItem(STORAGE_KEY_LOGO, appState.appLogo);
+        } catch (e) {
+          console.error(e);
+        }
+        renderAppLogo();
+      }
+
+      updateStorageStatusUI('Tersinkron');
+      renderCurrentView();
+    }
+
+    function loadInitialDataFromServerIfAvailable() {
+      updateStorageStatusUI('Menyinkronkan...');
+      if (isGasInternalRuntime()) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            applyServerDataPayload(res);
+          })
+          .withFailureHandler(() => {
+            updateStorageStatusUI('Mode Offline');
+          })
+          .getAllData(appState.spreadsheetUrl || '');
+        return;
+      }
+
+      const webAppUrl = getConfiguredGasWebAppUrl();
+      if (!webAppUrl) {
+        updateStorageStatusUI('Mode Lokal');
+        return;
+      }
+
+      const urlObj = new URL(webAppUrl);
+      urlObj.searchParams.set('action', 'getAllData');
+      if (appState.spreadsheetUrl) {
+        urlObj.searchParams.set('sheetUrl', appState.spreadsheetUrl);
+      }
+
+      fetch(urlObj.toString())
+        .then((r) => r.json())
+        .then((res) => {
+          if (res && res.status === 'ok' && res.data) {
+            applyServerDataPayload(res.data);
+          } else {
+            updateStorageStatusUI('Terhubung');
+          }
+        })
+        .catch(() => {
+          updateStorageStatusUI('Mode Lokal');
+        });
+    }
+
+    function syncStateToServer() {
+      const payload = {
+        action: 'saveFullState',
+        songs: appState.songs,
+        albums: getAllUniqueAlbums(),
+        config: {
+          logo: appState.appLogo
+        },
+        sheetUrl: appState.spreadsheetUrl || ''
+      };
+
+      updateStorageStatusUI('Menyimpan...');
+
+      if (isGasInternalRuntime()) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            applyServerDataPayload(res);
+          })
+          .withFailureHandler(() => {
+            updateStorageStatusUI('Gagal Sinkron');
+          })
+          .saveFullState(payload, appState.spreadsheetUrl || '');
+        return;
+      }
+
+      const webAppUrl = getConfiguredGasWebAppUrl();
+      if (!webAppUrl) {
+        updateStorageStatusUI('Tersimpan Lokal');
+        return;
+      }
+
+      fetch(webAppUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then((r) => r.json())
+        .then((res) => {
+          if (res && res.status === 'ok' && res.data) {
+            applyServerDataPayload(res.data);
+          } else {
+            updateStorageStatusUI('Tersimpan');
+          }
+        })
+        .catch(() => {
+          updateStorageStatusUI('Gagal Sinkron');
+        });
+    }
+
+    // =========================================================================
+    // PEMBATASAN SESI AKTIF ROLE USER (MAKSIMAL 1 PENGGUNA)
+    // =========================================================================
+    function getLocalUserLocksMap() {
       try {
-        const savedFont = parseInt(localStorage.getItem(STORAGE_KEY_FONT_SIZE), 10);
-        if (!isNaN(savedFont) && savedFont >= 12 && savedFont <= 36) {
-          appState.lyricFontSize = savedFont;
-        }
-        const savedLogo = localStorage.getItem(STORAGE_KEY_LOGO);
-        if (savedLogo) appState.appLogo = savedLogo;
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_USER_LOCKS) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
 
-        const savedDark = localStorage.getItem(STORAGE_KEY_DARK_MODE);
-        appState.isDarkMode = savedDark === 'true';
-
-        const savedSheetUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL);
-        if (savedSheetUrl) appState.spreadsheetUrl = savedSheetUrl;
-
-        const savedRole = localStorage.getItem(STORAGE_KEY_AUTH_ROLE);
-        if (savedRole === 'admin' || savedRole === 'user') {
-          appState.authRole = savedRole;
-        }
-
-        const savedUser = String(localStorage.getItem(STORAGE_KEY_AUTH_USER) || '').trim();
-        if (savedUser) {
-          appState.authUserName = savedUser;
-        }
+    function saveLocalUserLocksMap(map) {
+      try {
+        localStorage.setItem(STORAGE_KEY_USER_LOCKS, JSON.stringify(map || {}));
       } catch (e) {
         console.error(e);
       }
     }
 
-    function updateLoggedInUserHeader() {
-      const labelEl = document.getElementById('loggedInUserLabel');
-      if (!labelEl) return;
-      const displayLabel = appState.authUserName
-        ? appState.authUserName
-        : (appState.authRole === 'admin' ? 'Administrator' : 'Pengguna Umum');
-      labelEl.textContent = displayLabel;
-      updateDemoTimerBadgeUI();
-    }
-
-    function formatDemoRemaining(remainingMs) {
-      const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
-      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
-      const secs = String(totalSec % 60).padStart(2, '0');
-      return `${mins}:${secs}`;
-    }
-
-    function updateDemoTimerBadgeUI() {
-      const badge = document.getElementById('demoSessionTimerBadge');
-      if (!badge) return;
-      if (appState.isDemoSession && appState.demoExpiresAt > 0) {
-        const remaining = Math.max(0, appState.demoExpiresAt - Date.now());
-        badge.textContent = `Demo: ${formatDemoRemaining(remaining)}`;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
+    function checkAndAcquireLocalUserLock(username, role, sessionToken) {
+      const cleanUser = String(username || '').trim().toLowerCase();
+      if (role !== 'user' || cleanUser === 'demo') {
+        return { allowed: true };
       }
+      const locks = getLocalUserLocksMap();
+      const existing = locks[cleanUser];
+      const now = Date.now();
+      if (existing && existing.token !== sessionToken && (now - Number(existing.updatedAt || 0)) < USER_LOCK_TTL_MS) {
+        return {
+          allowed: false,
+          message: `Akun "${username}" sedang dibuka oleh pengguna lain (maksimal 1 pengguna aktif).`
+        };
+      }
+      locks[cleanUser] = { token: sessionToken, updatedAt: now };
+      saveLocalUserLocksMap(locks);
+      return { allowed: true };
+    }
+
+    function releaseLocalUserLock(username, sessionToken) {
+      const cleanUser = String(username || '').trim().toLowerCase();
+      if (!cleanUser || cleanUser === 'demo') return;
+      const locks = getLocalUserLocksMap();
+      if (locks[cleanUser] && (!sessionToken || locks[cleanUser].token === sessionToken)) {
+        delete locks[cleanUser];
+        saveLocalUserLocksMap(locks);
+      }
+    }
+
+    function stopUserSessionHeartbeat() {
+      if (userSessionHeartbeatInterval) {
+        clearInterval(userSessionHeartbeatInterval);
+        userSessionHeartbeatInterval = null;
+      }
+    }
+
+    function startUserSessionHeartbeat(username, role, sessionToken) {
+      stopUserSessionHeartbeat();
+      const cleanUser = String(username || '').trim().toLowerCase();
+      if (role !== 'user' || cleanUser === 'demo' || !sessionToken) return;
+
+      const sendHeartbeat = () => {
+        const locks = getLocalUserLocksMap();
+        if (locks[cleanUser] && locks[cleanUser].token !== sessionToken && (Date.now() - Number(locks[cleanUser].updatedAt || 0)) < USER_LOCK_TTL_MS) {
+          logoutSession('Sesi diakhiri karena akun ini telah dibuka di tab/perangkat lain.');
+          return;
+        }
+        locks[cleanUser] = { token: sessionToken, updatedAt: Date.now() };
+        saveLocalUserLocksMap(locks);
+
+        if (isGasInternalRuntime()) {
+          google.script.run
+            .withSuccessHandler((res) => {
+              if (res && res.status === 'kicked') {
+                logoutSession(res.message || 'Sesi diakhiri karena akun dibuka di perangkat lain.');
+              }
+            })
+            .heartbeatUserSession(cleanUser, sessionToken);
+        } else {
+          const webAppUrl = getConfiguredGasWebAppUrl();
+          if (webAppUrl) {
+            fetch(webAppUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'heartbeatUserSession',
+                username: cleanUser,
+                sessionToken
+              })
+            })
+              .then((r) => r.json())
+              .then((res) => {
+                if (res && res.status === 'kicked') {
+                  logoutSession(res.message || 'Sesi diakhiri karena akun dibuka di perangkat lain.');
+                }
+              })
+              .catch(() => {});
+          }
+        }
+      };
+
+      userSessionHeartbeatInterval = setInterval(sendHeartbeat, 25000);
     }
 
     function clearDemoSessionTimer() {
@@ -1463,6 +1567,27 @@
       updateDemoTimerBadgeUI();
     }
 
+    function updateDemoTimerBadgeUI() {
+      const badge = document.getElementById('demoSessionTimerBadge');
+      if (!badge) return;
+      if (!appState.isDemoSession || appState.demoExpiresAt <= 0) {
+        badge.classList.add('hidden');
+        return;
+      }
+      const remainingSec = Math.max(0, Math.ceil((appState.demoExpiresAt - Date.now()) / 1000));
+      const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+      const secs = String(remainingSec % 60).padStart(2, '0');
+      badge.textContent = `Demo: ${mins}:${secs}`;
+      badge.classList.remove('hidden');
+    }
+
+    function updateLoggedInUserHeader() {
+      const label = document.getElementById('loggedInUserLabel');
+      if (label) {
+        label.textContent = appState.authUserName || (isAdminUser() ? 'Administrator' : 'Pengguna');
+      }
+    }
+
     function startDemoSessionTimer(expiresAtMs) {
       clearDemoSessionTimer();
       appState.isDemoSession = true;
@@ -1478,7 +1603,7 @@
         const remaining = appState.demoExpiresAt - Date.now();
         if (remaining <= 0) {
           clearDemoSessionTimer();
-          logoutSession('Waktu akun demo 2 menit telah habis. Silakan masuk kembali.');
+          logoutSession('Waktu akun demo 120 detik telah habis. Silakan masuk kembali.');
           return;
         }
         updateDemoTimerBadgeUI();
@@ -1550,25 +1675,31 @@
         submitBtn.textContent = 'Memeriksa akun...';
       }
 
-      const finishLogin = (role, displayName, loginUsername) => {
+      const finishLogin = (role, displayName, loginUsername, serverToken) => {
         const normalizedRole = role === 'admin' ? 'admin' : 'user';
         const activeUsername = String(loginUsername || username || '').trim().toLowerCase();
         const resolvedName = String(displayName || loginUsername || username || '').trim();
         const isDemoAccount = normalizedRole === 'user' && activeUsername === 'demo';
+        const activeToken = serverToken || generateSessionToken();
 
         appState.authRole = normalizedRole;
         appState.authUserName = resolvedName;
+        appState.authUsernameRaw = activeUsername;
+        appState.sessionToken = activeToken;
         try {
           localStorage.setItem(STORAGE_KEY_AUTH_ROLE, appState.authRole);
           localStorage.setItem(STORAGE_KEY_AUTH_USER, appState.authUserName);
+          localStorage.setItem(STORAGE_KEY_SESSION_TOKEN, activeToken);
         } catch (e) {
           console.error(e);
         }
 
         if (isDemoAccount) {
           startDemoSessionTimer(Date.now() + DEMO_DURATION_MS);
+          stopUserSessionHeartbeat();
         } else {
           clearDemoSessionTimer();
+          startUserSessionHeartbeat(activeUsername, normalizedRole, activeToken);
         }
 
         const loginGate = document.getElementById('loginGateScreen');
@@ -1594,21 +1725,28 @@
         }
       };
 
+      const clientSessionToken = generateSessionToken();
+
       if (isGasInternalRuntime()) {
         google.script.run
           .withSuccessHandler((res) => {
             resetBtn();
             if (res && res.status === 'ok' && res.user) {
-              finishLogin(res.user.role, res.user.displayName, res.user.username || username);
+              finishLogin(res.user.role, res.user.displayName, res.user.username || username, res.user.sessionToken || clientSessionToken);
+            } else if (res && res.status === 'locked') {
+              if (errEl) {
+                errEl.textContent = res.message || 'Akun user ini sedang aktif di perangkat lain (maksimal 1 pengguna).';
+                errEl.classList.remove('hidden');
+              }
             } else {
-              verifyLocalFallbackLogin(username, password, finishLogin, errEl);
+              verifyLocalFallbackLogin(username, password, clientSessionToken, finishLogin, errEl);
             }
           })
           .withFailureHandler(() => {
             resetBtn();
-            verifyLocalFallbackLogin(username, password, finishLogin, errEl);
+            verifyLocalFallbackLogin(username, password, clientSessionToken, finishLogin, errEl);
           })
-          .verifyLogin(username, password, appState.spreadsheetUrl || '');
+          .verifyLogin(username, password, appState.spreadsheetUrl || '', clientSessionToken);
         return;
       }
 
@@ -1621,6 +1759,7 @@
             action: 'verifyLogin',
             username,
             password,
+            sessionToken: clientSessionToken,
             sheetUrl: appState.spreadsheetUrl || ''
           })
         })
@@ -1628,29 +1767,42 @@
           .then((res) => {
             resetBtn();
             if (res && res.status === 'ok' && res.user) {
-              finishLogin(res.user.role, res.user.displayName, res.user.username || username);
+              finishLogin(res.user.role, res.user.displayName, res.user.username || username, res.user.sessionToken || clientSessionToken);
+            } else if (res && res.status === 'locked') {
+              if (errEl) {
+                errEl.textContent = res.message || 'Akun user ini sedang aktif di perangkat lain (maksimal 1 pengguna).';
+                errEl.classList.remove('hidden');
+              }
             } else {
-              verifyLocalFallbackLogin(username, password, finishLogin, errEl);
+              verifyLocalFallbackLogin(username, password, clientSessionToken, finishLogin, errEl);
             }
           })
           .catch((err) => {
             console.warn('Fallback ke autentikasi lokal:', err);
             resetBtn();
-            verifyLocalFallbackLogin(username, password, finishLogin, errEl);
+            verifyLocalFallbackLogin(username, password, clientSessionToken, finishLogin, errEl);
           });
         return;
       }
 
       resetBtn();
-      verifyLocalFallbackLogin(username, password, finishLogin, errEl);
+      verifyLocalFallbackLogin(username, password, clientSessionToken, finishLogin, errEl);
     }
 
-    function verifyLocalFallbackLogin(username, password, finishLogin, errEl) {
+    function verifyLocalFallbackLogin(username, password, sessionToken, finishLogin, errEl) {
       const found = appState.users.find(
         (u) => u.username.toLowerCase() === username.toLowerCase() && String(u.password || '') === password
       );
       if (found) {
-        finishLogin(found.role, found.displayName, found.username);
+        const lockCheck = checkAndAcquireLocalUserLock(found.username, found.role, sessionToken);
+        if (!lockCheck.allowed) {
+          if (errEl) {
+            errEl.textContent = lockCheck.message;
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+        finishLogin(found.role, found.displayName, found.username, sessionToken);
       } else if (errEl) {
         errEl.textContent = 'Username atau password tidak sesuai.';
         errEl.classList.remove('hidden');
@@ -1658,12 +1810,41 @@
     }
 
     function logoutSession(customMessage) {
+      const prevUsername = appState.authUsernameRaw || appState.authUserName;
+      const prevToken = appState.sessionToken;
+
+      stopUserSessionHeartbeat();
+      releaseLocalUserLock(prevUsername, prevToken);
+
+      if (prevUsername && prevToken) {
+        if (isGasInternalRuntime()) {
+          google.script.run.releaseUserSession(prevUsername, prevToken, appState.spreadsheetUrl || '');
+        } else {
+          const webAppUrl = getConfiguredGasWebAppUrl();
+          if (webAppUrl) {
+            fetch(webAppUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'releaseUserSession',
+                username: prevUsername,
+                sessionToken: prevToken,
+                sheetUrl: appState.spreadsheetUrl || ''
+              })
+            }).catch(() => {});
+          }
+        }
+      }
+
       clearDemoSessionTimer();
       appState.authRole = null;
       appState.authUserName = '';
+      appState.authUsernameRaw = '';
+      appState.sessionToken = '';
       try {
         localStorage.removeItem(STORAGE_KEY_AUTH_ROLE);
         localStorage.removeItem(STORAGE_KEY_AUTH_USER);
+        localStorage.removeItem(STORAGE_KEY_SESSION_TOKEN);
       } catch (e) {
         console.error(e);
       }
@@ -2761,6 +2942,68 @@
       appState.songs = appState.songs.filter((s) => s.id !== targetId);
       saveSongsToLocalStorage();
       closeDeleteConfirmModal();
+      if (activeReaderSongId === targetId) {
+        closeLyricReader();
+      }
+      renderCurrentView();
+      showToast('Lagu berhasil dihapus.');
+      syncStateToServer();
+    }
+
+    function populateDeleteSongOptions(query) {
+      const sel = document.getElementById('deleteSongDropdown');
+      if (!sel) return;
+      const q = String(query || '').trim().toLowerCase();
+      const sorted = [...appState.songs]
+        .sort((a, b) => a.title.localeCompare(b.title, 'id'))
+        .filter((s) => !q || `${s.title} ${s.album}`.toLowerCase().includes(q));
+
+      if (sorted.length === 0) {
+        sel.innerHTML = `<option value="">-- Lagu tidak ditemukan --</option>`;
+        return;
+      }
+      sel.innerHTML = sorted
+        .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)} (${escapeHtml(s.album || 'Tanpa Album')})</option>`)
+        .join('');
+    }
+
+    function filterDeleteSongOptions(query) {
+      populateDeleteSongOptions(query);
+    }
+
+    function openDeleteSongSelectModal() {
+      if (!requireAdminAccess()) return;
+      if (appState.songs.length === 0) {
+        showToast('Belum ada lagu yang dapat dihapus.');
+        return;
+      }
+      const searchInp = document.getElementById('deleteSongSearchInput');
+      if (searchInp) searchInp.value = '';
+      populateDeleteSongOptions('');
+      const modal = document.getElementById('deleteSongSelectModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeDeleteSongSelectModal() {
+      const modal = document.getElementById('deleteSongSelectModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function confirmDeleteSongFromDropdown() {
+      if (!requireAdminAccess()) return;
+      const sel = document.getElementById('deleteSongDropdown');
+      const targetId = sel ? sel.value : '';
+      if (!targetId) return;
+
+      appState.songs = appState.songs.filter((s) => s.id !== targetId);
+      saveSongsToLocalStorage();
+      closeDeleteSongSelectModal();
       if (activeReaderSongId === targetId) {
         closeLyricReader();
       }
