@@ -241,749 +241,131 @@
               <p id="activeViewSubheading" class="text-xs text-archive-muted">Pilih huruf abjad A–Z atau album untuk membuka daftar lagu</p>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold px-3 py-1 rounded-full bg-archive-bg border border-archive-line text-archive-ink">
-                Total: <span id="homeTotalSongsCount" class="text-archive-accent">0</span> Lagu
-              </span>
-            </div>
-          </div>
-
-          <div id="activeFilterPills" class="flex flex-wrap items-center gap-1.5"></div>
-        </div>
-
-        <!-- VIEW 1: BERANDA (ABJAD + ALBUM) -->
-        <section id="homeDirectoryView" class="space-y-6">
-          <div class="bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-archive-muted">Indeks Abjad A–Z</h3>
-              <button type="button" onclick="selectAllSongs()" class="text-xs font-bold text-archive-accent hover:underline">
-                Lihat Semua Lagu →
-              </button>
-            </div>
-            <div id="homeAlphabetGrid" class="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-13 gap-2"></div>
-          </div>
-
-          <div class="bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-archive-muted">Koleksi Album</h3>
-            </div>
-            <div id="berandaAlbumGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
-          </div>
-        </section>
-
-        <!-- VIEW 2: DIREKTORI ABJAD -->
-        <section id="alphabetDirectoryView" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-archive-muted">Pilih Huruf Awal Judul Lagu</h3>
-          <div id="directoryAlphabetGrid" class="grid grid-cols-5 sm:grid-cols-9 md:grid-cols-13 gap-2"></div>
-        </section>
-
-        <!-- VIEW 3: DIREKTORI ALBUM -->
-        <section id="albumDirectoryView" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-archive-muted">Daftar Semua Album</h3>
-            <button
-              type="button"
-              data-admin-only="true"
-              onclick="openAddAlbumModal()"
-              class="px-3 py-1.5 rounded-xl bg-archive-accent text-white text-xs font-bold hover:bg-archive-accentHover"
-            >
-              + Tambah Album
-            </button>
-          </div>
-          <div id="homeAlbumGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
-        </section>
-
-        <!-- VIEW 4: DAFTAR LAGU -->
-        <section id="songListSection" class="hidden space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <p id="songListSummaryText" class="text-xs font-bold text-archive-muted">Menampilkan 0 lagu</p>
-          </div>
-
-          <div id="songCardsContainer" class="space-y-2.5"></div>
-
-          <div id="emptySongState" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-8 text-center space-y-3">
-            <p class="text-sm font-bold text-archive-ink">Belum ada lagu yang cocok dengan filter ini.</p>
-            <p class="text-xs text-archive-muted">Coba ubah kata kunci pencarian atau pilih kategori lain.</p>
-            <div class="flex items-center justify-center gap-2 pt-1">
-              <button
-                type="button"
-                onclick="resetAllFilters()"
-                class="px-4 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold text-archive-ink hover:border-archive-accent"
-              >
-                Reset Filter
-              </button>
-              <button
-                type="button"
-                data-admin-only="true"
-                onclick="openAddSongModal()"
-                class="px-4 py-2 rounded-xl bg-archive-accent text-white text-xs font-bold hover:bg-archive-accentHover"
-              >
-                + Tambah Lagu
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- CATATAN FOOTER APLIKASI -->
-        <footer class="pt-4 pb-6 border-t border-archive-line text-center text-[11px] text-archive-muted space-y-1">
-          <p class="font-bold text-archive-accent">by@kebek</p>
-        </footer>
-      </div>
-    </main>
-
-    <!-- POPOVER PENGATURAN (KHUSUS ADMIN) -->
-    <div
-      id="bottomPopoverDrawer"
-      class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-4 space-y-3"
-    >
-      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
-        <div>
-          <h3 class="text-sm font-extrabold text-archive-ink">Pengaturan & Sinkronisasi Cloud</h3>
-          <p id="storageSyncLabel" class="text-[11px] text-archive-muted">Mode Penyimpanan</p>
-        </div>
-        <button
-          type="button"
-          onclick="closeBottomPopover()"
-          class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink hover:bg-archive-bg"
-          aria-label="Tutup"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 text-xs">
-        <!-- Paling Atas: Link WebApp & Sheet -->
-        <button
-          type="button"
-          onclick="closeBottomPopover(); openCloudSyncModal();"
-          class="col-span-2 p-2.5 rounded-xl border border-archive-accent/40 bg-archive-accentSoft/60 hover:border-archive-accent text-center font-extrabold text-archive-accent transition-colors"
-        >
-          🔗 Link WebApp &amp; Sheet
-        </button>
-
-        <!-- Baris 2: Tambah Album sejajar dengan Hapus Album -->
-        <button
-          type="button"
-          onclick="closeBottomPopover(); openAddAlbumModal();"
-          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink transition-colors"
-        >
-          + Tambah Album
-        </button>
-        <button
-          type="button"
-          onclick="closeBottomPopover(); openDeleteAlbumModal();"
-          class="p-2.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-left font-bold text-red-700 transition-colors"
-        >
-          Hapus Album
-        </button>
-
-        <!-- Baris 3: Tambah Lagu sejajar dengan Hapus Lagu -->
-        <button
-          type="button"
-          onclick="closeBottomPopover(); openAddSongModal();"
-          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink transition-colors"
-        >
-          + Tambah Lagu
-        </button>
-        <button
-          type="button"
-          onclick="closeBottomPopover(); openDeleteSongSelectModal();"
-          class="p-2.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-left font-bold text-red-700 transition-colors"
-        >
-          Hapus Lagu
-        </button>
-
-        <!-- Baris 4: Ganti Logo sejajar dengan Tambah User -->
-        <button
-          type="button"
-          onclick="closeBottomPopover(); openChangeLogoModal();"
-          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink transition-colors"
-        >
-          Ganti Logo Login
-        </button>
-        <button
-          type="button"
-          onclick="closeBottomPopover(); openUserManagementModal('user');"
-          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink transition-colors"
-        >
-          + Tambah User
-        </button>
-      </div>
-    </div>
-
-    <!-- BAR NAVIGASI BAWAH -->
-    <nav class="fixed bottom-0 inset-x-0 z-30 bg-archive-paper/95 backdrop-blur-md border-t border-archive-line">
-      <div class="max-w-5xl mx-auto px-2 py-2 grid grid-cols-5 gap-1 text-[11px] font-bold">
-        <button
-          type="button"
-          id="navHomeBtn"
-          onclick="closeBottomPopover(); openHomeView();"
-          class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors"
-        >
-          <span class="text-sm">🏠</span>
-          <span>Beranda</span>
-        </button>
-        <button
-          type="button"
-          id="navAllSongsBtn"
-          onclick="closeBottomPopover(); selectAllSongs();"
-          class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors"
-        >
-          <span class="text-sm">🎵</span>
-          <span>Semua Lagu</span>
-        </button>
-        <button
-          type="button"
-          id="navAlphabetBtn"
-          onclick="closeBottomPopover(); openAlphabetDirectoryView();"
-          class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors"
-        >
-          <span class="text-sm">🔤</span>
-          <span>Abjad</span>
-        </button>
-        <button
-          type="button"
-          id="navAlbumBtn"
-          onclick="closeBottomPopover(); openAlbumDirectoryView();"
-          class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors"
-        >
-          <span class="text-sm">💿</span>
-          <span>Album</span>
-        </button>
-        <button
-          type="button"
-          id="navSettingsToggle"
-          onclick="handleSettingsNavClick()"
-          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-archive-muted hover:text-archive-accent transition-colors"
-        >
-          <span class="text-sm">⚙️</span>
-          <span>Pengaturan</span>
-        </button>
-      </div>
-    </nav>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- 3. OVERLAY PEMBACA LIRIK LAYAR PENUH                                    -->
-  <!-- ======================================================================= -->
-  <div id="lyricReaderOverlay" class="hidden fixed inset-0 z-50 bg-archive-bg flex flex-col">
-    <div class="border-b border-archive-line bg-archive-paper px-4 py-3 flex items-center justify-between gap-3">
-      <button
-        type="button"
-        onclick="closeLyricReader()"
-        title="Kembali"
-        aria-label="Kembali"
-        class="p-2.5 rounded-xl border border-emerald-300 bg-emerald-100 hover:bg-emerald-200 hover:border-emerald-400 text-sm font-extrabold text-emerald-800 dark:bg-emerald-900/50 dark:border-emerald-700 dark:text-emerald-200 dark:hover:bg-emerald-800/60 shrink-0 transition-colors"
-      >
-        ←
-      </button>
-
-      <div class="flex items-center gap-2 shrink-0 ml-auto">
-        <!-- TOMBOL FONT BESAR & FONT KECIL SEJAJAR -->
-        <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            onclick="adjustLyricFontSize(-2)"
-            title="Perkecil Teks Lirik"
-            class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink"
-          >
-            A-
-          </button>
-          <button
-            type="button"
-            onclick="adjustLyricFontSize(2)"
-            title="Perbesar Teks Lirik"
-            class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink"
-          >
-            A+
-          </button>
-        </div>
-
-        <!-- ICON MODE GELAP / TERANG -->
-        <button
-          type="button"
-          onclick="toggleDayNightMode()"
-          title="Mode Siang / Malam"
-          class="p-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink text-xs font-bold shrink-0"
-        >
-          🌓
-        </button>
-
-        <!-- JAM, HARI DAN TANGGAL DI POJOK KANAN ATAS -->
-        <div class="pl-2 border-l border-archive-line flex flex-col items-end justify-center text-right whitespace-nowrap leading-tight">
-          <p id="readerClockTime" class="text-[11px] sm:text-xs font-extrabold text-archive-ink tabular-nums">00:00:00 WIB</p>
-          <p id="readerClockDate" class="text-[10px] sm:text-[11px] font-medium text-archive-muted">-</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="flex-1 overflow-y-auto px-4 py-6">
-      <div class="max-w-3xl mx-auto bg-archive-paper border border-archive-line rounded-3xl p-5 sm:p-8 shadow-xs space-y-6">
-        <div class="pb-4 border-b border-archive-line flex items-start justify-between gap-3">
-          <div class="min-w-0 flex-1 text-left">
-            <h2 id="readerSongTitle" class="text-lg sm:text-2xl font-extrabold text-archive-ink uppercase">Judul Lagu</h2>
-          </div>
-          <span id="readerAlbumBadge" class="inline-block px-3.5 py-1.5 rounded-xl border border-sky-300 bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:border-sky-700 dark:text-sky-200 text-xs font-extrabold max-w-[200px] truncate shrink-0">Album</span>
-        </div>
-        <div id="readerLyricBody" class="lyric-reader-text font-serif text-archive-ink" style="font-size: 18px;"></div>
-        <div class="pt-4 border-t border-archive-line flex flex-col items-center gap-2 text-[11px]">
-          <p class="font-bold text-archive-accent">by@kebek</p>
+          <button type="button" onclick="resetGasWebAppEndpoint()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold text-archive-muted">Reset</button>
+          <button type="button" onclick="closeCloudSyncModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Tutup</button>
+          <button type="button" onclick="saveGasWebAppEndpoint()" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-bold">Simpan &amp; Sinkron</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL TAMBAH / EDIT LAGU (KHUSUS ADMIN) -->
-  <div id="songFormModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-lg bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4 my-auto">
-      <div class="flex items-center justify-between border-b border-archive-line pb-3">
-        <h3 id="songModalTitle" class="text-base font-extrabold text-archive-ink">Tambah Lagu Baru</h3>
-        <button type="button" onclick="closeSongFormModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
+  <!-- MODAL PENAWARAN BUAT AKUN USER SETELAH DEMO 120 DETIK -->
+  <div id="demoUpgradeOfferModal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-start justify-between border-b border-archive-line pb-3 gap-2">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 mb-1">
+            Sesi Demo 120 Detik Selesai
+          </span>
+          <h3 class="text-base sm:text-lg font-extrabold text-archive-ink">Buat Akun User Langsung</h3>
+          <p class="text-[11px] text-archive-muted">Biaya aktivasi akun user: <span class="font-extrabold text-archive-accent">Rp 5.000</span> via QRIS DANA</p>
+        </div>
+        <button type="button" onclick="closeDemoUpgradeOfferModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
       </div>
 
-      <form onsubmit="handleSaveSongSubmit(event)" class="space-y-3 text-xs">
-        <input type="hidden" id="editSongId" value="" />
-        <input type="hidden" id="editSongCreatedAt" value="" />
+      <!-- KARTU BARCODE QRIS & REKENING DANA -->
+      <div class="bg-archive-bg border border-archive-line rounded-2xl p-3.5 space-y-2.5 text-center">
+        <div class="flex items-center justify-between text-[11px] px-1">
+          <span class="font-bold text-archive-ink">Pembayaran QRIS DANA</span>
+          <span class="font-extrabold text-archive-sage">Rp 5.000</span>
+        </div>
 
+        <div class="w-36 h-36 mx-auto bg-white p-2 rounded-2xl border border-archive-line shadow-2xs flex items-center justify-center">
+          <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Barcode QRIS DANA 081329010779">
+            <rect width="120" height="120" fill="#ffffff" />
+            <!-- Finder Pattern Kiri Atas -->
+            <rect x="8" y="8" width="28" height="28" rx="3" fill="#111827" />
+            <rect x="12" y="12" width="20" height="20" rx="2" fill="#ffffff" />
+            <rect x="16" y="16" width="12" height="12" rx="1" fill="#111827" />
+            <!-- Finder Pattern Kanan Atas -->
+            <rect x="84" y="8" width="28" height="28" rx="3" fill="#111827" />
+            <rect x="88" y="12" width="20" height="20" rx="2" fill="#ffffff" />
+            <rect x="92" y="16" width="12" height="12" rx="1" fill="#111827" />
+            <!-- Finder Pattern Kiri Bawah -->
+            <rect x="8" y="84" width="28" height="28" rx="3" fill="#111827" />
+            <rect x="12" y="88" width="20" height="20" rx="2" fill="#ffffff" />
+            <rect x="16" y="92" width="12" height="12" rx="1" fill="#111827" />
+            <!-- Modul Barcode Data -->
+            <rect x="44" y="10" width="8" height="8" fill="#111827" />
+            <rect x="56" y="10" width="8" height="12" fill="#111827" />
+            <rect x="68" y="14" width="8" height="8" fill="#111827" />
+            <rect x="44" y="24" width="12" height="8" fill="#111827" />
+            <rect x="64" y="26" width="12" height="8" fill="#111827" />
+            <rect x="10" y="44" width="8" height="12" fill="#111827" />
+            <rect x="24" y="44" width="12" height="8" fill="#111827" />
+            <rect x="44" y="44" width="10" height="10" fill="#0284c7" />
+            <rect x="58" y="44" width="14" height="8" fill="#111827" />
+            <rect x="78" y="44" width="8" height="12" fill="#111827" />
+            <rect x="92" y="48" width="18" height="8" fill="#111827" />
+            <rect x="16" y="60" width="12" height="8" fill="#111827" />
+            <rect x="36" y="58" width="8" height="14" fill="#111827" />
+            <rect x="50" y="58" width="16" height="10" fill="#111827" />
+            <rect x="72" y="60" width="12" height="12" fill="#0284c7" />
+            <rect x="90" y="62" width="10" height="10" fill="#111827" />
+            <rect x="44" y="76" width="12" height="8" fill="#111827" />
+            <rect x="62" y="78" width="10" height="12" fill="#111827" />
+            <rect x="78" y="76" width="14" height="8" fill="#111827" />
+            <rect x="98" y="78" width="12" height="12" fill="#111827" />
+            <rect x="44" y="92" width="8" height="18" fill="#111827" />
+            <rect x="58" y="94" width="14" height="8" fill="#111827" />
+            <rect x="78" y="92" width="10" height="10" fill="#111827" />
+            <rect x="92" y="96" width="18" height="14" fill="#111827" />
+            <rect x="58" y="106" width="22" height="6" fill="#111827" />
+          </svg>
+        </div>
+
+        <div class="space-y-0.5 text-xs">
+          <p class="text-[11px] text-archive-muted">Nomor Rekening / DANA</p>
+          <p class="text-sm font-extrabold tracking-wide text-sky-700 dark:text-sky-300 tabular-nums">081329010779</p>
+          <p class="text-[11px] font-bold text-archive-ink">Nominal: Rp 5.000 (Bayar via QRIS / DANA)</p>
+        </div>
+      </div>
+
+      <!-- FORM BUAT AKUN USER LANGSUNG -->
+      <form onsubmit="handleDemoDirectRegisterSubmit(event)" class="space-y-3 text-xs">
         <div>
-          <label for="songTitleInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Judul Lagu *</label>
+          <label for="demoRegDisplayNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Lengkap</label>
           <input
             type="text"
-            id="songTitleInput"
-            oninput="handleSongTitleAutoLetter(this.value)"
-            placeholder="Contoh: Kolam Susu"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div class="sm:col-span-2">
-            <label for="songAlbumInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Album</label>
-            <input
-              type="text"
-              id="songAlbumInput"
-              list="albumSuggestionsList"
-              placeholder="Contoh: Vol. 8"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-            />
-            <datalist id="albumSuggestionsList"></datalist>
-          </div>
-
-          <div>
-            <label for="songLetterSelect" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Abjad</label>
-            <select
-              id="songLetterSelect"
-              onchange="appState.manualLetterOverride = true;"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm font-bold text-archive-ink focus:outline-none focus:border-archive-accent"
-            ></select>
-          </div>
-        </div>
-
-        <div>
-          <label for="songLyricsInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Lirik Lagu *</label>
-
-          <!-- TOOLBAR EDIT BENTUK FONT, MODEL FONT & WARNA FONT -->
-          <div class="flex flex-wrap items-center gap-2 p-2 mb-2 rounded-xl border border-archive-line bg-archive-bg">
-            <!-- Bentuk Font -->
-            <div class="flex items-center gap-1">
-              <label for="lyricFontFamilySelect" class="sr-only">Bentuk Font</label>
-              <select
-                id="lyricFontFamilySelect"
-                onchange="applyLyricFontFamily(this.value)"
-                title="Pilih Bentuk Font"
-                class="px-2.5 py-1.5 rounded-lg border border-archive-line bg-archive-paper text-xs font-semibold text-archive-ink focus:outline-none focus:border-archive-accent"
-              >
-                <option value="Lora, Georgia, serif">Default (Lora)</option>
-                <option value="Arial, Helvetica, sans-serif">Arial</option>
-                <option value="'Times New Roman', Times, serif">Times New Roman</option>
-              </select>
-            </div>
-
-            <!-- Model Font: Normal, Bold, Italic, Underline -->
-            <div class="flex items-center gap-1 border-l border-archive-line pl-2">
-              <button
-                type="button"
-                id="btnFontNormal"
-                onclick="applyLyricTextFormat('normal')"
-                title="Normal (Hapus Format)"
-                class="px-2.5 py-1.5 rounded-lg border border-archive-line bg-archive-paper hover:border-archive-accent text-xs font-medium text-archive-ink"
-              >
-                Normal
-              </button>
-              <button
-                type="button"
-                id="btnFontBold"
-                onclick="applyLyricTextFormat('bold')"
-                title="Tebal (Bold)"
-                class="px-2.5 py-1.5 rounded-lg border border-archive-line bg-archive-paper hover:border-archive-accent text-xs font-extrabold text-archive-ink"
-              >
-                B
-              </button>
-              <button
-                type="button"
-                id="btnFontItalic"
-                onclick="applyLyricTextFormat('italic')"
-                title="Miring (Italic)"
-                class="px-2.5 py-1.5 rounded-lg border border-archive-line bg-archive-paper hover:border-archive-accent text-xs italic font-serif font-bold text-archive-ink"
-              >
-                I
-              </button>
-              <button
-                type="button"
-                id="btnFontUnderline"
-                onclick="applyLyricTextFormat('underline')"
-                title="Garis Bawah (Underline)"
-                class="px-2.5 py-1.5 rounded-lg border border-archive-line bg-archive-paper hover:border-archive-accent text-xs underline font-bold text-archive-ink"
-              >
-                U
-              </button>
-            </div>
-
-            <!-- Warna Font -->
-            <div class="flex items-center gap-1.5 border-l border-archive-line pl-2">
-              <label for="lyricFontColorInput" class="text-[11px] font-bold text-archive-muted">Warna:</label>
-              <input
-                type="color"
-                id="lyricFontColorInput"
-                value="#1f1b16"
-                oninput="applyLyricFontColor(this.value)"
-                title="Pilih Warna Font"
-                class="w-7 h-7 p-0.5 rounded-lg border border-archive-line bg-archive-paper cursor-pointer"
-              />
-              <button
-                type="button"
-                onclick="resetLyricFontColor()"
-                title="Reset Warna Default"
-                class="px-2 py-1 rounded-lg border border-archive-line bg-archive-paper hover:border-archive-accent text-[10px] font-bold text-archive-muted"
-              >
-                Reset
-              </button>
-            </div>
-          </div>
-
-          <input type="hidden" id="lyricFontFamilyHidden" value="Lora, Georgia, serif" />
-          <input type="hidden" id="lyricFontColorHidden" value="" />
-
-          <!-- EDITOR LIRIK RICH TEXT -->
-          <div
-            id="songLyricsEditor"
-            contenteditable="true"
-            role="textbox"
-            aria-multiline="true"
-            data-placeholder="Tulis lirik lagu di sini..."
-            oninput="syncLyricsEditorToHidden()"
-            class="w-full min-h-[175px] max-h-[300px] overflow-y-auto px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent whitespace-pre-wrap leading-relaxed"
-            style="font-family: Lora, Georgia, serif;"
-          ></div>
-          <textarea id="songLyricsInput" class="hidden"></textarea>
-        </div>
-
-        <p id="songFormError" class="hidden text-xs font-semibold text-red-600"></p>
-
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeSongFormModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan Lagu</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL TAMBAH ALBUM (KHUSUS ADMIN) -->
-  <div id="addAlbumModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
-    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-archive-line pb-3">
-        <h3 class="text-base font-extrabold text-archive-ink">Tambah Album Baru</h3>
-        <button type="button" onclick="closeAddAlbumModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
-      </div>
-
-      <form onsubmit="handleSaveAlbumSubmit(event)" class="space-y-3 text-xs">
-        <div>
-          <label for="newAlbumNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Album *</label>
-          <input
-            type="text"
-            id="newAlbumNameInput"
-            placeholder="Contoh: Vol. 10"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-          />
-        </div>
-
-        <p id="addAlbumError" class="hidden text-xs font-semibold text-red-600"></p>
-
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeAddAlbumModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan Album</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL MANAJEMEN USER (KHUSUS ADMIN) -->
-  <div id="userManagementModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4 my-auto">
-      <div class="flex items-center justify-between border-b border-archive-line pb-3">
-        <div>
-          <h3 class="text-base font-extrabold text-archive-ink">Kelola Akun Pengguna</h3>
-          <p class="text-[11px] text-archive-muted">Khusus Admin: tambahkan akun User atau Admin baru ke Sheet Users</p>
-        </div>
-        <button type="button" onclick="closeUserManagementModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
-      </div>
-
-      <form onsubmit="handleAddAdminUserSubmit(event)" class="space-y-3 text-xs">
-        <div>
-          <label for="newUserRoleSelect" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Role Akun *</label>
-          <select
-            id="newUserRoleSelect"
-            onchange="syncAddUserSubmitButtonLabel()"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm font-bold text-archive-ink focus:outline-none focus:border-archive-accent"
-          >
-            <option value="user">User (Baca & Cari Lirik)</option>
-            <option value="admin">Admin (Akses Penuh Kelola Data)</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="newUserDisplayNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Tampilan</label>
-          <input
-            type="text"
-            id="newUserDisplayNameInput"
-            placeholder="Contoh: Anggota Omah Gubug"
+            id="demoRegDisplayNameInput"
+            placeholder="Contoh: Budi Santoso"
             class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
           />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label for="newUsernameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Username *</label>
+            <label for="demoRegUsernameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Username *</label>
             <input
               type="text"
-              id="newUsernameInput"
-              placeholder="Username baru"
+              id="demoRegUsernameInput"
+              placeholder="Buat username"
               class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
             />
           </div>
+
           <div>
-            <label for="newUserPasswordInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Password *</label>
+            <label for="demoRegPasswordInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Password *</label>
             <input
               type="password"
-              id="newUserPasswordInput"
-              placeholder="Password baru"
+              id="demoRegPasswordInput"
+              placeholder="Buat password"
               class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
             />
           </div>
         </div>
 
-        <p id="addUserFormError" class="hidden text-xs font-semibold text-red-600"></p>
+        <p id="demoRegErrorMsg" class="hidden text-xs font-semibold text-red-600"></p>
 
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeUserManagementModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Tutup</button>
-          <button type="submit" id="addUserSubmitBtn" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan User</button>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">
+            Nanti Saja
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">
+            Buat Akun User (Rp 5.000)
+          </button>
         </div>
       </form>
-
-      <div class="border-t border-archive-line pt-3 space-y-2">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-archive-muted">Daftar Akun Tersimpan</p>
-        <div id="registeredUsersList" class="max-h-36 overflow-y-auto space-y-1.5 text-xs"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL HAPUS ALBUM (KHUSUS ADMIN) -->
-  <div id="deleteAlbumModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
-    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-archive-line pb-3">
-        <h3 class="text-base font-extrabold text-archive-ink">Hapus Album</h3>
-        <button type="button" onclick="closeDeleteAlbumModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <p class="text-archive-muted">
-          Album yang dihapus akan dihilangkan dari daftar album, dan lagu di dalamnya akan dipindahkan ke <span class="font-bold text-archive-ink">Tanpa Album</span>.
-        </p>
-        <div>
-          <label for="deleteAlbumSelect" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Pilih Album</label>
-          <input
-            type="text"
-            id="deleteAlbumSearchInput"
-            oninput="filterDeleteAlbumOptions(this.value)"
-            placeholder="Ketik nama album untuk mencari cepat..."
-            class="w-full px-3.5 py-2 mb-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink focus:outline-none focus:border-archive-accent"
-          />
-          <select
-            id="deleteAlbumSelect"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm font-bold text-archive-ink focus:outline-none focus:border-archive-accent"
-          ></select>
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="closeDeleteAlbumModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Batal</button>
-        <button type="button" onclick="confirmDeleteAlbum()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Hapus Album</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL EDIT NAMA ALBUM (KHUSUS ADMIN) -->
-  <div id="editAlbumModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
-    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-archive-line pb-3">
-        <h3 class="text-base font-extrabold text-archive-ink">Edit Nama Album</h3>
-        <button type="button" onclick="closeEditAlbumModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
-      </div>
-
-      <form onsubmit="handleSaveEditAlbumSubmit(event)" class="space-y-3 text-xs">
-        <input type="hidden" id="editAlbumOriginalName" value="" />
-        <div>
-          <label for="editAlbumNewNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Album Baru *</label>
-          <input
-            type="text"
-            id="editAlbumNewNameInput"
-            placeholder="Masukkan nama album baru"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-          />
-        </div>
-
-        <p id="editAlbumError" class="hidden text-xs font-semibold text-red-600"></p>
-
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeEditAlbumModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan Perubahan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL GANTI LOGO / GAMBAR LOGIN (KHUSUS ADMIN) -->
-  <div id="changeLogoModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
-    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-archive-line pb-3">
-        <h3 class="text-base font-extrabold text-archive-ink">Ganti Logo / Gambar Login</h3>
-        <button type="button" onclick="closeChangeLogoModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <p class="text-archive-muted">
-          Pilih file gambar (PNG, JPG, WebP) untuk ditampilkan sebagai logo pada halaman login.
-        </p>
-        <div>
-          <label for="logoFileInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Pilih File Gambar *</label>
-          <input
-            type="file"
-            id="logoFileInput"
-            accept="image/*"
-            class="w-full px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-archive-accent file:text-white file:font-bold"
-          />
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <button type="button" onclick="resetAppLogo()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold text-archive-muted hover:text-archive-ink">
-          Reset Default
-        </button>
-        <div class="flex items-center gap-2 ml-auto">
-          <button type="button" onclick="closeChangeLogoModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Batal</button>
-          <button type="button" onclick="saveAppLogo()" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-bold">Simpan Logo</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL HAPUS LAGU DARI PENGATURAN (KHUSUS ADMIN) -->
-  <div id="deleteSongSelectModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
-    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-archive-line pb-3">
-        <h3 class="text-base font-extrabold text-archive-ink">Hapus Lagu</h3>
-        <button type="button" onclick="closeDeleteSongSelectModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <p class="text-archive-muted">Cari dan pilih lagu yang ingin dihapus secara permanen dari arsip.</p>
-        <div>
-          <label for="deleteSongDropdown" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Pilih Lagu</label>
-          <input
-            type="text"
-            id="deleteSongSearchInput"
-            oninput="filterDeleteSongOptions(this.value)"
-            placeholder="Ketik judul lagu atau album untuk mencari cepat..."
-            class="w-full px-3.5 py-2 mb-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink focus:outline-none focus:border-archive-accent"
-          />
-          <select
-            id="deleteSongDropdown"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm font-bold text-archive-ink focus:outline-none focus:border-archive-accent"
-          ></select>
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="closeDeleteSongSelectModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Batal</button>
-        <button type="button" onclick="confirmDeleteSongFromDropdown()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Hapus Lagu</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL KONFIRMASI HAPUS LAGU LANGSUNG (KHUSUS ADMIN) -->
-  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
-    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-archive-line pb-3">
-        <h3 class="text-base font-extrabold text-archive-ink">Konfirmasi Hapus Lagu</h3>
-        <button type="button" onclick="closeDeleteConfirmModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
-      </div>
-
-      <p class="text-xs text-archive-muted leading-relaxed">
-        Apakah Anda yakin ingin menghapus lagu <span id="deleteConfirmSongName" class="font-extrabold text-archive-ink">ini</span> secara permanen?
-      </p>
-
-      <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="closeDeleteConfirmModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Batal</button>
-        <button type="button" onclick="confirmDeletePendingSong()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Hapus Permanen</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL LINK WEBAPP & GOOGLE SPREADSHEET (KHUSUS ADMIN) -->
-  <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-archive-line pb-3">
-        <h3 class="text-base font-extrabold text-archive-ink">Link WebApp &amp; Google Spreadsheet</h3>
-        <button type="button" onclick="closeCloudSyncModal()" class="p-1.5 rounded-lg text-archive-muted hover:text-archive-ink">✕</button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <div>
-          <label for="gasWebAppUrlInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">URL WebApp Google Apps Script</label>
-          <input
-            type="text"
-            id="gasWebAppUrlInput"
-            placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink focus:outline-none focus:border-archive-accent"
-          />
-        </div>
-
-        <div>
-          <label for="gasEndpointInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">URL Google Spreadsheet Database</label>
-          <input
-            type="text"
-            id="gasEndpointInput"
-            readonly
-            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-muted"
-          />
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <a
-          id="openSpreadsheetExternalBtn"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hidden px-3 py-2 rounded-xl border border-archive-sage bg-archive-sageSoft text-archive-sage text-xs font-bold hover:opacity-90"
-        >
-          Buka Spreadsheet ↗
-        </a>
-        <div class="flex items-center gap-2 ml-auto">
-          <button type="button" onclick="resetGasWebAppEndpoint()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold text-archive-muted">Reset</button>
-          <button type="button" onclick="closeCloudSyncModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Tutup</button>
-          <button type="button" onclick="saveGasWebAppEndpoint()" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-bold">Simpan &amp; Sinkron</button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -1647,10 +1029,132 @@
       demoCountdownInterval = setInterval(() => {
         if (Date.now() >= appState.demoExpiresAt) {
           logoutSession('Waktu sesi akun demo (120 detik) telah berakhir.');
+          openDemoUpgradeOfferModal();
           return;
         }
         updateDemoTimerBadgeUI();
       }, 1000);
+    }
+
+    function openDemoUpgradeOfferModal() {
+      const nameInp = document.getElementById('demoRegDisplayNameInput');
+      const userInp = document.getElementById('demoRegUsernameInput');
+      const passInp = document.getElementById('demoRegPasswordInput');
+      const errEl = document.getElementById('demoRegErrorMsg');
+      if (nameInp) nameInp.value = '';
+      if (userInp) userInp.value = '';
+      if (passInp) passInp.value = '';
+      if (errEl) errEl.classList.add('hidden');
+
+      const modal = document.getElementById('demoUpgradeOfferModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeDemoUpgradeOfferModal() {
+      const modal = document.getElementById('demoUpgradeOfferModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function handleDemoDirectRegisterSubmit(event) {
+      event.preventDefault();
+      const nameInp = document.getElementById('demoRegDisplayNameInput');
+      const userInp = document.getElementById('demoRegUsernameInput');
+      const passInp = document.getElementById('demoRegPasswordInput');
+      const errEl = document.getElementById('demoRegErrorMsg');
+
+      const displayName = String(nameInp ? nameInp.value : '').trim();
+      const username = String(userInp ? userInp.value : '').trim();
+      const password = String(passInp ? passInp.value : '').trim();
+
+      if (!username || !password) {
+        if (errEl) {
+          errEl.textContent = 'Username dan password wajib diisi.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const duplicate = appState.users.some(
+        (u) => u.username.toLowerCase() === username.toLowerCase()
+      );
+      if (duplicate) {
+        if (errEl) {
+          errEl.textContent = 'Username tersebut sudah digunakan. Pilih username lain.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (errEl) errEl.classList.add('hidden');
+
+      const newUserObj = {
+        username,
+        password,
+        role: 'user',
+        displayName: displayName || username
+      };
+
+      const finishRegistration = () => {
+        if (!appState.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+          appState.users.push(newUserObj);
+          saveUsersToLocalStorage();
+          renderRegisteredUsersList();
+        }
+        closeDemoUpgradeOfferModal();
+        const loginUserInp = document.getElementById('loginUsernameInput');
+        const loginPassInp = document.getElementById('loginPasswordInput');
+        if (loginUserInp) loginUserInp.value = username;
+        if (loginPassInp) loginPassInp.value = password;
+        showToast(`Akun user "${username}" siap! Silakan selesaikan pembayaran QRIS DANA 081329010779 (Rp 5.000) lalu klik Masuk.`);
+      };
+
+      if (isGasInternalRuntime()) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.status === 'ok' && res.data) {
+              applyServerDataPayload(res.data);
+            }
+            finishRegistration();
+          })
+          .withFailureHandler(() => {
+            finishRegistration();
+          })
+          .addAdminUser(newUserObj, appState.spreadsheetUrl || '', 'admin');
+        return;
+      }
+
+      const webAppUrl = getConfiguredGasWebAppUrl();
+      if (webAppUrl) {
+        fetch(webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'addAdminUser',
+            user: newUserObj,
+            role: 'admin',
+            sheetUrl: appState.spreadsheetUrl || ''
+          })
+        })
+          .then((r) => r.json())
+          .then((res) => {
+            if (res && res.status === 'ok' && res.data) {
+              applyServerDataPayload(res.data);
+            }
+            finishRegistration();
+          })
+          .catch(() => {
+            finishRegistration();
+          });
+        return;
+      }
+
+      finishRegistration();
     }
 
     function updateLoggedInUserHeader() {
@@ -3287,6 +2791,7 @@
         if (appState.authRole === 'user' && appState.authUserName.toLowerCase() === 'akun demo' && restoredDemoExpiresAt > 0) {
           if (Date.now() >= restoredDemoExpiresAt) {
             logoutSession('Waktu akun demo 120 detik telah habis. Silakan masuk kembali.');
+            openDemoUpgradeOfferModal();
             return;
           }
           startDemoSessionTimer(restoredDemoExpiresAt);
