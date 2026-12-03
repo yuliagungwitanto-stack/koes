@@ -351,54 +351,61 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2 text-xs">
+        <!-- Paling Atas: Link WebApp & Sheet -->
         <button
           type="button"
-          onclick="closeBottomPopover(); openAddSongModal();"
-          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink"
+          onclick="closeBottomPopover(); openCloudSyncModal();"
+          class="col-span-2 p-2.5 rounded-xl border border-archive-accent/40 bg-archive-accentSoft/60 hover:border-archive-accent text-center font-extrabold text-archive-accent transition-colors"
         >
-          + Tambah Lagu
+          🔗 Link WebApp &amp; Sheet
         </button>
+
+        <!-- Baris 2: Tambah Album sejajar dengan Hapus Album -->
         <button
           type="button"
           onclick="closeBottomPopover(); openAddAlbumModal();"
-          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink"
+          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink transition-colors"
         >
           + Tambah Album
         </button>
         <button
           type="button"
+          onclick="closeBottomPopover(); openDeleteAlbumModal();"
+          class="p-2.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-left font-bold text-red-700 transition-colors"
+        >
+          Hapus Album
+        </button>
+
+        <!-- Baris 3: Tambah Lagu sejajar dengan Hapus Lagu -->
+        <button
+          type="button"
+          onclick="closeBottomPopover(); openAddSongModal();"
+          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink transition-colors"
+        >
+          + Tambah Lagu
+        </button>
+        <button
+          type="button"
+          onclick="closeBottomPopover(); openDeleteSongSelectModal();"
+          class="p-2.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-left font-bold text-red-700 transition-colors"
+        >
+          Hapus Lagu
+        </button>
+
+        <!-- Baris 4: Ganti Logo sejajar dengan Tambah User -->
+        <button
+          type="button"
           onclick="closeBottomPopover(); openChangeLogoModal();"
-          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink"
+          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink transition-colors"
         >
           Ganti Logo Login
         </button>
         <button
           type="button"
-          onclick="closeBottomPopover(); openCloudSyncModal();"
-          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink"
-        >
-          Link WebApp & Sheet
-        </button>
-        <button
-          type="button"
           onclick="closeBottomPopover(); openUserManagementModal('user');"
-          class="col-span-2 p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink"
+          class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-left font-bold text-archive-ink transition-colors"
         >
           + Tambah User
-        </button>
-        <button
-          type="button"
-          onclick="closeBottomPopover(); openDeleteAlbumModal();"
-          class="p-2.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-left font-bold text-red-700"
-        >
-          Hapus Album
-        </button>
-        <button
-          type="button"
-          onclick="closeBottomPopover(); openDeleteSongSelectModal();"
-          class="p-2.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-left font-bold text-red-700"
-        >
-          Hapus Lagu
         </button>
       </div>
     </div>
