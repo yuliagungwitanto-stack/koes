@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer-when-downgrade" />
   <title>KEBEK — Omah Gubug</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b45309'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='34' fill='white'%3EK%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
@@ -246,6 +248,38 @@
 
         <!-- RINGKASAN CEPAT BERANDA -->
         <div id="homeDirectoryView" class="space-y-5">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <button
+              type="button"
+              onclick="selectAllSongs()"
+              class="bg-archive-paper border border-archive-line hover:border-archive-accent rounded-2xl p-4 text-left transition-colors shadow-2xs"
+            >
+              <p class="text-[11px] font-bold uppercase tracking-wider text-archive-muted">Total Koleksi Lagu</p>
+              <p id="homeTotalSongsCount" class="text-xl sm:text-2xl font-extrabold text-archive-ink mt-1 tabular-nums">0</p>
+              <p class="text-[11px] text-archive-accent font-semibold mt-1">Lihat semua lagu →</p>
+            </button>
+
+            <button
+              type="button"
+              onclick="openAlphabetDirectoryView()"
+              class="bg-archive-paper border border-archive-line hover:border-archive-accent rounded-2xl p-4 text-left transition-colors shadow-2xs"
+            >
+              <p class="text-[11px] font-bold uppercase tracking-wider text-archive-muted">Indeks Abjad</p>
+              <p class="text-xl sm:text-2xl font-extrabold text-archive-ink mt-1">A – Z</p>
+              <p class="text-[11px] text-archive-sage font-semibold mt-1">Cari per huruf →</p>
+            </button>
+
+            <button
+              type="button"
+              onclick="openAlbumDirectoryView()"
+              class="col-span-2 sm:col-span-1 bg-archive-paper border border-archive-line hover:border-archive-accent rounded-2xl p-4 text-left transition-colors shadow-2xs"
+            >
+              <p class="text-[11px] font-bold uppercase tracking-wider text-archive-muted">Koleksi Album</p>
+              <p class="text-xl sm:text-2xl font-extrabold text-archive-ink mt-1">Album</p>
+              <p class="text-[11px] text-archive-accent font-semibold mt-1">Jelajahi album →</p>
+            </button>
+          </div>
+
           <div class="bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3 shadow-2xs">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold text-archive-ink">Indeks Abjad A–Z</h3>
@@ -3119,19 +3153,18 @@
       if (idVal) {
         const idx = appState.songs.findIndex((s) => s.id === idVal);
         if (idx >= 0) {
-        const finishRegistration = () => {
-          if (!appState.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
-            appState.users.push(newUserObj);
-            saveUsersToLocalStorage();
-            renderRegisteredUsersList();
-          }
-          closeDemoUpgradeOfferModal();
-          const loginUserInp = document.getElementById('loginUsernameInput');
-          const loginPassInp = document.getElementById('loginPasswordInput');
-          if (loginUserInp) loginUserInp.value = username;
-          if (loginPassInp) loginPassInp.value = password;
-          showToast(`Pembayaran QRIS KEBEK (ID1026599884750) sukses & akun user "${username}" berhasil dibuat! Silakan klik Masuk.`);
-        };
+          appState.songs[idx] = {
+            ...appState.songs[idx],
+            title,
+            album,
+            letter,
+            lyrics,
+            lyricsHtml,
+            fontFamily,
+            fontColor,
+            createdAt: createdVal || appState.songs[idx].createdAt || now,
+            updatedAt: now
+          };
         }
         if (activeReaderSongId === idVal) {
           openLyricReader(idVal);
