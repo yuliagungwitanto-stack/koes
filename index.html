@@ -246,38 +246,6 @@
 
         <!-- RINGKASAN CEPAT BERANDA -->
         <div id="homeDirectoryView" class="space-y-5">
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <button
-              type="button"
-              onclick="selectAllSongs()"
-              class="bg-archive-paper border border-archive-line hover:border-archive-accent rounded-2xl p-4 text-left transition-colors shadow-2xs"
-            >
-              <p class="text-[11px] font-bold uppercase tracking-wider text-archive-muted">Total Koleksi Lagu</p>
-              <p id="homeTotalSongsCount" class="text-xl sm:text-2xl font-extrabold text-archive-ink mt-1 tabular-nums">0</p>
-              <p class="text-[11px] text-archive-accent font-semibold mt-1">Lihat semua lagu →</p>
-            </button>
-
-            <button
-              type="button"
-              onclick="openAlphabetDirectoryView()"
-              class="bg-archive-paper border border-archive-line hover:border-archive-accent rounded-2xl p-4 text-left transition-colors shadow-2xs"
-            >
-              <p class="text-[11px] font-bold uppercase tracking-wider text-archive-muted">Indeks Abjad</p>
-              <p class="text-xl sm:text-2xl font-extrabold text-archive-ink mt-1">A – Z</p>
-              <p class="text-[11px] text-archive-sage font-semibold mt-1">Cari per huruf →</p>
-            </button>
-
-            <button
-              type="button"
-              onclick="openAlbumDirectoryView()"
-              class="col-span-2 sm:col-span-1 bg-archive-paper border border-archive-line hover:border-archive-accent rounded-2xl p-4 text-left transition-colors shadow-2xs"
-            >
-              <p class="text-[11px] font-bold uppercase tracking-wider text-archive-muted">Koleksi Album</p>
-              <p class="text-xl sm:text-2xl font-extrabold text-archive-ink mt-1">Album</p>
-              <p class="text-[11px] text-archive-accent font-semibold mt-1">Jelajahi album →</p>
-            </button>
-          </div>
-
           <div class="bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3 shadow-2xs">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold text-archive-ink">Indeks Abjad A–Z</h3>
@@ -890,48 +858,71 @@
     <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
         <div>
-          <h3 class="text-sm sm:text-base font-extrabold text-archive-ink">Penawaran Registrasi Akun User</h3>
-          <p class="text-[11px] text-archive-muted">Sesi demo 120 detik selesai — bayar via QRIS untuk membuat akun user</p>
+          <h3 class="text-sm sm:text-base font-extrabold text-archive-ink">Aktivasi Akun User</h3>
+          <p class="text-[11px] text-archive-muted">Informasi sesi demo &amp; pembuatan akun user baru</p>
         </div>
         <button type="button" onclick="closeDemoUpgradeOfferModal()" class="text-xs font-bold text-archive-muted hover:text-archive-ink px-2 py-1">✕</button>
       </div>
 
-      <!-- KARTU BARCODE QRIS & PEMBAYARAN OTOMATIS -->
-      <div class="bg-archive-bg border border-archive-line rounded-2xl p-3.5 space-y-2.5 text-center">
-        <div class="flex items-center justify-between text-[11px] px-1">
-          <span class="font-bold text-archive-ink">Pembayaran Otomatis QRIS</span>
-          <span class="font-extrabold text-archive-sage">Rp 5.000</span>
+      <!-- TAHAP 1: CATATAN SELESAI 120 DETIK & TOMBOL BUAT AKUN BARU -->
+      <div id="demoExpiredPromptStep" class="bg-archive-bg border border-archive-line rounded-2xl p-5 text-center space-y-4">
+        <div class="space-y-1.5">
+          <p class="text-sm sm:text-base font-extrabold text-archive-ink">Akun demo anda telah selesai 120 detik</p>
+          <p class="text-xs text-archive-muted">Ingin membuat akun user baru klik tombol buat akun baru</p>
         </div>
 
-        <div id="qrisBarcodeDisplayBox" class="w-full max-w-[230px] mx-auto bg-white p-2.5 rounded-2xl border border-archive-line shadow-2xs flex items-center justify-center overflow-hidden">
-          <img
-            id="qrisBarcodeImage"
-            src=""
-            alt="Barcode QRIS Pembayaran"
-            class="hidden w-44 h-44 object-contain"
-          />
-          <div id="qrisDefaultPlaceholderSvg" class="w-full bg-white text-slate-900 rounded-xl border border-slate-200 p-2.5 space-y-1.5 relative overflow-hidden">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
-              <div class="text-left leading-none">
-                <span class="text-sm font-black tracking-tight text-slate-900">QRIS</span>
-                <span class="block text-[7px] font-bold text-slate-700 mt-0.5">QR Code Standar Pembayaran Nasional</span>
-              </div>
-              <span class="text-[9px] font-black tracking-wider text-sky-900 bg-sky-50 px-1.5 py-0.5 rounded">GPN</span>
-            </div>
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-paper text-xs font-bold text-archive-muted">
+            Tutup
+          </button>
+          <button
+            type="button"
+            id="openQrisNewAccountFlowBtn"
+            onclick="openQrisPaymentAndRegisterStep()"
+            class="px-5 py-2.5 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-extrabold shadow-md transition-colors"
+          >
+            Buat Akun Baru
+          </button>
+        </div>
+      </div>
 
-            <div class="text-center leading-tight pt-0.5">
-              <p class="text-[10px] font-extrabold text-slate-900 uppercase tracking-tight">KEBEK, DIGITAL &amp; KREATIF</p>
-              <p class="text-[8px] font-semibold text-slate-600 mt-0.5">NMID: ID1026599884750</p>
-              <p class="text-[8px] font-bold text-slate-700">A01</p>
-            </div>
-
-            <canvas id="qrisOfficialMatrixCanvas" width="160" height="160" class="w-36 h-36 mx-auto block border border-slate-300 rounded-lg bg-white"></canvas>
-
-            <p class="text-[7px] font-semibold text-slate-600 text-center pt-0.5">Dicetak oleh: 93600914</p>
+      <!-- TAHAP 2: TAMPILAN QRIS, PEMBERITAHUAN OTOMATIS PEMBAYARAN BERHASIL & FORM USERNAME/PASSWORD -->
+      <div id="demoQrisRegisterStep" class="hidden space-y-4">
+        <!-- KARTU BARCODE QRIS -->
+        <div class="bg-archive-bg border border-archive-line rounded-2xl p-3.5 space-y-2.5 text-center">
+          <div class="flex items-center justify-between text-[11px] px-1">
+            <span class="font-bold text-archive-ink">Pembayaran QRIS (Rp 5.000)</span>
+            <span id="qrisStepBadge" class="font-extrabold text-amber-700 dark:text-amber-300">Memproses...</span>
           </div>
-        </div>
 
-        <div class="space-y-2 text-xs">
+          <div id="qrisBarcodeDisplayBox" class="w-full max-w-[230px] mx-auto bg-white p-2.5 rounded-2xl border border-archive-line shadow-2xs flex items-center justify-center overflow-hidden">
+            <img
+              id="qrisBarcodeImage"
+              src=""
+              alt="Barcode QRIS Pembayaran"
+              class="hidden w-44 h-44 object-contain"
+            />
+            <div id="qrisDefaultPlaceholderSvg" class="w-full bg-white text-slate-900 rounded-xl border border-slate-200 p-2.5 space-y-1.5 relative overflow-hidden">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                <div class="text-left leading-none">
+                  <span class="text-sm font-black tracking-tight text-slate-900">QRIS</span>
+                  <span class="block text-[7px] font-bold text-slate-700 mt-0.5">QR Code Standar Pembayaran Nasional</span>
+                </div>
+                <span class="text-[9px] font-black tracking-wider text-sky-900 bg-sky-50 px-1.5 py-0.5 rounded">GPN</span>
+              </div>
+
+              <div class="text-center leading-tight pt-0.5">
+                <p class="text-[10px] font-extrabold text-slate-900 uppercase tracking-tight">KEBEK, DIGITAL &amp; KREATIF</p>
+                <p class="text-[8px] font-semibold text-slate-600 mt-0.5">NMID: ID1026599884750</p>
+                <p class="text-[8px] font-bold text-slate-700">A01</p>
+              </div>
+
+              <canvas id="qrisOfficialMatrixCanvas" width="160" height="160" class="w-36 h-36 mx-auto block border border-slate-300 rounded-lg bg-white"></canvas>
+
+              <p class="text-[7px] font-semibold text-slate-600 text-center pt-0.5">Dicetak oleh: 93600914</p>
+            </div>
+          </div>
+
           <div class="text-left">
             <label for="qrisAttachmentInput" class="block text-[10px] font-bold uppercase tracking-wider text-archive-muted mb-1">
               Lampiran Gambar Barcode QRIS
@@ -944,73 +935,71 @@
               class="w-full text-[11px] text-archive-ink file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-archive-accentSoft file:text-archive-accent"
             />
           </div>
+        </div>
 
-          <div class="flex items-center justify-between gap-2 pt-1">
-            <span id="qrisPaymentStatusText" class="text-[11px] font-bold text-amber-700 dark:text-amber-300 text-left">
-              Menunggu pembayaran QRIS otomatis (Rp 5.000)
+        <!-- TOMBOL / NOTIFIKASI OTOMATIS PEMBERITAHUAN PEMBAYARAN BERHASIL -->
+        <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="qrisPaymentStatusText" class="text-xs font-extrabold text-emerald-800 dark:text-emerald-200">
+              Menunggu konfirmasi otomatis pembayaran QRIS...
             </span>
             <button
               type="button"
               id="startAutoQrisPaymentBtn"
               onclick="startAutomaticQrisPayment()"
-              class="px-3 py-1.5 rounded-xl bg-archive-sage hover:opacity-90 text-white text-[11px] font-extrabold shrink-0 transition-opacity"
+              class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shrink-0 transition-colors"
             >
-              Bayar QRIS Otomatis
+              Cek Status Otomatis
             </button>
           </div>
+          <p id="qrisAutoSuccessInstruction" class="hidden text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            Pembayaran berhasil silahkan buat akun baru username dan password
+          </p>
         </div>
+
+        <!-- FORM BUAT AKUN BARU USERNAME DAN PASSWORD -->
+        <form onsubmit="handleDemoDirectRegisterSubmit(event)" class="space-y-3 text-xs">
+          <input type="hidden" id="demoRegDisplayNameInput" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="demoRegUsernameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Username *</label>
+              <input
+                type="text"
+                id="demoRegUsernameInput"
+                placeholder="Username baru"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+              />
+            </div>
+
+            <div>
+              <label for="demoRegPasswordInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Password *</label>
+              <input
+                type="password"
+                id="demoRegPasswordInput"
+                placeholder="Password baru"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+              />
+            </div>
+          </div>
+
+          <p id="demoRegErrorMsg" class="hidden text-xs font-semibold text-red-600"></p>
+
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">
+              Batal
+            </button>
+            <button
+              type="submit"
+              id="demoCreateAccountSubmitBtn"
+              disabled
+              class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold opacity-50 cursor-not-allowed transition-opacity"
+            >
+              Simpan Akun Baru
+            </button>
+          </div>
+        </form>
       </div>
-
-      <!-- FORM BUAT AKUN USER LANGSUNG -->
-      <form onsubmit="handleDemoDirectRegisterSubmit(event)" class="space-y-3 text-xs">
-        <div>
-          <label for="demoRegDisplayNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Lengkap</label>
-          <input
-            type="text"
-            id="demoRegDisplayNameInput"
-            placeholder="Contoh: Budi Santoso"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label for="demoRegUsernameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Username *</label>
-            <input
-              type="text"
-              id="demoRegUsernameInput"
-              placeholder="Buat username"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-            />
-          </div>
-
-          <div>
-            <label for="demoRegPasswordInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Password *</label>
-            <input
-              type="password"
-              id="demoRegPasswordInput"
-              placeholder="Buat password"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-            />
-          </div>
-        </div>
-
-        <p id="demoRegErrorMsg" class="hidden text-xs font-semibold text-red-600"></p>
-
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">
-            Nanti Saja
-          </button>
-          <button
-            type="submit"
-            id="demoCreateAccountSubmitBtn"
-            disabled
-            class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold opacity-50 cursor-not-allowed transition-opacity"
-          >
-            Buat Akun User (Rp 5.000)
-          </button>
-        </div>
-      </form>
     </div>
   </div>
 
@@ -1691,20 +1680,41 @@
       const passInp = document.getElementById('demoRegPasswordInput');
       const fileInp = document.getElementById('qrisAttachmentInput');
       const errEl = document.getElementById('demoRegErrorMsg');
+      const step1El = document.getElementById('demoExpiredPromptStep');
+      const step2El = document.getElementById('demoQrisRegisterStep');
+
       if (nameInp) nameInp.value = '';
       if (userInp) userInp.value = '';
       if (passInp) passInp.value = '';
       if (fileInp) fileInp.value = '';
       if (errEl) errEl.classList.add('hidden');
 
-      loadSavedQrisBarcodePreview();
-      resetQrisPaymentGate();
+      if (qrisAutoPaymentTimer) {
+        clearTimeout(qrisAutoPaymentTimer);
+        qrisAutoPaymentTimer = null;
+      }
+      isQrisPaymentVerified = false;
+      setCreateAccountButtonEnabled(false);
+
+      if (step1El) step1El.classList.remove('hidden');
+      if (step2El) step2El.classList.add('hidden');
 
       const modal = document.getElementById('demoUpgradeOfferModal');
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
+    }
+
+    function openQrisPaymentAndRegisterStep() {
+      const step1El = document.getElementById('demoExpiredPromptStep');
+      const step2El = document.getElementById('demoQrisRegisterStep');
+      if (step1El) step1El.classList.add('hidden');
+      if (step2El) step2El.classList.remove('hidden');
+
+      loadSavedQrisBarcodePreview();
+      resetQrisPaymentGate();
+      startAutomaticQrisPayment();
     }
 
     function closeDemoUpgradeOfferModal() {
@@ -1856,14 +1866,22 @@
       setCreateAccountButtonEnabled(false);
 
       const statusEl = document.getElementById('qrisPaymentStatusText');
+      const stepBadge = document.getElementById('qrisStepBadge');
+      const successInstr = document.getElementById('qrisAutoSuccessInstruction');
       const payBtn = document.getElementById('startAutoQrisPaymentBtn');
+
+      if (successInstr) successInstr.classList.add('hidden');
+      if (stepBadge) {
+        stepBadge.textContent = 'Memproses...';
+        stepBadge.className = 'font-extrabold text-amber-700 dark:text-amber-300';
+      }
       if (statusEl) {
-        statusEl.textContent = 'Menunggu pembayaran QRIS otomatis (Rp 5.000)';
-        statusEl.className = 'text-[11px] font-bold text-amber-700 dark:text-amber-300 text-left';
+        statusEl.textContent = 'Menunggu verifikasi otomatis pembayaran QRIS...';
+        statusEl.className = 'text-xs font-extrabold text-amber-800 dark:text-amber-200';
       }
       if (payBtn) {
         payBtn.disabled = false;
-        payBtn.textContent = 'Bayar QRIS Otomatis';
+        payBtn.textContent = 'Cek Status Otomatis';
       }
     }
 
@@ -1875,17 +1893,23 @@
       }
 
       const statusEl = document.getElementById('qrisPaymentStatusText');
+      const stepBadge = document.getElementById('qrisStepBadge');
+      const successInstr = document.getElementById('qrisAutoSuccessInstruction');
       const payBtn = document.getElementById('startAutoQrisPaymentBtn');
       const errEl = document.getElementById('demoRegErrorMsg');
       if (errEl) errEl.classList.add('hidden');
 
       if (payBtn) {
         payBtn.disabled = true;
-        payBtn.textContent = 'Memproses...';
+        payBtn.textContent = 'Memeriksa...';
+      }
+      if (stepBadge) {
+        stepBadge.textContent = 'Memeriksa QRIS...';
+        stepBadge.className = 'font-extrabold text-sky-700 dark:text-sky-300';
       }
       if (statusEl) {
-        statusEl.textContent = 'Memverifikasi pembayaran QRIS Rp 5.000 secara otomatis...';
-        statusEl.className = 'text-[11px] font-bold text-sky-700 dark:text-sky-300 text-left';
+        statusEl.textContent = 'Mendeteksi pembayaran QRIS secara otomatis...';
+        statusEl.className = 'text-xs font-extrabold text-sky-800 dark:text-sky-200';
       }
 
       qrisAutoPaymentTimer = setTimeout(() => {
@@ -1893,14 +1917,21 @@
         setCreateAccountButtonEnabled(true);
         if (payBtn) {
           payBtn.disabled = true;
-          payBtn.textContent = 'Lunas QRIS ✓';
+          payBtn.textContent = 'Pembayaran Berhasil ✓';
+        }
+        if (stepBadge) {
+          stepBadge.textContent = 'Pembayaran Berhasil';
+          stepBadge.className = 'font-extrabold text-emerald-700 dark:text-emerald-300';
         }
         if (statusEl) {
-          statusEl.textContent = 'Pembayaran QRIS Rp 5.000 terverifikasi otomatis. Silakan buat akun user.';
-          statusEl.className = 'text-[11px] font-bold text-emerald-700 dark:text-emerald-300 text-left';
+          statusEl.textContent = 'Pemberitahuan Otomatis: Pembayaran QRIS Diterima';
+          statusEl.className = 'text-xs font-extrabold text-emerald-800 dark:text-emerald-200';
         }
-        showToast('Pembayaran QRIS Rp 5.000 berhasil diverifikasi otomatis! Tombol buat akun user kini aktif.');
-      }, 2000);
+        if (successInstr) {
+          successInstr.classList.remove('hidden');
+        }
+        showToast('Pembayaran berhasil silahkan buat akun baru username dan password');
+      }, 1500);
     }
 
     function handleDemoDirectRegisterSubmit(event) {
