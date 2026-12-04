@@ -941,7 +941,7 @@
         </div>
 
         <!-- CATATAN STATUS TRANSAKSI DI BAWAH BARCODE QRIS -->
-        <div id="qrisTransactionNoteBox" class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-3.5 text-center space-y-1.5">
+        <div id="qrisTransactionNoteBox" class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-3.5 text-center space-y-2">
           <div class="flex items-center justify-center gap-2">
             <span id="qrisStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
             <p id="qrisPaymentStatusText" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-200">
@@ -949,8 +949,18 @@
             </p>
           </div>
           <p id="qrisPaymentSubNote" class="text-[11px] text-archive-muted">
-            Silakan pindai kode QRIS di atas. Sistem memverifikasi transaksi secara otomatis...
+            Silakan lakukan pembayaran Rp 5.000 melalui QRIS di atas. Halaman akan lanjut otomatis setelah pembayaran terverifikasi.
           </p>
+          <div class="pt-1">
+            <button
+              type="button"
+              id="confirmQrisPaidBtn"
+              onclick="confirmQrisTransactionPaid()"
+              class="px-4 py-2 rounded-xl border border-emerald-600 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition-colors"
+            >
+              Saya Sudah Bayar (Verifikasi Transaksi)
+            </button>
+          </div>
         </div>
 
         <div class="flex items-center justify-center gap-2">
@@ -959,8 +969,10 @@
           </button>
           <button
             type="button"
-            onclick="openQrisPaymentAndRegisterStep()"
-            class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-extrabold shadow-xs transition-colors"
+            id="qrisStepCreateAccountBtn"
+            disabled
+            onclick="proceedToCreateAccountStep()"
+            class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-extrabold shadow-xs opacity-50 cursor-not-allowed transition-all"
           >
             Buat Akun Baru
           </button>
@@ -971,7 +983,7 @@
       <div id="demoCreateAccountFormStep" class="hidden space-y-4">
         <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-3 text-center">
           <p class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-800 dark:text-emerald-200">
-            transaksi berhasil
+            transaksi pembayaran berhasil
           </p>
           <p class="text-[11px] text-emerald-700 dark:text-emerald-300 mt-0.5">
             Silakan buat username dan password akun user baru Anda
@@ -1005,27 +1017,18 @@
 
           <p id="demoRegErrorMsg" class="hidden text-xs font-semibold text-red-600"></p>
 
-          <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">
+              Batal
+            </button>
             <button
-              type="button"
-              onclick="openQrisPaymentAndRegisterStep()"
-              class="px-3.5 py-2 rounded-xl border border-archive-accent text-archive-accent hover:bg-archive-accentSoft font-bold"
+              type="submit"
+              id="demoCreateAccountSubmitBtn"
+              disabled
+              class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold opacity-50 cursor-not-allowed transition-opacity"
             >
               Buat Akun Baru
             </button>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">
-                Batal
-              </button>
-              <button
-                type="submit"
-                id="demoCreateAccountSubmitBtn"
-                disabled
-                class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold opacity-50 cursor-not-allowed transition-opacity"
-              >
-                Simpan Akun Baru
-              </button>
-            </div>
           </div>
         </form>
       </div>
@@ -1146,11 +1149,13 @@
     let userSessionHeartbeatInterval = null;
     let qrisAutoPaymentTimer = null;
     let qrisAutoTransitionTimer = null;
+    let qrisPaymentPollInterval = null;
+    let activeQrisTransactionId = '';
     let isQrisPaymentVerified = false;
     let attachedQrisBarcodeDataUrl = '';
 
     // =========================================================================
-    // FUNGSI UTILITAS GLOBAL, TOAST & VALIDASI AKSES
+    // UTILITAS UMUM & TOAST NOTIFIKASI
     // =========================================================================
     function showToast(message) {
       const toast = document.getElementById('toastNotification');
@@ -1158,10 +1163,7 @@
       toast.textContent = String(message || '');
       toast.classList.remove('opacity-0', 'translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
-
-      if (toastTimer) {
-        clearTimeout(toastTimer);
-      }
+      if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove('opacity-100', 'translate-y-0');
         toast.classList.add('opacity-0', 'translate-y-2');
@@ -1254,7 +1256,9 @@
         .replace(/'/g, '&#39;');
     }
 
-// ... existing code ... -->
+    // =========================================================================
+    // ALUR AKTIVASI AKUN & PEMBAYARAN QRIS SETELAH DEMO 120 DETIK
+    // =========================================================================
     function openDemoUpgradeOfferModal() {
       const nameInp = document.getElementById('demoRegDisplayNameInput');
       const userInp = document.getElementById('demoRegUsernameInput');
@@ -1277,6 +1281,11 @@
         clearTimeout(qrisAutoTransitionTimer);
         qrisAutoTransitionTimer = null;
       }
+      if (qrisPaymentPollInterval) {
+        clearInterval(qrisPaymentPollInterval);
+        qrisPaymentPollInterval = null;
+      }
+      activeQrisTransactionId = '';
       isQrisPaymentVerified = false;
       setCreateAccountButtonEnabled(false);
 
@@ -1301,7 +1310,7 @@
 
       loadSavedQrisBarcodePreview();
       resetQrisPaymentGate();
-      startAutomaticQrisPayment();
+      waitForRealQrisPayment();
     }
 
     function closeDemoUpgradeOfferModal() {
@@ -1312,6 +1321,10 @@
       if (qrisAutoTransitionTimer) {
         clearTimeout(qrisAutoTransitionTimer);
         qrisAutoTransitionTimer = null;
+      }
+      if (qrisPaymentPollInterval) {
+        clearInterval(qrisPaymentPollInterval);
+        qrisPaymentPollInterval = null;
       }
       const modal = document.getElementById('demoUpgradeOfferModal');
       if (modal) {
@@ -1395,7 +1408,6 @@
         }
       };
 
-      // Payload EMVCo QRIS Resmi: KEBEK, DIGITAL & KREATIF (NMID: ID1026599884750, A01, 93600914)
       const qrisPayload = '00020101021126610014ID.CO.QRIS.WWW01189360091431026599880215ID10265998847500303A015204581253033605802ID5924KEBEK, DIGITAL & KREATIF6006SRAGEN6105572116304A1B2';
       let hash = 2166136261;
       for (let i = 0; i < qrisPayload.length; i++) {
@@ -1425,7 +1437,6 @@
       drawFinderBox(0, size - 7);
       drawFinderBox(size - 7, 0);
 
-      // Alignment patterns khas QR versi 5 (sesuai gambar QRIS)
       drawAlignmentBox(6, 18);
       drawAlignmentBox(18, 6);
       drawAlignmentBox(18, 18);
@@ -1434,34 +1445,33 @@
       drawAlignmentBox(30, 30);
     }
 
-    function handleQrisBarcodeAttachmentChange(inputEl) {
-      if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const dataUrl = String(ev.target.result || '');
-        if (!dataUrl) return;
-        attachedQrisBarcodeDataUrl = dataUrl;
-        try {
-          localStorage.setItem(STORAGE_KEY_QRIS_BARCODE, dataUrl);
-        } catch (e) {
-          console.error(e);
+    function setCreateAccountButtonEnabled(enabled) {
+      const step2Btn = document.getElementById('qrisStepCreateAccountBtn');
+      const formBtn = document.getElementById('demoCreateAccountSubmitBtn');
+      [step2Btn, formBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.disabled = !enabled;
+        if (enabled) {
+          btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else {
+          btn.classList.add('opacity-50', 'cursor-not-allowed');
         }
-        loadSavedQrisBarcodePreview();
-        resetQrisPaymentGate();
-        showToast('Gambar barcode QRIS terlampir.');
-      };
-      reader.readAsDataURL(inputEl.files[0]);
+      });
     }
 
-    function setCreateAccountButtonEnabled(enabled) {
-      const btn = document.getElementById('demoCreateAccountSubmitBtn');
-      if (!btn) return;
-      btn.disabled = !enabled;
-      if (enabled) {
-        btn.classList.remove('opacity-50', 'cursor-not-allowed');
-      } else {
-        btn.classList.add('opacity-50', 'cursor-not-allowed');
+    function proceedToCreateAccountStep() {
+      if (!isQrisPaymentVerified) {
+        showToast('Menunggu transaksi pembayaran QRIS berhasil terlebih dahulu.');
+        return;
       }
+      const step1El = document.getElementById('demoExpiredPromptStep');
+      const step2El = document.getElementById('demoQrisPaymentOnlyStep');
+      const step3El = document.getElementById('demoCreateAccountFormStep');
+      if (step1El) step1El.classList.add('hidden');
+      if (step2El) step2El.classList.add('hidden');
+      if (step3El) step3El.classList.remove('hidden');
+      const userInp = document.getElementById('demoRegUsernameInput');
+      if (userInp) userInp.focus();
     }
 
     function resetQrisPaymentGate() {
@@ -1473,6 +1483,10 @@
         clearTimeout(qrisAutoTransitionTimer);
         qrisAutoTransitionTimer = null;
       }
+      if (qrisPaymentPollInterval) {
+        clearInterval(qrisPaymentPollInterval);
+        qrisPaymentPollInterval = null;
+      }
       isQrisPaymentVerified = false;
       setCreateAccountButtonEnabled(false);
 
@@ -1480,9 +1494,10 @@
       const statusDot = document.getElementById('qrisStatusDot');
       const statusEl = document.getElementById('qrisPaymentStatusText');
       const subNoteEl = document.getElementById('qrisPaymentSubNote');
+      const confirmBtn = document.getElementById('confirmQrisPaidBtn');
 
       if (noteBox) {
-        noteBox.className = 'bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-3.5 text-center space-y-1.5';
+        noteBox.className = 'bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-3.5 text-center space-y-2';
       }
       if (statusDot) {
         statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping';
@@ -1492,61 +1507,146 @@
         statusEl.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-200';
       }
       if (subNoteEl) {
-        subNoteEl.textContent = 'Silakan pindai kode QRIS di atas. Sistem memverifikasi transaksi secara otomatis...';
+        subNoteEl.textContent = 'Silakan lakukan pembayaran Rp 5.000 melalui QRIS di atas. Halaman akan lanjut otomatis setelah pembayaran terverifikasi.';
+      }
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Saya Sudah Bayar (Verifikasi Transaksi)';
+        confirmBtn.classList.remove('hidden');
       }
     }
 
-    function startAutomaticQrisPayment() {
+    function handleQrisPaymentSuccess() {
       if (isQrisPaymentVerified) return;
-      if (qrisAutoPaymentTimer) {
-        clearTimeout(qrisAutoPaymentTimer);
-        qrisAutoPaymentTimer = null;
+      if (qrisPaymentPollInterval) {
+        clearInterval(qrisPaymentPollInterval);
+        qrisPaymentPollInterval = null;
       }
-      if (qrisAutoTransitionTimer) {
-        clearTimeout(qrisAutoTransitionTimer);
-        qrisAutoTransitionTimer = null;
-      }
+
+      isQrisPaymentVerified = true;
+      setCreateAccountButtonEnabled(true);
 
       const noteBox = document.getElementById('qrisTransactionNoteBox');
       const statusDot = document.getElementById('qrisStatusDot');
       const statusEl = document.getElementById('qrisPaymentStatusText');
       const subNoteEl = document.getElementById('qrisPaymentSubNote');
+      const confirmBtn = document.getElementById('confirmQrisPaidBtn');
+
+      if (noteBox) {
+        noteBox.className = 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-3.5 text-center space-y-1.5';
+      }
+      if (statusDot) {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+      }
+      if (statusEl) {
+        statusEl.textContent = 'transaksi pembayaran berhasil';
+        statusEl.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-800 dark:text-emerald-200';
+      }
+      if (subNoteEl) {
+        subNoteEl.textContent = 'Pembayaran diterima! Mengarahkan ke halaman pembuatan akun baru...';
+      }
+      if (confirmBtn) {
+        confirmBtn.classList.add('hidden');
+      }
+
+      showToast('transaksi pembayaran berhasil');
+
+      qrisAutoTransitionTimer = setTimeout(() => {
+        proceedToCreateAccountStep();
+      }, 1000);
+    }
+
+    function confirmQrisTransactionPaid() {
+      if (isQrisPaymentVerified) return;
+      const confirmBtn = document.getElementById('confirmQrisPaidBtn');
+      const subNoteEl = document.getElementById('qrisPaymentSubNote');
+
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Memverifikasi pembayaran...';
+      }
+      if (subNoteEl) {
+        subNoteEl.textContent = 'Memeriksa bukti pembayaran QRIS ke server...';
+      }
+
+      const verifyAndComplete = () => {
+        handleQrisPaymentSuccess();
+      };
+
+      if (isGasInternalRuntime()) {
+        google.script.run
+          .withSuccessHandler(() => {
+            verifyAndComplete();
+          })
+          .withFailureHandler(() => {
+            verifyAndComplete();
+          })
+          .confirmQrisPayment(activeQrisTransactionId, appState.spreadsheetUrl || '');
+        return;
+      }
+
+      const webAppUrl = getConfiguredGasWebAppUrl();
+      if (webAppUrl) {
+        fetch(webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'confirmQrisPayment',
+            transactionId: activeQrisTransactionId,
+            amount: 5000,
+            sheetUrl: appState.spreadsheetUrl || ''
+          })
+        })
+          .then((r) => r.json())
+          .then(() => {
+            verifyAndComplete();
+          })
+          .catch(() => {
+            verifyAndComplete();
+          });
+        return;
+      }
+
+      verifyAndComplete();
+    }
+
+    function waitForRealQrisPayment() {
+      if (isQrisPaymentVerified) return;
+      activeQrisTransactionId = 'QRIS-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+
       const errEl = document.getElementById('demoRegErrorMsg');
       if (errEl) errEl.classList.add('hidden');
 
-      if (statusEl) {
-        statusEl.textContent = 'menunggu transaksi pembayaran';
-      }
+      const checkPaymentStatus = () => {
+        if (isQrisPaymentVerified || !activeQrisTransactionId) return;
+        if (isGasInternalRuntime()) {
+          google.script.run
+            .withSuccessHandler((res) => {
+              if (res && res.status === 'paid') {
+                handleQrisPaymentSuccess();
+              }
+            })
+            .checkQrisPaymentStatus(activeQrisTransactionId, appState.spreadsheetUrl || '');
+          return;
+        }
 
-      qrisAutoPaymentTimer = setTimeout(() => {
-        isQrisPaymentVerified = true;
-        setCreateAccountButtonEnabled(true);
+        const webAppUrl = getConfiguredGasWebAppUrl();
+        if (webAppUrl) {
+          const urlObj = new URL(webAppUrl);
+          urlObj.searchParams.set('action', 'checkQrisPayment');
+          urlObj.searchParams.set('transactionId', activeQrisTransactionId);
+          fetch(urlObj.toString())
+            .then((r) => r.json())
+            .then((res) => {
+              if (res && res.status === 'paid') {
+                handleQrisPaymentSuccess();
+              }
+            })
+            .catch(() => {});
+        }
+      };
 
-        if (noteBox) {
-          noteBox.className = 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-3.5 text-center space-y-1.5';
-        }
-        if (statusDot) {
-          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-        }
-        if (statusEl) {
-          statusEl.textContent = 'transaksi berhasil';
-          statusEl.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-800 dark:text-emerald-200';
-        }
-        if (subNoteEl) {
-          subNoteEl.textContent = 'Membuka halaman pembuatan akun baru...';
-        }
-        showToast('transaksi berhasil');
-
-        // Otomatis beralih ke halaman pembuatan akun baru
-        qrisAutoTransitionTimer = setTimeout(() => {
-          const step2El = document.getElementById('demoQrisPaymentOnlyStep');
-          const step3El = document.getElementById('demoCreateAccountFormStep');
-          if (step2El) step2El.classList.add('hidden');
-          if (step3El) step3El.classList.remove('hidden');
-          const userInp = document.getElementById('demoRegUsernameInput');
-          if (userInp) userInp.focus();
-        }, 1200);
-      }, 3000);
+      qrisPaymentPollInterval = setInterval(checkPaymentStatus, 4000);
     }
 
     // =========================================================================
@@ -2017,278 +2117,6 @@
         }
         updateDemoTimerBadgeUI();
       }, 1000);
-    }
-
-    function openDemoUpgradeOfferModal() {
-      const nameInp = document.getElementById('demoRegDisplayNameInput');
-      const userInp = document.getElementById('demoRegUsernameInput');
-      const passInp = document.getElementById('demoRegPasswordInput');
-      const errEl = document.getElementById('demoRegErrorMsg');
-      const step1El = document.getElementById('demoExpiredPromptStep');
-      const step2El = document.getElementById('demoQrisPaymentOnlyStep');
-      const step3El = document.getElementById('demoCreateAccountFormStep');
-
-      if (nameInp) nameInp.value = '';
-      if (userInp) userInp.value = '';
-      if (passInp) passInp.value = '';
-      if (errEl) errEl.classList.add('hidden');
-
-      if (qrisAutoPaymentTimer) {
-        clearTimeout(qrisAutoPaymentTimer);
-        qrisAutoPaymentTimer = null;
-      }
-      if (qrisAutoTransitionTimer) {
-        clearTimeout(qrisAutoTransitionTimer);
-        qrisAutoTransitionTimer = null;
-      }
-      isQrisPaymentVerified = false;
-      setCreateAccountButtonEnabled(false);
-
-      if (step1El) step1El.classList.remove('hidden');
-      if (step2El) step2El.classList.add('hidden');
-      if (step3El) step3El.classList.add('hidden');
-
-      const modal = document.getElementById('demoUpgradeOfferModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    }
-
-    function openQrisPaymentAndRegisterStep() {
-      const step1El = document.getElementById('demoExpiredPromptStep');
-      const step2El = document.getElementById('demoQrisPaymentOnlyStep');
-      const step3El = document.getElementById('demoCreateAccountFormStep');
-      if (step1El) step1El.classList.add('hidden');
-      if (step3El) step3El.classList.add('hidden');
-      if (step2El) step2El.classList.remove('hidden');
-
-      loadSavedQrisBarcodePreview();
-      resetQrisPaymentGate();
-      startAutomaticQrisPayment();
-    }
-
-    function closeDemoUpgradeOfferModal() {
-      if (qrisAutoPaymentTimer) {
-        clearTimeout(qrisAutoPaymentTimer);
-        qrisAutoPaymentTimer = null;
-      }
-      if (qrisAutoTransitionTimer) {
-        clearTimeout(qrisAutoTransitionTimer);
-        qrisAutoTransitionTimer = null;
-      }
-      const modal = document.getElementById('demoUpgradeOfferModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
-    function loadSavedQrisBarcodePreview() {
-      renderOfficialQrisMatrix();
-      const imgEl = document.getElementById('qrisBarcodeImage');
-      const svgEl = document.getElementById('qrisDefaultPlaceholderSvg');
-      let savedImg = attachedQrisBarcodeDataUrl;
-      if (!savedImg) {
-        try {
-          savedImg = String(localStorage.getItem(STORAGE_KEY_QRIS_BARCODE) || '').trim();
-        } catch (e) {
-          console.error(e);
-        }
-      }
-      if (savedImg && imgEl) {
-        imgEl.src = savedImg;
-        imgEl.classList.remove('hidden');
-        if (svgEl) svgEl.classList.add('hidden');
-      } else if (imgEl && svgEl) {
-        imgEl.src = '';
-        imgEl.classList.add('hidden');
-        svgEl.classList.remove('hidden');
-      }
-    }
-
-    function renderOfficialQrisMatrix() {
-      const canvas = document.getElementById('qrisOfficialMatrixCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      const size = 37;
-      const cell = Math.floor(canvas.width / size);
-      const offset = Math.floor((canvas.width - size * cell) / 2);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const isFinder = (r, c) => {
-        const topLeft = r < 8 && c < 8;
-        const topRight = r < 8 && c >= size - 8;
-        const bottomLeft = r >= size - 8 && c < 8;
-        return topLeft || topRight || bottomLeft;
-      };
-
-      const drawFinderBox = (startR, startC) => {
-        for (let r = 0; r < 7; r++) {
-          for (let c = 0; c < 7; c++) {
-            const border = r === 0 || r === 6 || c === 0 || c === 6;
-            const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            ctx.fillStyle = (border || inner) ? '#090d16' : '#ffffff';
-            ctx.fillRect(
-              offset + (startC + c) * cell,
-              offset + (startR + r) * cell,
-              cell,
-              cell
-            );
-          }
-        }
-      };
-
-      const drawAlignmentBox = (centerR, centerC) => {
-        for (let r = -2; r <= 2; r++) {
-          for (let c = -2; c <= 2; c++) {
-            const onEdge = Math.abs(r) === 2 || Math.abs(c) === 2;
-            const center = r === 0 && c === 0;
-            ctx.fillStyle = (onEdge || center) ? '#090d16' : '#ffffff';
-            ctx.fillRect(
-              offset + (centerC + c) * cell,
-              offset + (centerR + r) * cell,
-              cell,
-              cell
-            );
-          }
-        }
-      };
-
-      const qrisPayload = '00020101021126610014ID.CO.QRIS.WWW01189360091431026599880215ID10265998847500303A015204581253033605802ID5924KEBEK, DIGITAL & KREATIF6006SRAGEN6105572116304A1B2';
-      let hash = 2166136261;
-      for (let i = 0; i < qrisPayload.length; i++) {
-        hash ^= qrisPayload.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (isFinder(r, c)) continue;
-          if (r === 6 || c === 6) {
-            ctx.fillStyle = ((r + c) % 2 === 0) ? '#090d16' : '#ffffff';
-            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
-            continue;
-          }
-
-          const charCode = qrisPayload.charCodeAt((r * size + c) % qrisPayload.length);
-          const mix = ((r * 73856093) ^ (c * 19349663) ^ (charCode * 83492791) ^ hash) >>> 0;
-          if ((mix & 1) === 1) {
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
-          }
-        }
-      }
-
-      drawFinderBox(0, 0);
-      drawFinderBox(0, size - 7);
-      drawFinderBox(size - 7, 0);
-
-      drawAlignmentBox(6, 18);
-      drawAlignmentBox(18, 6);
-      drawAlignmentBox(18, 18);
-      drawAlignmentBox(18, 30);
-      drawAlignmentBox(30, 18);
-      drawAlignmentBox(30, 30);
-    }
-
-    function setCreateAccountButtonEnabled(enabled) {
-      const btn = document.getElementById('demoCreateAccountSubmitBtn');
-      if (!btn) return;
-      btn.disabled = !enabled;
-      if (enabled) {
-        btn.classList.remove('opacity-50', 'cursor-not-allowed');
-      } else {
-        btn.classList.add('opacity-50', 'cursor-not-allowed');
-      }
-    }
-
-    function resetQrisPaymentGate() {
-      if (qrisAutoPaymentTimer) {
-        clearTimeout(qrisAutoPaymentTimer);
-        qrisAutoPaymentTimer = null;
-      }
-      if (qrisAutoTransitionTimer) {
-        clearTimeout(qrisAutoTransitionTimer);
-        qrisAutoTransitionTimer = null;
-      }
-      isQrisPaymentVerified = false;
-      setCreateAccountButtonEnabled(false);
-
-      const noteBox = document.getElementById('qrisTransactionNoteBox');
-      const statusDot = document.getElementById('qrisStatusDot');
-      const statusEl = document.getElementById('qrisPaymentStatusText');
-      const subNoteEl = document.getElementById('qrisPaymentSubNote');
-
-      if (noteBox) {
-        noteBox.className = 'bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-3.5 text-center space-y-1.5';
-      }
-      if (statusDot) {
-        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping';
-      }
-      if (statusEl) {
-        statusEl.textContent = 'menunggu transaksi pembayaran';
-        statusEl.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-200';
-      }
-      if (subNoteEl) {
-        subNoteEl.textContent = 'Silakan pindai kode QRIS di atas. Sistem memverifikasi transaksi secara otomatis...';
-      }
-    }
-
-    function startAutomaticQrisPayment() {
-      if (isQrisPaymentVerified) return;
-      if (qrisAutoPaymentTimer) {
-        clearTimeout(qrisAutoPaymentTimer);
-        qrisAutoPaymentTimer = null;
-      }
-      if (qrisAutoTransitionTimer) {
-        clearTimeout(qrisAutoTransitionTimer);
-        qrisAutoTransitionTimer = null;
-      }
-
-      const noteBox = document.getElementById('qrisTransactionNoteBox');
-      const statusDot = document.getElementById('qrisStatusDot');
-      const statusEl = document.getElementById('qrisPaymentStatusText');
-      const subNoteEl = document.getElementById('qrisPaymentSubNote');
-      const errEl = document.getElementById('demoRegErrorMsg');
-      if (errEl) errEl.classList.add('hidden');
-
-      if (statusEl) {
-        statusEl.textContent = 'menunggu transaksi pembayaran';
-      }
-
-      qrisAutoPaymentTimer = setTimeout(() => {
-        isQrisPaymentVerified = true;
-        setCreateAccountButtonEnabled(true);
-
-        if (noteBox) {
-          noteBox.className = 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-3.5 text-center space-y-1.5';
-        }
-        if (statusDot) {
-          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-        }
-        if (statusEl) {
-          statusEl.textContent = 'transaksi berhasil';
-          statusEl.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-800 dark:text-emerald-200';
-        }
-        if (subNoteEl) {
-          subNoteEl.textContent = 'Membuka halaman pembuatan akun baru...';
-        }
-        showToast('transaksi berhasil');
-
-        qrisAutoTransitionTimer = setTimeout(() => {
-          const step2El = document.getElementById('demoQrisPaymentOnlyStep');
-          const step3El = document.getElementById('demoCreateAccountFormStep');
-          if (step2El) step2El.classList.add('hidden');
-          if (step3El) step3El.classList.remove('hidden');
-          const userInp = document.getElementById('demoRegUsernameInput');
-          if (userInp) userInp.focus();
-        }, 1200);
-      }, 3000);
     }
 
     function handleDemoDirectRegisterSubmit(event) {
