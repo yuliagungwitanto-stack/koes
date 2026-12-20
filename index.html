@@ -1260,6 +1260,27 @@
         .replace(/\son\w+='[^']*'/gi, '');
     }
 
+    function deduplicateSongsList(list) {
+      const seen = new Set();
+      const result = [];
+      (Array.isArray(list) ? list : []).forEach((s) => {
+        if (!s || typeof s !== 'object') return;
+        const title = String(s.title || '').trim();
+        if (!title) return;
+        const album = sanitizeAlbumName(s.album) || 'Tanpa Album';
+        const key = `${title.toLowerCase()}||${album.toLowerCase()}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        result.push({
+          ...s,
+          title,
+          album,
+          letter: extractFirstLetter(s.letter || title)
+        });
+      });
+      return result;
+    }
+
     function showToast(message) {
       const el = document.getElementById('toastNotification');
       if (!el) return;
@@ -1348,7 +1369,7 @@
         if (!data || typeof data !== 'object') return;
 
         const currentSig = buildDataSignature(appState.songs, appState.customAlbums);
-        const serverSongs = Array.isArray(data.songs) ? data.songs : null;
+        const serverSongs = Array.isArray(data.songs) ? deduplicateSongsList(data.songs) : null;
         const serverAlbums = Array.isArray(data.albums) ? data.albums : null;
 
         const nextSongs = serverSongs && serverSongs.length > 0 ? serverSongs : appState.songs;
@@ -1474,6 +1495,14 @@
       const editor = document.getElementById('songLyricsEditor');
       const lyrics = String(editor ? editor.innerText : '').trim();
       if (!title || !lyrics) return;
+      const dupExists = (appState.songs || []).some(
+        (s) => String(s.title || '').trim().toLowerCase() === title.toLowerCase() &&
+          (sanitizeAlbumName(s.album) || 'Tanpa Album').toLowerCase() === album.toLowerCase()
+      );
+      if (dupExists) {
+        showToast(`Lagu "${title}" di album "${album}" sudah ada.`);
+        return;
+      }
       appState.songs.push({
         id: 'SONG-' + Date.now(),
         title,
@@ -1750,7 +1779,7 @@
           return;
         }
 
-        appState.songs = appState.songs.concat(imported);
+        appState.songs = deduplicateSongsList(appState.songs.concat(imported));
         saveSongsToStorage();
         renderCurrentView();
 
