@@ -2238,72 +2238,37 @@
     }
 
     function loadSongsFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_SONGS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            appState.songs = parsed;
-            return;
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-      appState.songs = DEFAULT_SONGS.map((s) => ({ ...s }));
+      // Semua data lagu terpusat di Google Spreadsheet (tidak pakai localStorage)
+      appState.songs = [];
     }
 
     function saveSongsToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY_SONGS, JSON.stringify(appState.songs || []));
-      } catch (e) {
-        console.error(e);
-      }
+      // Tidak menyimpan lagu di localStorage — langsung disinkronkan ke Spreadsheet via pushStateToCloud()
     }
 
     function loadCustomAlbumsFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_ALBUMS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            appState.customAlbums = parsed;
-            return;
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
+      // Semua data album terpusat di Google Spreadsheet (tidak pakai localStorage)
       appState.customAlbums = [];
     }
 
     function saveCustomAlbumsToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY_ALBUMS, JSON.stringify(appState.customAlbums || []));
-      } catch (e) {
-        console.error(e);
-      }
+      // Tidak menyimpan album di localStorage — langsung disinkronkan ke Spreadsheet via pushStateToCloud()
     }
 
     function loadUsersFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_USERS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            appState.users = parsed;
-            return;
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
+      // Semua data user terpusat di Google Spreadsheet (fallback default hanya jika server belum bisa dihubungi)
       appState.users = DEFAULT_USERS.map((u) => ({ ...u }));
     }
 
     function saveUsersToStorage() {
+      // Tidak menyimpan user di localStorage — semua akun terpusat di sheet Users
+    }
+
+    function clearLegacyDataFromLocalStorage() {
       try {
-        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(appState.users || []));
+        localStorage.removeItem(STORAGE_KEY_SONGS);
+        localStorage.removeItem(STORAGE_KEY_ALBUMS);
+        localStorage.removeItem(STORAGE_KEY_USERS);
       } catch (e) {
         console.error(e);
       }
@@ -2693,6 +2658,7 @@
     }
 
     function initApp() {
+      clearLegacyDataFromLocalStorage();
       loadPreferencesFromStorage();
       loadSongsFromStorage();
       loadCustomAlbumsFromStorage();
