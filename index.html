@@ -97,6 +97,11 @@
       white-space: pre-line;
       line-height: 1.85;
     }
+
+    button, [onclick], a {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
   </style>
 </head>
 <body class="min-h-screen font-sans antialiased selection:bg-archive-accentSoft selection:text-archive-accent">
@@ -1052,6 +1057,17 @@
           <button
             type="button"
             id="qrisStepCreateAccountBtn"
+            disabled
+            onclick="openQrisPaymentAndRegisterStep()"
+            class="px-4 py-2 rounded-xl bg-archive-accent text-white text-xs font-bold opacity-50 cursor-not-allowed transition-opacity"
+          >
+            Buat Akun Baru
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL TEMPLATE & UPLOAD MASSAL (KHUSUS ADMIN) -->
   <div id="bulkTemplateModal" data-admin-only="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
@@ -1423,138 +1439,6 @@
           loadInitialDataFromServerIfAvailable(true);
         }
       }, 5000);
-    }
-
-    function pushStateToCloud(reason) {
-      const payload = {
-        action: 'saveFullState',
-        sheetUrl: appState.spreadsheetUrl || '',
-        songs: appState.songs || [],
-        albums: appState.customAlbums || [],
-        config: {
-          logo: appState.logo || '',
-          qrisImage: appState.qrisImage || ''
-        }
-      };
-
-      if (isGasInternalRuntime()) {
-        google.script.run
-          .withSuccessHandler(() => {
-            lastCloudDataSignature = buildDataSignature(appState.songs, appState.customAlbums);
-          })
-          .withFailureHandler((err) => console.error('Gagal sync ke GAS (' + reason + '):', err))
-          .saveFullState(payload, appState.spreadsheetUrl || '');
-        return;
-      }
-
-      const url = getConfiguredGasWebAppUrl();
-      if (!url) return;
-      fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      })
-        .then(() => {
-          lastCloudDataSignature = buildDataSignature(appState.songs, appState.customAlbums);
-        })
-        .catch(() => {});
-    }
-
-    function loadInitialDataFromServerIfAvailable(silent) {
-      if (isSyncingFromCloud) return;
-      isSyncingFromCloud = true;
-
-      const applyServerData = (data) => {
-        isSyncingFromCloud = false;
-        if (!data || typeof data !== 'object') return;
-
-        const nextSongs = Array.isArray(data.songs) && data.songs.length > 0 ? data.songs : appState.songs;
-        const nextAlbums = Array.isArray(data.albums) ? data.albums : appState.customAlbums;
-        const nextSig = buildDataSignature(nextSongs, nextAlbums);
-        const changed = lastCloudDataSignature !== '' && nextSig !== lastCloudDataSignature;
-
-        if (Array.isArray(data.songs) && data.songs.length > 0) {
-          appState.songs = data.songs;
-          saveSongsToStorage();
-        }
-        if (Array.isArray(data.albums)) {
-          appState.customAlbums = data.albums;
-          saveCustomAlbumsToStorage();
-        }
-        if (Array.isArray(data.users) && data.users.length > 0) {
-          appState.users = data.users;
-          saveUsersToStorage();
-        }
-        if (data.spreadsheetUrl) {
-          appState.spreadsheetUrl = data.spreadsheetUrl;
-          try {
-            localStorage.setItem(STORAGE_KEY_SHEET_URL, data.spreadsheetUrl);
-          } catch (e) {
-            console.error(e);
-          }
-        }
-        if (data.config && data.config.logo && data.config.logo !== appState.logo) {
-          appState.logo = String(data.config.logo);
-          renderAppLogo();
-        }
-        if (data.config && data.config.qrisImage) {
-          appState.qrisImage = String(data.config.qrisImage);
-        }
-
-        lastCloudDataSignature = nextSig;
-        if (!silent || changed) {
-          renderCurrentView();
-          if (changed && silent) {
-            showToast('Album & lagu diperbarui otomatis dari server.');
-          }
-        }
-      };
-
-      const finishError = () => {
-        isSyncingFromCloud = false;
-      };
-
-      if (isGasInternalRuntime()) {
-        google.script.run
-          .withSuccessHandler(applyServerData)
-          .withFailureHandler((err) => {
-            console.error('Gagal memuat data GAS:', err);
-            finishError();
-          })
-          .getAllData(appState.spreadsheetUrl);
-        return;
-      }
-
-      const url = getConfiguredGasWebAppUrl();
-      if (!url) {
-        finishError();
-        return;
-      }
-      fetch(`${url}?action=data&_t=${Date.now()}`, { method: 'GET' })
-        .then((r) => r.text())
-        .then((txt) => {
-          try {
-            const json = JSON.parse(txt);
-            if (json && json.status === 'ok' && json.data) {
-              applyServerData(json.data);
-            } else {
-              finishError();
-            }
-          } catch (e) {
-            finishError();
-          }
-        })
-        .catch(() => finishError());
-    }
-
-    function startAutoSyncPolling() {
-      if (autoSyncInterval) clearInterval(autoSyncInterval);
-      // Cek pembaruan otomatis dari Google Spreadsheet setiap 15 detik
-      autoSyncInterval = setInterval(() => {
-        if (!document.hidden && (appState.authRole === 'admin' || appState.authRole === 'user')) {
-          loadInitialDataFromServerIfAvailable(true);
-        }
-      }, 15000);
     }
 
     document.addEventListener('visibilitychange', () => {
