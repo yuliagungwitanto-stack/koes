@@ -522,12 +522,50 @@
         </button>
       </div>
 
+      <div class="pt-2 border-t border-archive-line space-y-2">
+        <p class="text-[11px] font-bold text-archive-muted uppercase tracking-wider">Template &amp; Upload Massal</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick="downloadAlbumTemplateCsv();"
+            class="py-2 px-2.5 rounded-xl bg-archive-sageSoft hover:bg-archive-sage hover:text-white text-archive-sage text-xs font-bold transition-colors"
+          >
+            ⬇ Template Album
+          </button>
+          <button
+            type="button"
+            onclick="downloadSongTemplateCsv();"
+            class="py-2 px-2.5 rounded-xl bg-archive-sageSoft hover:bg-archive-sage hover:text-white text-archive-sage text-xs font-bold transition-colors"
+          >
+            ⬇ Template Lagu
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick="triggerDrawerBulkAlbumUpload();"
+            class="py-2 px-2.5 rounded-xl border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-archive-accent text-xs font-bold transition-colors"
+          >
+            ⬆ Upload Album
+          </button>
+          <button
+            type="button"
+            onclick="triggerDrawerBulkSongUpload();"
+            class="py-2 px-2.5 rounded-xl border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-archive-accent text-xs font-bold transition-colors"
+          >
+            ⬆ Upload Lagu
+          </button>
+        </div>
+        <input type="file" id="drawerBulkAlbumInput" accept=".csv,text/csv,text/plain" onchange="handleBulkAlbumUpload(event)" class="hidden" />
+        <input type="file" id="drawerBulkSongInput" accept=".csv,text/csv,text/plain" onchange="handleBulkSongUpload(event)" class="hidden" />
+      </div>
+
       <button
         type="button"
         onclick="closeBottomPopover(); openBulkTemplateModal();"
-        class="w-full py-2.5 px-3 rounded-xl border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-archive-accent text-xs font-extrabold transition-colors"
+        class="w-full py-2 px-3 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-muted hover:text-archive-ink text-[11px] font-bold transition-colors"
       >
-        📥 Template &amp; Upload Massal (Lagu &amp; Album)
+        📥 Buka Panduan Upload Massal
       </button>
     </div>
   </div>
@@ -1955,6 +1993,24 @@
     // =========================================================================
     // TEMPLATE & UPLOAD MASSAL (CSV) — KHUSUS ADMIN
     // =========================================================================
+    function triggerDrawerBulkAlbumUpload() {
+      if (!isAdminUser()) {
+        showToast('Akses ditolak: fitur ini khusus Admin.');
+        return;
+      }
+      const inp = document.getElementById('drawerBulkAlbumInput');
+      if (inp) inp.click();
+    }
+
+    function triggerDrawerBulkSongUpload() {
+      if (!isAdminUser()) {
+        showToast('Akses ditolak: fitur ini khusus Admin.');
+        return;
+      }
+      const inp = document.getElementById('drawerBulkSongInput');
+      if (inp) inp.click();
+    }
+
     function openBulkTemplateModal() {
       if (!isAdminUser()) {
         showToast('Akses ditolak: fitur ini khusus Admin.');
