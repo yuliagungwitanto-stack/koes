@@ -445,11 +445,19 @@
 
     <div class="flex-1 overflow-y-auto px-4 py-6">
       <div class="max-w-2xl mx-auto bg-archive-paper border border-archive-line rounded-3xl p-5 sm:p-8 space-y-5 shadow-xs">
-        <div class="text-left space-y-1.5 border-b border-archive-line pb-4">
-          <span id="readerAlbumBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-archive-sageSoft text-archive-sage text-[11px] font-bold">
+        <div class="relative text-left border-b border-archive-line pb-4 pt-3">
+          <span
+            id="readerAlbumBadge"
+            class="absolute top-0 right-0 px-2 py-0.5 rounded-full bg-archive-sageSoft text-archive-sage font-bold text-right leading-none"
+            style="font-size: 6px !important;"
+          >
             Album
           </span>
-          <h2 id="readerSongTitle" class="text-lg sm:text-2xl font-extrabold text-archive-ink text-left tracking-wide">
+          <h2
+            id="readerSongTitle"
+            class="font-extrabold text-archive-ink text-left tracking-wide pr-16"
+            style="font-size: 14px !important;"
+          >
             JUDUL LAGU
           </h2>
         </div>
