@@ -196,9 +196,9 @@
                 Demo: 02:00
               </span>
               <span>•</span>
-              <span id="syncHeaderBadge" class="inline-flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span id="syncHeaderBadgeText">Spreadsheet</span>
+              <span id="syncHeaderBadge" class="inline-flex items-center gap-1" title="Status Sinkronisasi Spreadsheet">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="syncHeaderBadgeText" class="hidden"></span>
               </span>
             </div>
           </div>
@@ -1781,11 +1781,16 @@
 
     function updateStorageStatusUI(customLabel) {
       const badgeText = document.getElementById('syncHeaderBadgeText');
+      const badgeWrap = document.getElementById('syncHeaderBadge');
       const drawerLabel = document.getElementById('storageSyncLabel');
       const webAppUrl = getConfiguredGasWebAppUrl();
       const label = customLabel || (isGasInternalRuntime() || webAppUrl ? 'Terhubung Cloud GAS' : 'Mode Lokal');
 
-      if (badgeText) badgeText.textContent = label;
+      if (badgeText) {
+        badgeText.textContent = '';
+        badgeText.classList.add('hidden');
+      }
+      if (badgeWrap) badgeWrap.title = label;
       if (drawerLabel) drawerLabel.textContent = label;
     }
 
