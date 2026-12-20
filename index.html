@@ -2609,15 +2609,70 @@
       }
       const gInp = document.getElementById('gasWebAppUrlInput');
       const sInp = document.getElementById('gasEndpointInput');
-      if (gInp) gInp.value = appState.gasWebAppUrl || GAS_WEBAPP_URL;
-      if (sInp) sInp.value = appState.spreadsheetUrl || '';
-    }
+      const openBtn = document.getElementById('openSpreadsheetExternalBtn');
 
-    function closeCloudSyncModal() {
-      const m = document.getElementById('cloudSyncModal');
-      if (m) {
-        m.classList.add('hidden');
-        m.classList.remove('flex');
+      // Otomatis isi URL WebApp GAS permanen (atau URL runtime aktif)
+      const resolvedGasUrl = getConfiguredGasWebAppUrl() || GAS_WEBAPP_URL;
+      if (gInp) {
+        gInp.value = isGasInternalRuntime()
+          ? (window.location.href || resolvedGasUrl)
+          : resolvedGasUrl;
+      }
+
+      // Otomatis isi URL Spreadsheet jika sudah tersimpan/diterima dari server
+      if (sInp) {
+        sInp.value = appState.spreadsheetUrl || '';
+      }
+
+      if (openBtn) {
+        if (appState.spreadsheetUrl) {
+          openBtn.href = appState.spreadsheetUrl;
+          openBtn.classList.remove('hidden');
+        } else {
+          openBtn.classList.add('hidden');
+        }
+      }
+
+      // Jika URL Spreadsheet masih kosong, tarik otomatis dari backend GAS
+      if (!appState.spreadsheetUrl) {
+        if (isGasInternalRuntime()) {
+          google.script.run
+            .withSuccessHandler((res) => {
+              if (res && res.spreadsheetUrl) {
+                appState.spreadsheetUrl = res.spreadsheetUrl;
+                try {
+                  localStorage.setItem(STORAGE_KEY_SHEET_URL, res.spreadsheetUrl);
+                } catch (e) {}
+                if (sInp) sInp.value = res.spreadsheetUrl;
+                if (openBtn) {
+                  openBtn.href = res.spreadsheetUrl;
+                  openBtn.classList.remove('hidden');
+                }
+              }
+            })
+            .getAllData('');
+        } else if (resolvedGasUrl) {
+          fetch(`${resolvedGasUrl}?action=data&_t=${Date.now()}`, { method: 'GET', cache: 'no-store' })
+            .then((r) => r.text())
+            .then((txt) => {
+              try {
+                const json = JSON.parse(txt);
+                const payload = (json && json.data) ? json.data : json;
+                if (payload && payload.spreadsheetUrl) {
+                  appState.spreadsheetUrl = payload.spreadsheetUrl;
+                  try {
+                    localStorage.setItem(STORAGE_KEY_SHEET_URL, payload.spreadsheetUrl);
+                  } catch (e) {}
+                  if (sInp) sInp.value = payload.spreadsheetUrl;
+                  if (openBtn) {
+                    openBtn.href = payload.spreadsheetUrl;
+                    openBtn.classList.remove('hidden');
+                  }
+                }
+              } catch (e) {}
+            })
+            .catch(() => {});
+        }
       }
     }
 
