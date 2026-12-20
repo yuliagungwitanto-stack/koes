@@ -449,7 +449,7 @@
           <span
             id="readerAlbumBadge"
             class="absolute top-0 right-0 px-2 py-0.5 rounded-full bg-archive-sageSoft text-archive-sage font-bold text-right leading-none"
-            style="font-size: 6px !important;"
+            style="font-size: 8px !important;"
           >
             Album
           </span>
@@ -2272,6 +2272,35 @@
     // =========================================================================
     // STORAGE, TEMA, LOGO, LOGIN & HELPER UI YANG DIPANGGIL initApp()
     // =========================================================================
+    function requestAppFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) {
+          return;
+        }
+        if (el.requestFullscreen) {
+          el.requestFullscreen().catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        } else if (el.msRequestFullscreen) {
+          el.msRequestFullscreen();
+        }
+      } catch (e) {
+        // Abaikan jika browser membatasi fullscreen otomatis
+      }
+    }
+
+    // Otomatis aktifkan fullscreen pada sentuhan/klik pertama di halaman
+    function enableAutoFullscreenOnFirstInteraction() {
+      const triggerOnce = () => {
+        requestAppFullscreen();
+        document.removeEventListener('click', triggerOnce);
+        document.removeEventListener('touchstart', triggerOnce);
+      };
+      document.addEventListener('click', triggerOnce, { once: true });
+      document.addEventListener('touchstart', triggerOnce, { once: true });
+    }
+
     function loadPreferencesFromStorage() {
       try {
         appState.themeMode = localStorage.getItem(STORAGE_KEY_THEME) || 'light';
@@ -2389,6 +2418,7 @@
 
     function handleLoginSubmit(event) {
       event.preventDefault();
+      requestAppFullscreen();
       const uInp = document.getElementById('loginUsernameInput');
       const pInp = document.getElementById('loginPasswordInput');
       const errEl = document.getElementById('loginErrorMsg');
@@ -2721,6 +2751,8 @@
       renderAppLogo();
       initAlphabetSelectOptions();
       startHeaderClock();
+      requestAppFullscreen();
+      enableAutoFullscreenOnFirstInteraction();
 
       const loginGate = document.getElementById('loginGateScreen');
       const mainShell = document.getElementById('mainAppShell');
