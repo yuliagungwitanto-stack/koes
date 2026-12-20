@@ -2667,6 +2667,10 @@
     function applyRolePermissionsUI() {
       const isAdm = isAdminUser();
       document.querySelectorAll('[data-admin-only="true"]').forEach((el) => {
+        if (el.id === 'bottomPopoverDrawer') {
+          el.classList.add('hidden');
+          return;
+        }
         if (isAdm) {
           el.classList.remove('hidden');
         } else {
