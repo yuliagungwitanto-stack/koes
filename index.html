@@ -216,7 +216,7 @@
 
           <button
             type="button"
-            onclick="logoutSession()"
+            onclick="openLogoutConfirmModal()"
             title="Keluar Sesi"
             aria-label="Keluar Sesi"
             class="p-2.5 rounded-xl border border-pink-300 bg-pink-50 hover:bg-pink-100 hover:border-pink-400 text-pink-700 dark:bg-pink-950/50 dark:border-pink-800 dark:text-pink-300 dark:hover:bg-pink-900/60 transition-colors flex items-center justify-center"
@@ -742,6 +742,18 @@
       <div class="flex justify-center gap-2 pt-1">
         <button type="button" onclick="closeDeleteConfirmModal()" class="px-4 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Batal</button>
         <button type="button" onclick="confirmDeletePendingSong()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI KELUAR (LOGOUT) -->
+  <div id="logoutConfirmModal" class="hidden fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4 text-center">
+      <h3 class="text-sm font-extrabold text-archive-ink">Konfirmasi Keluar</h3>
+      <p class="text-xs text-archive-muted">Apakah anda yakin ingin keluar?</p>
+      <div class="flex justify-center gap-2 pt-1">
+        <button type="button" onclick="closeLogoutConfirmModal()" class="px-5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-bold text-archive-ink">Tidak</button>
+        <button type="button" onclick="confirmLogoutSession()" class="px-5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold">Iya</button>
       </div>
     </div>
   </div>
@@ -3563,6 +3575,27 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
+    }
+
+    function openLogoutConfirmModal() {
+      const modal = document.getElementById('logoutConfirmModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeLogoutConfirmModal() {
+      const modal = document.getElementById('logoutConfirmModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function confirmLogoutSession() {
+      closeLogoutConfirmModal();
+      logoutSession();
     }
 
     function confirmDeletePendingSong() {
