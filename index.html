@@ -1209,6 +1209,9 @@
     let demoTimerInterval = null;
     let heartbeatInterval = null;
     let qrisPollingInterval = null;
+    let autoSyncInterval = null;
+    let isSyncingFromCloud = false;
+    let lastCloudDataSignature = '';
     let pendingQrisTransactionId = '';
     let isQrisPaid = false;
     let toastTimer = null;
@@ -1271,376 +1274,66 @@
     }
 
     // =========================================================================
-    // PEMUATAN & PENYIMPANAN LOCAL STORAGE
+    // SINKRONISASI CLOUD / GOOGLE APPS SCRIPT (REAL-TIME ANTAR PERANGKAT)
     // =========================================================================
-    function loadPreferencesFromStorage() {
-      try {
-        appState.themeMode = localStorage.getItem(STORAGE_KEY_THEME) === 'dark' ? 'dark' : 'light';
-        const savedSize = parseInt(localStorage.getItem(STORAGE_KEY_FONT_SIZE) || '12', 10);
-        appState.lyricFontSize = Number.isFinite(savedSize) ? Math.min(36, Math.max(12, savedSize)) : 12;
-        appState.logo = localStorage.getItem(STORAGE_KEY_LOGO) || '';
-        appState.qrisImage = localStorage.getItem(STORAGE_KEY_QRIS_IMAGE) || '';
-        appState.gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || GAS_WEBAPP_URL;
-        appState.spreadsheetUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL) || '';
-        appState.authRole = localStorage.getItem(STORAGE_KEY_AUTH_ROLE) || '';
-        appState.authUserName = localStorage.getItem(STORAGE_KEY_AUTH_USER) || '';
-        appState.authUsernameRaw = localStorage.getItem(STORAGE_KEY_AUTH_USERNAME_RAW) || '';
-        appState.sessionToken = localStorage.getItem(STORAGE_KEY_SESSION_TOKEN) || '';
-      } catch (e) {
-        console.error('Gagal memuat preferensi:', e);
-      }
+    function buildDataSignature(songs, albums) {
+      const sCount = Array.isArray(songs) ? songs.length : 0;
+      const aCount = Array.isArray(albums) ? albums.length : 0;
+      const sSample = Array.isArray(songs)
+        ? songs.map((s) => `${s.id}|${s.title}|${s.album}|${s.letter}`).join(';')
+        : '';
+      const aSample = Array.isArray(albums) ? albums.join(';') : '';
+      return `${sCount}:${aCount}:${aSample}:${sSample}`;
     }
 
-    function loadSongsFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_SONGS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            appState.songs = parsed;
-            return;
-          }
-        }
-      } catch (e) {
-        console.error('Gagal memuat lagu:', e);
-      }
-      appState.songs = [...DEFAULT_SONGS];
-    }
-
-    function saveSongsToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY_SONGS, JSON.stringify(appState.songs));
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    function loadCustomAlbumsFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_ALBUMS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            appState.customAlbums = parsed;
-            return;
-          }
-        }
-      } catch (e) {
-        console.error('Gagal memuat album:', e);
-      }
-      appState.customAlbums = [];
-    }
-
-    function saveCustomAlbumsToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY_ALBUMS, JSON.stringify(appState.customAlbums));
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    function loadUsersFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_USERS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            appState.users = parsed;
-            return;
-          }
-        }
-      } catch (e) {
-        console.error('Gagal memuat users:', e);
-      }
-      appState.users = [...DEFAULT_USERS];
-    }
-
-    function saveUsersToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(appState.users));
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    function applyThemeModeUI() {
-      if (appState.themeMode === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-
-    function toggleDayNightMode() {
-      appState.themeMode = appState.themeMode === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem(STORAGE_KEY_THEME, appState.themeMode);
-      } catch (e) {
-        console.error(e);
-      }
-      applyThemeModeUI();
-      showToast(appState.themeMode === 'dark' ? 'Mode Malam diaktifkan' : 'Mode Siang diaktifkan');
-    }
-
-    function renderAppLogo() {
-      const el = document.getElementById('loginLogoContainer');
-      if (!el) return;
-      if (appState.logo && (appState.logo.startsWith('data:image') || appState.logo.startsWith('http'))) {
-        el.innerHTML = `<img src="${appState.logo}" alt="Logo" class="w-full h-full object-cover" />`;
-      } else {
-        el.textContent = appState.logo || 'K';
-      }
-    }
-
-    function initAlphabetSelectOptions() {
-      const sel = document.getElementById('songLetterSelect');
-      if (!sel) return;
-      sel.innerHTML = ALPHABET.map((l) => `<option value="${l}">${l}</option>`).join('');
-    }
-
-    function updateLoggedInUserHeader() {
-      const badge = document.getElementById('activeRoleBadge');
-      const userLabel = document.getElementById('loggedInUserLabel');
-      if (badge) badge.textContent = isAdminUser() ? 'ADMIN' : 'USER';
-      if (userLabel) userLabel.textContent = appState.authUserName || appState.authUsernameRaw || 'Pengguna';
-    }
-
-    function applyRolePermissionsUI() {
-      const isAdm = isAdminUser();
-      const navGrid = document.getElementById('bottomNavGrid');
-      const settingsBtn = document.getElementById('navSettingsToggle');
-      const drawer = document.getElementById('bottomPopoverDrawer');
-
-      if (drawer) drawer.classList.add('hidden');
-      if (settingsBtn) settingsBtn.classList.toggle('hidden', !isAdm);
-      if (navGrid) {
-        navGrid.classList.remove('grid-cols-4', 'grid-cols-5');
-        navGrid.classList.add(isAdm ? 'grid-cols-5' : 'grid-cols-4');
-      }
-    }
-
-    function handleSettingsNavClick() {
-      if (!isAdminUser()) return;
-      const drawer = document.getElementById('bottomPopoverDrawer');
-      if (drawer) drawer.classList.toggle('hidden');
-    }
-
-    function closeBottomPopover() {
-      const drawer = document.getElementById('bottomPopoverDrawer');
-      if (drawer) drawer.classList.add('hidden');
-    }
-
-    // =========================================================================
-    // KUNCI SESI LOKAL, DEMO 120 DETIK, LOGIN & LOGOUT
-    // =========================================================================
-    function checkAndAcquireLocalUserLock() {
-      return { allowed: true };
-    }
-
-    function startUserSessionHeartbeat() {
-      if (heartbeatInterval) clearInterval(heartbeatInterval);
-    }
-
-    function stopDemoSessionTimer() {
-      if (demoTimerInterval) {
-        clearInterval(demoTimerInterval);
-        demoTimerInterval = null;
-      }
-      const badge = document.getElementById('demoSessionTimerBadge');
-      if (badge) badge.classList.add('hidden');
-    }
-
-    function startDemoSessionTimer(expiresAt) {
-      stopDemoSessionTimer();
-      const badge = document.getElementById('demoSessionTimerBadge');
-      if (badge) badge.classList.remove('hidden');
-
-      const tick = () => {
-        const remainSec = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
-        const mm = String(Math.floor(remainSec / 60)).padStart(2, '0');
-        const ss = String(remainSec % 60).padStart(2, '0');
-        if (badge) badge.textContent = `Demo: ${mm}:${ss}`;
-        if (remainSec <= 0) {
-          stopDemoSessionTimer();
-          logoutSession('Waktu akun demo 120 detik telah habis.');
-          openDemoUpgradeOfferModal();
+    function pushStateToCloud(reason) {
+      const payload = {
+        action: 'saveFullState',
+        sheetUrl: appState.spreadsheetUrl || '',
+        songs: appState.songs || [],
+        albums: appState.customAlbums || [],
+        config: {
+          logo: appState.logo || '',
+          qrisImage: appState.qrisImage || ''
         }
       };
-
-      tick();
-      demoTimerInterval = setInterval(tick, 1000);
-    }
-
-    function fillDemoUserCredentials() {
-      const u = document.getElementById('loginUsernameInput');
-      const p = document.getElementById('loginPasswordInput');
-      if (u) u.value = 'demo';
-      if (p) p.value = 'demo123';
-      showToast('Kredensial Demo diisi. Klik Masuk untuk memulai sesi 120 detik.');
-    }
-
-    function handleLoginSubmit(event) {
-      event.preventDefault();
-      const uInp = document.getElementById('loginUsernameInput');
-      const pInp = document.getElementById('loginPasswordInput');
-      const errEl = document.getElementById('loginErrorMsg');
-      const username = String(uInp ? uInp.value : '').trim();
-      const password = String(pInp ? pInp.value : '').trim();
-
-      if (errEl) {
-        errEl.classList.add('hidden');
-        errEl.textContent = '';
-      }
-
-      if (!username || !password) {
-        if (errEl) {
-          errEl.textContent = 'Username dan password wajib diisi.';
-          errEl.classList.remove('hidden');
-        }
-        return;
-      }
-
-      const completeLogin = (userObj) => {
-        const role = String(userObj.role || 'user').toLowerCase() === 'admin' ? 'admin' : 'user';
-        appState.authRole = role;
-        appState.authUserName = userObj.displayName || userObj.username;
-        appState.authUsernameRaw = userObj.username;
-        appState.sessionToken = userObj.sessionToken || generateSessionToken();
-
-        try {
-          localStorage.setItem(STORAGE_KEY_AUTH_ROLE, appState.authRole);
-          localStorage.setItem(STORAGE_KEY_AUTH_USER, appState.authUserName);
-          localStorage.setItem(STORAGE_KEY_AUTH_USERNAME_RAW, appState.authUsernameRaw);
-          localStorage.setItem(STORAGE_KEY_SESSION_TOKEN, appState.sessionToken);
-        } catch (e) {
-          console.error(e);
-        }
-
-        const isDemo = appState.authUsernameRaw.toLowerCase() === 'demo';
-        if (isDemo) {
-          const expiresAt = Date.now() + 120 * 1000;
-          try {
-            localStorage.setItem(STORAGE_KEY_DEMO_EXPIRES_AT, String(expiresAt));
-          } catch (e) {
-            console.error(e);
-          }
-          startDemoSessionTimer(expiresAt);
-        } else {
-          stopDemoSessionTimer();
-          try {
-            localStorage.removeItem(STORAGE_KEY_DEMO_EXPIRES_AT);
-          } catch (e) {
-            console.error(e);
-          }
-        }
-
-        const loginGate = document.getElementById('loginGateScreen');
-        const mainShell = document.getElementById('mainAppShell');
-        if (loginGate) loginGate.classList.add('hidden');
-        if (mainShell) mainShell.classList.remove('hidden');
-
-        updateLoggedInUserHeader();
-        applyRolePermissionsUI();
-        openHomeView();
-        loadInitialDataFromServerIfAvailable();
-        showToast(`Selamat datang, ${appState.authUserName}`);
-      };
-
-      const foundLocal = (appState.users || []).find(
-        (u) => String(u.username || '').trim().toLowerCase() === username.toLowerCase() &&
-          String(u.password || '').trim() === password
-      );
 
       if (isGasInternalRuntime()) {
         google.script.run
-          .withSuccessHandler((res) => {
-            if (res && res.status === 'ok' && res.user) {
-              completeLogin(res.user);
-            } else if (foundLocal) {
-              completeLogin(foundLocal);
-            } else if (errEl) {
-              errEl.textContent = (res && res.message) || 'Username atau password tidak valid.';
-              errEl.classList.remove('hidden');
-            }
+          .withSuccessHandler(() => {
+            lastCloudDataSignature = buildDataSignature(appState.songs, appState.customAlbums);
           })
-          .withFailureHandler(() => {
-            if (foundLocal) {
-              completeLogin(foundLocal);
-            } else if (errEl) {
-              errEl.textContent = 'Username atau password tidak valid.';
-              errEl.classList.remove('hidden');
-            }
-          })
-          .verifyLogin(username, password, appState.spreadsheetUrl, generateSessionToken());
+          .withFailureHandler((err) => console.error('Gagal sync ke GAS (' + reason + '):', err))
+          .saveFullState(payload, appState.spreadsheetUrl || '');
         return;
       }
 
-      if (foundLocal) {
-        completeLogin(foundLocal);
-      } else if (errEl) {
-        errEl.textContent = 'Username atau password tidak valid.';
-        errEl.classList.remove('hidden');
-      }
+      const url = getConfiguredGasWebAppUrl();
+      if (!url) return;
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(() => {
+          lastCloudDataSignature = buildDataSignature(appState.songs, appState.customAlbums);
+        })
+        .catch(() => {});
     }
 
-    function openLogoutConfirmModal() {
-      const m = document.getElementById('logoutConfirmModal');
-      if (m) {
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-      }
-    }
+    function loadInitialDataFromServerIfAvailable(silent) {
+      if (isSyncingFromCloud) return;
+      isSyncingFromCloud = true;
 
-    function closeLogoutConfirmModal() {
-      const m = document.getElementById('logoutConfirmModal');
-      if (m) {
-        m.classList.add('hidden');
-        m.classList.remove('flex');
-      }
-    }
-
-    function confirmLogoutSession() {
-      closeLogoutConfirmModal();
-      logoutSession('Anda telah keluar dari sesi.');
-    }
-
-    function logoutSession(msg) {
-      stopDemoSessionTimer();
-      if (heartbeatInterval) {
-        clearInterval(heartbeatInterval);
-        heartbeatInterval = null;
-      }
-      appState.authRole = '';
-      appState.authUserName = '';
-      appState.authUsernameRaw = '';
-      appState.sessionToken = '';
-
-      try {
-        localStorage.removeItem(STORAGE_KEY_AUTH_ROLE);
-        localStorage.removeItem(STORAGE_KEY_AUTH_USER);
-        localStorage.removeItem(STORAGE_KEY_AUTH_USERNAME_RAW);
-        localStorage.removeItem(STORAGE_KEY_SESSION_TOKEN);
-        localStorage.removeItem(STORAGE_KEY_DEMO_EXPIRES_AT);
-      } catch (e) {
-        console.error(e);
-      }
-
-      closeLyricReader();
-      closeBottomPopover();
-
-      const loginGate = document.getElementById('loginGateScreen');
-      const mainShell = document.getElementById('mainAppShell');
-      if (mainShell) mainShell.classList.add('hidden');
-      if (loginGate) loginGate.classList.remove('hidden');
-      if (msg) showToast(msg);
-    }
-
-    // =========================================================================
-    // SINKRONISASI CLOUD / GOOGLE APPS SCRIPT
-    // =========================================================================
-    function loadInitialDataFromServerIfAvailable() {
       const applyServerData = (data) => {
+        isSyncingFromCloud = false;
         if (!data || typeof data !== 'object') return;
+
+        const nextSongs = Array.isArray(data.songs) && data.songs.length > 0 ? data.songs : appState.songs;
+        const nextAlbums = Array.isArray(data.albums) ? data.albums : appState.customAlbums;
+        const nextSig = buildDataSignature(nextSongs, nextAlbums);
+        const changed = lastCloudDataSignature !== '' && nextSig !== lastCloudDataSignature;
+
         if (Array.isArray(data.songs) && data.songs.length > 0) {
           appState.songs = data.songs;
           saveSongsToStorage();
@@ -1661,260 +1354,94 @@
             console.error(e);
           }
         }
-        if (data.config && data.config.logo) {
+        if (data.config && data.config.logo && data.config.logo !== appState.logo) {
           appState.logo = String(data.config.logo);
           renderAppLogo();
         }
         if (data.config && data.config.qrisImage) {
           appState.qrisImage = String(data.config.qrisImage);
         }
-        renderCurrentView();
+
+        lastCloudDataSignature = nextSig;
+        if (!silent || changed) {
+          renderCurrentView();
+          if (changed && silent) {
+            showToast('Album & lagu diperbarui otomatis dari server.');
+          }
+        }
+      };
+
+      const finishError = () => {
+        isSyncingFromCloud = false;
       };
 
       if (isGasInternalRuntime()) {
         google.script.run
           .withSuccessHandler(applyServerData)
-          .withFailureHandler((err) => console.error('Gagal memuat data GAS:', err))
+          .withFailureHandler((err) => {
+            console.error('Gagal memuat data GAS:', err);
+            finishError();
+          })
           .getAllData(appState.spreadsheetUrl);
         return;
       }
 
       const url = getConfiguredGasWebAppUrl();
-      if (!url) return;
-      fetch(`${url}?action=data`, { method: 'GET' })
+      if (!url) {
+        finishError();
+        return;
+      }
+      fetch(`${url}?action=data&_t=${Date.now()}`, { method: 'GET' })
         .then((r) => r.text())
         .then((txt) => {
           try {
             const json = JSON.parse(txt);
             if (json && json.status === 'ok' && json.data) {
               applyServerData(json.data);
+            } else {
+              finishError();
             }
           } catch (e) {
-            // Respons bukan JSON (diabaikan dengan aman)
+            finishError();
           }
         })
-        .catch(() => {});
+        .catch(() => finishError());
     }
 
-    // =========================================================================
-    // MODAL AKTIVASI QRIS & REGISTRASI SETELAH DEMO 120 DETIK
-    // =========================================================================
-    function openDemoUpgradeOfferModal() {
-      isQrisPaid = false;
-      pendingQrisTransactionId = 'TRX-' + Date.now();
-      const modal = document.getElementById('demoUpgradeOfferModal');
-      const step1 = document.getElementById('demoExpiredPromptStep');
-      const step2 = document.getElementById('demoQrisPaymentOnlyStep');
-      const step3 = document.getElementById('demoCreateAccountFormStep');
-
-      if (step1) step1.classList.remove('hidden');
-      if (step2) step2.classList.add('hidden');
-      if (step3) step3.classList.add('hidden');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    }
-
-    function closeDemoUpgradeOfferModal() {
-      if (qrisPollingInterval) {
-        clearInterval(qrisPollingInterval);
-        qrisPollingInterval = null;
-      }
-      const modal = document.getElementById('demoUpgradeOfferModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
-    function renderOfficialQrisMatrix() {
-      const canvas = document.getElementById('qrisOfficialMatrixCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const size = 220;
-      const cells = 29;
-      const cell = size / cells;
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, size, size);
-      ctx.fillStyle = '#0f172a';
-
-      const drawFinder = (r0, c0) => {
-        for (let r = 0; r < 7; r++) {
-          for (let c = 0; c < 7; c++) {
-            const border = r === 0 || r === 6 || c === 0 || c === 6;
-            const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            if (border || inner) {
-              ctx.fillRect((c0 + c) * cell, (r0 + r) * cell, cell, cell);
-            }
-          }
+    function startAutoSyncPolling() {
+      if (autoSyncInterval) clearInterval(autoSyncInterval);
+      // Cek pembaruan otomatis dari Google Spreadsheet setiap 15 detik
+      autoSyncInterval = setInterval(() => {
+        if (!document.hidden && (appState.authRole === 'admin' || appState.authRole === 'user')) {
+          loadInitialDataFromServerIfAvailable(true);
         }
-      };
+      }, 15000);
+    }
 
-      drawFinder(0, 0);
-      drawFinder(0, cells - 7);
-      drawFinder(cells - 7, 0);
-
-      let seed = 1026599884;
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          const inTL = r < 8 && c < 8;
-          const inTR = r < 8 && c >= cells - 8;
-          const inBL = r >= cells - 8 && c < 8;
-          if (inTL || inTR || inBL) continue;
-          seed = (seed * 1664525 + 1013904223) >>> 0;
-          if ((seed & 3) !== 0) {
-            ctx.fillRect(c * cell, r * cell, cell, cell);
-          }
-        }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && (appState.authRole === 'admin' || appState.authRole === 'user')) {
+        loadInitialDataFromServerIfAvailable(true);
       }
-    }
-
-    function openQrisPaymentAndRegisterStep() {
-      const step1 = document.getElementById('demoExpiredPromptStep');
-      const step2 = document.getElementById('demoQrisPaymentOnlyStep');
-      const step3 = document.getElementById('demoCreateAccountFormStep');
-      const img = document.getElementById('qrisBarcodeImage');
-      const placeholder = document.getElementById('qrisDefaultPlaceholderSvg');
-
-      if (step1) step1.classList.add('hidden');
-      if (step2) step2.classList.remove('hidden');
-      if (step3) step3.classList.add('hidden');
-
-      if (appState.qrisImage && img && placeholder) {
-        img.src = appState.qrisImage;
-        img.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-      } else {
-        if (img) img.classList.add('hidden');
-        if (placeholder) placeholder.classList.remove('hidden');
-        renderOfficialQrisMatrix();
+    });
+    window.addEventListener('focus', () => {
+      if (appState.authRole === 'admin' || appState.authRole === 'user') {
+        loadInitialDataFromServerIfAvailable(true);
       }
-    }
-
-    function confirmQrisTransactionPaid() {
-      isQrisPaid = true;
-      const statusText = document.getElementById('qrisPaymentStatusText');
-      const createBtn = document.getElementById('qrisStepCreateAccountBtn');
-      const submitBtn = document.getElementById('demoCreateAccountSubmitBtn');
-      const dot = document.getElementById('qrisStatusDot');
-
-      if (dot) {
-        dot.classList.remove('bg-amber-500', 'animate-ping');
-        dot.classList.add('bg-emerald-500');
-      }
-      if (statusText) {
-        statusText.textContent = 'transaksi pembayaran berhasil';
-        statusText.classList.remove('text-amber-800', 'dark:text-amber-200');
-        statusText.classList.add('text-emerald-700', 'dark:text-emerald-300');
-      }
-      if (createBtn) {
-        createBtn.disabled = false;
-        createBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-      }
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-      }
-
-      if (isGasInternalRuntime()) {
-        google.script.run.confirmQrisPayment(pendingQrisTransactionId);
-      }
-
-      setTimeout(proceedToCreateAccountStep, 600);
-    }
-
-    function proceedToCreateAccountStep() {
-      if (!isQrisPaid) return;
-      const step2 = document.getElementById('demoQrisPaymentOnlyStep');
-      const step3 = document.getElementById('demoCreateAccountFormStep');
-      if (step2) step2.classList.add('hidden');
-      if (step3) step3.classList.remove('hidden');
-    }
-
-    function handleDemoDirectRegisterSubmit(event) {
-      event.preventDefault();
-      const u = String((document.getElementById('demoRegUsernameInput') || {}).value || '').trim();
-      const p = String((document.getElementById('demoRegPasswordInput') || {}).value || '').trim();
-      const err = document.getElementById('demoRegErrorMsg');
-
-      if (!u || !p) {
-        if (err) {
-          err.textContent = 'Username dan password wajib diisi.';
-          err.classList.remove('hidden');
-        }
-        return;
-      }
-
-      appState.users.push({ username: u, password: p, role: 'user', displayName: u });
-      saveUsersToStorage();
-
-      if (isGasInternalRuntime()) {
-        google.script.run.registerPaidUser(u, p, pendingQrisTransactionId, appState.spreadsheetUrl);
-      }
-
-      closeDemoUpgradeOfferModal();
-      showToast(`Akun "${u}" berhasil dibuat. Silakan masuk.`);
-    }
-
-    // =========================================================================
-    // STUB AMAN UNTUK MODAL ADMIN AGAR TIDAK ADA ReferenceError
-    // =========================================================================
-    function openCloudSyncModal() {
-      const m = document.getElementById('cloudSyncModal');
-      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-    }
-    function closeCloudSyncModal() {
-      const m = document.getElementById('cloudSyncModal');
-      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-    }
-    function saveGasWebAppEndpoint() {
-      const g = document.getElementById('gasWebAppUrlInput');
-      const s = document.getElementById('gasEndpointInput');
-      if (g && g.value.trim()) appState.gasWebAppUrl = g.value.trim();
-      if (s) appState.spreadsheetUrl = s.value.trim();
-      try {
-        localStorage.setItem(STORAGE_KEY_GAS_URL, appState.gasWebAppUrl);
-        localStorage.setItem(STORAGE_KEY_SHEET_URL, appState.spreadsheetUrl);
-      } catch (e) { console.error(e); }
-      closeCloudSyncModal();
-      loadInitialDataFromServerIfAvailable();
-      showToast('Pengaturan sinkronisasi disimpan.');
-    }
-    function resetGasWebAppEndpoint() {
-      appState.gasWebAppUrl = GAS_WEBAPP_URL;
-      appState.spreadsheetUrl = '';
-      closeCloudSyncModal();
-      showToast('Link WebApp dikembalikan ke default.');
-    }
-    function openAddAlbumModal() {
-      const m = document.getElementById('addAlbumModal');
-      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-    }
-    function closeAddAlbumModal() {
-      const m = document.getElementById('addAlbumModal');
-      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-    }
+    });
     function handleSaveAlbumSubmit(e) {
       e.preventDefault();
       const inp = document.getElementById('newAlbumNameInput');
       const name = sanitizeAlbumName(inp ? inp.value : '');
       if (!name) return;
-      appState.customAlbums.push(name);
+      if (!appState.customAlbums.some((a) => a.toLowerCase() === name.toLowerCase())) {
+        appState.customAlbums.push(name);
+      }
       saveCustomAlbumsToStorage();
       if (inp) inp.value = '';
       closeAddAlbumModal();
       renderCurrentView();
-      showToast(`Album "${name}" ditambahkan.`);
-    }
-    function openAddSongModal() {
-      const m = document.getElementById('songFormModal');
-      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-    }
-    function closeSongFormModal() {
-      const m = document.getElementById('songFormModal');
-      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      pushStateToCloud('addAlbum');
+      showToast(`Album "${name}" ditambahkan & disinkronkan.`);
     }
     function handleSaveSongSubmit(e) {
       e.preventDefault();
@@ -1937,12 +1464,8 @@
       saveSongsToStorage();
       closeSongFormModal();
       renderCurrentView();
-      showToast(`Lagu "${title}" disimpan.`);
-    }
-    function handleSongTitleAutoLetter(val) {
-      if (appState.manualLetterOverride) return;
-      const sel = document.getElementById('songLetterSelect');
-      if (sel) sel.value = extractFirstLetter(val);
+      pushStateToCloud('addSong');
+      showToast(`Lagu "${title}" disimpan & disinkronkan.`);
     }
     function syncLyricsEditorToHidden() {}
     function applyLyricFontFamily() {}
@@ -2645,6 +2168,409 @@
       setInterval(updateHeaderClock, 1000);
     }
 
+    // =========================================================================
+    // STORAGE, TEMA, LOGO, LOGIN & HELPER UI YANG DIPANGGIL initApp()
+    // =========================================================================
+    function loadPreferencesFromStorage() {
+      try {
+        appState.themeMode = localStorage.getItem(STORAGE_KEY_THEME) || 'light';
+        const savedSize = parseInt(localStorage.getItem(STORAGE_KEY_FONT_SIZE) || '12', 10);
+        appState.lyricFontSize = isNaN(savedSize) ? 12 : Math.min(36, Math.max(12, savedSize));
+        appState.logo = localStorage.getItem(STORAGE_KEY_LOGO) || '';
+        appState.qrisImage = localStorage.getItem(STORAGE_KEY_QRIS_IMAGE) || '';
+        appState.gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || GAS_WEBAPP_URL;
+        appState.spreadsheetUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL) || '';
+        appState.authRole = localStorage.getItem(STORAGE_KEY_AUTH_ROLE) || '';
+        appState.authUserName = localStorage.getItem(STORAGE_KEY_AUTH_USER) || '';
+        appState.authUsernameRaw = localStorage.getItem(STORAGE_KEY_AUTH_USERNAME_RAW) || '';
+        appState.sessionToken = localStorage.getItem(STORAGE_KEY_SESSION_TOKEN) || '';
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function loadSongsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SONGS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            appState.songs = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      appState.songs = DEFAULT_SONGS.map((s) => ({ ...s }));
+    }
+
+    function saveSongsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SONGS, JSON.stringify(appState.songs || []));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function loadCustomAlbumsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ALBUMS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            appState.customAlbums = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      appState.customAlbums = [];
+    }
+
+    function saveCustomAlbumsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ALBUMS, JSON.stringify(appState.customAlbums || []));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function loadUsersFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_USERS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            appState.users = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      appState.users = DEFAULT_USERS.map((u) => ({ ...u }));
+    }
+
+    function saveUsersToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(appState.users || []));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function applyThemeModeUI() {
+      document.documentElement.classList.toggle('dark', appState.themeMode === 'dark');
+    }
+
+    function toggleDayNightMode() {
+      appState.themeMode = appState.themeMode === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem(STORAGE_KEY_THEME, appState.themeMode);
+      } catch (e) {
+        console.error(e);
+      }
+      applyThemeModeUI();
+    }
+
+    function renderAppLogo() {
+      const container = document.getElementById('loginLogoContainer');
+      if (!container) return;
+      if (appState.logo) {
+        container.innerHTML = `<img src="${escapeHtml(appState.logo)}" alt="Logo" class="w-full h-full object-cover" />`;
+      } else {
+        container.textContent = 'K';
+      }
+    }
+
+    function initAlphabetSelectOptions() {
+      const sel = document.getElementById('songLetterSelect');
+      if (!sel) return;
+      sel.innerHTML = ALPHABET.map((l) => `<option value="${l}">${l}</option>`).join('');
+    }
+
+    function updateLoggedInUserHeader() {
+      const roleBadge = document.getElementById('activeRoleBadge');
+      const userLabel = document.getElementById('loggedInUserLabel');
+      if (roleBadge) roleBadge.textContent = (appState.authRole || 'user').toUpperCase();
+      if (userLabel) userLabel.textContent = appState.authUserName || appState.authUsernameRaw || 'Pengguna';
+    }
+
+    function applyRolePermissionsUI() {
+      const isAdm = isAdminUser();
+      const navGrid = document.getElementById('bottomNavGrid');
+      const settingsBtn = document.getElementById('navSettingsToggle');
+      if (settingsBtn) settingsBtn.classList.toggle('hidden', !isAdm);
+      if (navGrid) {
+        navGrid.classList.toggle('grid-cols-5', isAdm);
+        navGrid.classList.toggle('grid-cols-4', !isAdm);
+      }
+      document.querySelectorAll('[data-admin-only="true"]').forEach((el) => {
+        if (!isAdm) el.classList.add('hidden');
+      });
+      closeBottomPopover();
+    }
+
+    function fillDemoUserCredentials() {
+      const u = document.getElementById('loginUsernameInput');
+      const p = document.getElementById('loginPasswordInput');
+      if (u) u.value = 'demo';
+      if (p) p.value = 'demo123';
+      showToast('Kredensial demo (120 detik) telah diisi.');
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const uInp = document.getElementById('loginUsernameInput');
+      const pInp = document.getElementById('loginPasswordInput');
+      const errEl = document.getElementById('loginErrorMsg');
+      const username = String(uInp ? uInp.value : '').trim();
+      const password = String(pInp ? pInp.value : '').trim();
+
+      const matched = (appState.users || []).find(
+        (u) => String(u.username || '').toLowerCase() === username.toLowerCase() && String(u.password || '') === password
+      );
+
+      if (!matched) {
+        if (errEl) {
+          errEl.textContent = 'Username atau password salah.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (errEl) errEl.classList.add('hidden');
+      appState.authRole = matched.role === 'admin' ? 'admin' : 'user';
+      appState.authUserName = matched.displayName || matched.username;
+      appState.authUsernameRaw = matched.username;
+      appState.sessionToken = generateSessionToken();
+
+      try {
+        localStorage.setItem(STORAGE_KEY_AUTH_ROLE, appState.authRole);
+        localStorage.setItem(STORAGE_KEY_AUTH_USER, appState.authUserName);
+        localStorage.setItem(STORAGE_KEY_AUTH_USERNAME_RAW, appState.authUsernameRaw);
+        localStorage.setItem(STORAGE_KEY_SESSION_TOKEN, appState.sessionToken);
+      } catch (e) {
+        console.error(e);
+      }
+
+      if (username.toLowerCase() === 'demo') {
+        const exp = Date.now() + 120 * 1000;
+        try {
+          localStorage.setItem(STORAGE_KEY_DEMO_EXPIRES_AT, String(exp));
+        } catch (e) {
+          console.error(e);
+        }
+        startDemoSessionTimer(exp);
+      }
+
+      const loginGate = document.getElementById('loginGateScreen');
+      const mainShell = document.getElementById('mainAppShell');
+      if (loginGate) loginGate.classList.add('hidden');
+      if (mainShell) mainShell.classList.remove('hidden');
+      updateLoggedInUserHeader();
+      applyRolePermissionsUI();
+      openHomeView();
+      loadInitialDataFromServerIfAvailable(false);
+      startAutoSyncPolling();
+    }
+
+    function openLogoutConfirmModal() {
+      const m = document.getElementById('logoutConfirmModal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeLogoutConfirmModal() {
+      const m = document.getElementById('logoutConfirmModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function confirmLogoutSession() {
+      closeLogoutConfirmModal();
+      logoutSession('Anda telah keluar dari sesi.');
+    }
+
+    function logoutSession(message) {
+      if (demoTimerInterval) clearInterval(demoTimerInterval);
+      if (heartbeatInterval) clearInterval(heartbeatInterval);
+      if (autoSyncInterval) clearInterval(autoSyncInterval);
+      appState.authRole = '';
+      appState.authUserName = '';
+      appState.authUsernameRaw = '';
+      appState.sessionToken = '';
+      try {
+        localStorage.removeItem(STORAGE_KEY_AUTH_ROLE);
+        localStorage.removeItem(STORAGE_KEY_AUTH_USER);
+        localStorage.removeItem(STORAGE_KEY_AUTH_USERNAME_RAW);
+        localStorage.removeItem(STORAGE_KEY_SESSION_TOKEN);
+        localStorage.removeItem(STORAGE_KEY_DEMO_EXPIRES_AT);
+      } catch (e) {
+        console.error(e);
+      }
+      const badge = document.getElementById('demoSessionTimerBadge');
+      if (badge) badge.classList.add('hidden');
+      const loginGate = document.getElementById('loginGateScreen');
+      const mainShell = document.getElementById('mainAppShell');
+      if (mainShell) mainShell.classList.add('hidden');
+      if (loginGate) loginGate.classList.remove('hidden');
+      if (message) showToast(message);
+    }
+
+    function startDemoSessionTimer(expiresAt) {
+      if (demoTimerInterval) clearInterval(demoTimerInterval);
+      const badge = document.getElementById('demoSessionTimerBadge');
+      if (badge) badge.classList.remove('hidden');
+      const tick = () => {
+        const remainSec = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+        const mm = String(Math.floor(remainSec / 60)).padStart(2, '0');
+        const ss = String(remainSec % 60).padStart(2, '0');
+        if (badge) badge.textContent = `Demo: ${mm}:${ss}`;
+        if (remainSec <= 0) {
+          clearInterval(demoTimerInterval);
+          logoutSession('Waktu akun demo 120 detik telah habis.');
+          openDemoUpgradeOfferModal();
+        }
+      };
+      tick();
+      demoTimerInterval = setInterval(tick, 1000);
+    }
+
+    function checkAndAcquireLocalUserLock() {
+      return { allowed: true, message: '' };
+    }
+
+    function startUserSessionHeartbeat() {}
+
+    function handleSettingsNavClick() {
+      if (!isAdminUser()) return;
+      const drawer = document.getElementById('bottomPopoverDrawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    }
+
+    function closeBottomPopover() {
+      const drawer = document.getElementById('bottomPopoverDrawer');
+      if (drawer) drawer.classList.add('hidden');
+    }
+
+    function openCloudSyncModal() {
+      const m = document.getElementById('cloudSyncModal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      const gInp = document.getElementById('gasWebAppUrlInput');
+      const sInp = document.getElementById('gasEndpointInput');
+      if (gInp) gInp.value = appState.gasWebAppUrl || GAS_WEBAPP_URL;
+      if (sInp) sInp.value = appState.spreadsheetUrl || '';
+    }
+
+    function closeCloudSyncModal() {
+      const m = document.getElementById('cloudSyncModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function saveGasWebAppEndpoint() {
+      const gInp = document.getElementById('gasWebAppUrlInput');
+      const sInp = document.getElementById('gasEndpointInput');
+      appState.gasWebAppUrl = String(gInp ? gInp.value : '').trim() || GAS_WEBAPP_URL;
+      appState.spreadsheetUrl = String(sInp ? sInp.value : '').trim();
+      try {
+        localStorage.setItem(STORAGE_KEY_GAS_URL, appState.gasWebAppUrl);
+        localStorage.setItem(STORAGE_KEY_SHEET_URL, appState.spreadsheetUrl);
+      } catch (e) {
+        console.error(e);
+      }
+      closeCloudSyncModal();
+      loadInitialDataFromServerIfAvailable(false);
+      showToast('Link WebApp & Spreadsheet disimpan.');
+    }
+
+    function resetGasWebAppEndpoint() {
+      appState.gasWebAppUrl = GAS_WEBAPP_URL;
+      appState.spreadsheetUrl = '';
+      closeCloudSyncModal();
+      showToast('Endpoint dikembalikan ke default.');
+    }
+
+    function openAddAlbumModal() {
+      const m = document.getElementById('addAlbumModal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeAddAlbumModal() {
+      const m = document.getElementById('addAlbumModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function openAddSongModal() {
+      const m = document.getElementById('songFormModal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeSongFormModal() {
+      const m = document.getElementById('songFormModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function handleSongTitleAutoLetter(val) {
+      if (appState.manualLetterOverride) return;
+      const sel = document.getElementById('songLetterSelect');
+      if (sel) sel.value = extractFirstLetter(val);
+    }
+
+    function openDemoUpgradeOfferModal() {
+      const m = document.getElementById('demoUpgradeOfferModal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeDemoUpgradeOfferModal() {
+      const m = document.getElementById('demoUpgradeOfferModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function openQrisPaymentAndRegisterStep() {
+      const s1 = document.getElementById('demoExpiredPromptStep');
+      const s2 = document.getElementById('demoQrisPaymentOnlyStep');
+      if (s1) s1.classList.add('hidden');
+      if (s2) s2.classList.remove('hidden');
+    }
+
+    function confirmQrisTransactionPaid() {
+      isQrisPaid = true;
+      const statusText = document.getElementById('qrisPaymentStatusText');
+      if (statusText) statusText.textContent = 'transaksi berhasil';
+      showToast('Transaksi berhasil diverifikasi.');
+    }
+
     function initApp() {
       loadPreferencesFromStorage();
       loadSongsFromStorage();
@@ -2701,7 +2627,8 @@
         updateLoggedInUserHeader();
         applyRolePermissionsUI();
         openHomeView();
-        loadInitialDataFromServerIfAvailable();
+        loadInitialDataFromServerIfAvailable(false);
+        startAutoSyncPolling();
       } else {
         if (loginGate) loginGate.classList.remove('hidden');
         if (mainShell) mainShell.classList.add('hidden');
