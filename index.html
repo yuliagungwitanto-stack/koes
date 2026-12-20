@@ -64,11 +64,29 @@
       --sage-soft: #1b2f2a;
     }
 
-    body {
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
       background-color: var(--bg-main);
       color: var(--text-ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
+
+    .bg-archive-bg { background-color: var(--bg-main); }
+    .bg-archive-paper { background-color: var(--bg-paper); }
+    .text-archive-ink { color: var(--text-ink); }
+    .text-archive-muted { color: var(--text-muted); }
+    .bg-archive-accent { background-color: var(--accent-primary); }
+    .hover\:bg-archive-accentHover:hover { background-color: var(--accent-hover); }
+    .bg-archive-accentSoft { background-color: var(--accent-soft); }
+    .text-archive-accent { color: var(--accent-primary); }
+    .border-archive-line { border-color: var(--border-line); }
+    .bg-archive-sage { background-color: var(--sage-primary); }
+    .bg-archive-sageSoft { background-color: var(--sage-soft); }
+    .text-archive-sage { color: var(--sage-primary); }
+    .hidden { display: none !important; }
 
     .lyric-reader-text {
       white-space: pre-line;
@@ -175,7 +193,7 @@
               <span>•</span>
               <span id="syncHeaderBadge" class="inline-flex items-center gap-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span id="syncHeaderBadgeText">Siap</span>
+                <span id="syncHeaderBadgeText">Spreadsheet</span>
               </span>
             </div>
           </div>
@@ -820,20 +838,21 @@
       </div>
       <div class="space-y-3 text-xs">
         <div>
-          <label for="gasWebAppUrlInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">URL WebApp Google Apps Script</label>
+          <label for="gasWebAppUrlInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Mode Runtime / URL WebApp GAS</label>
           <input
             type="text"
             id="gasWebAppUrlInput"
+            placeholder="Otomatis terhubung jika dibuka dari WebApp Spreadsheet"
             class="w-full px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink"
           />
         </div>
         <div>
-          <label for="gasEndpointInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Status / Link Spreadsheet</label>
+          <label for="gasEndpointInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">URL Google Spreadsheet Database</label>
           <input
             type="text"
             id="gasEndpointInput"
-            readonly
-            class="w-full px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-muted"
+            placeholder="https://docs.google.com/spreadsheets/d/..."
+            class="w-full px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink"
           />
         </div>
         <div class="flex items-center justify-between gap-2 pt-1">
@@ -1045,7 +1064,7 @@
     // =========================================================================
     // KONSTANTA, STATE & SEED DATA
     // =========================================================================
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyho9l_oxwOEx8JDS1OtY7gYBRHOTDL-0yuJNuc6XJ04ufILKV-IhLzVODwO8Wx5Cog/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx3quQ1ykinS_NJ96UpnESLlglDQvb02v4s2xqCQNe7M2EgL5QwJyZqr4DlAxr277Ow/exec';
 
     const STORAGE_KEY_SONGS = 'kebek_songs_v2';
     const STORAGE_KEY_ALBUMS = 'kebek_custom_albums_v2';
@@ -1177,9 +1196,10 @@
     }
 
     function getConfiguredGasWebAppUrl() {
+      if (isGasInternalRuntime()) return '';
       try {
         const saved = String(localStorage.getItem(STORAGE_KEY_GAS_WEBAPP_URL) || '').trim();
-        if (saved) return saved;
+        if (saved && saved.startsWith('https://script.google.com/')) return saved;
       } catch (e) {
         console.error(e);
       }
@@ -2179,7 +2199,7 @@
         const loginPassInp = document.getElementById('loginPasswordInput');
         if (loginUserInp) loginUserInp.value = username;
         if (loginPassInp) loginPassInp.value = password;
-        showToast(`Pembayaran QRIS sukses & akun user "${username}" berhasil dibuat! Silakan klik Masuk.`);
+        showToast(`Pembayaran QRIS sukses & akun user "${username}" berhasil disimpan ke Spreadsheet! Silakan klik Masuk.`);
       };
 
       if (isGasInternalRuntime()) {
@@ -2193,7 +2213,7 @@
           .withFailureHandler(() => {
             finishRegistration();
           })
-          .addAdminUser(newUserObj, appState.spreadsheetUrl || '', 'admin');
+          .registerPaidUser(username, password, activeQrisTransactionId, appState.spreadsheetUrl || '');
         return;
       }
 
@@ -2203,9 +2223,10 @@
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            action: 'addAdminUser',
-            user: newUserObj,
-            role: 'admin',
+            action: 'registerPaidUser',
+            username,
+            password,
+            transactionId: activeQrisTransactionId,
             sheetUrl: appState.spreadsheetUrl || ''
           })
         })
@@ -2223,40 +2244,6 @@
       }
 
       finishRegistration();
-    }
-
-    function updateLoggedInUserHeader() {
-      const userLabel = document.getElementById('loggedInUserLabel');
-      if (userLabel) {
-        userLabel.textContent = appState.authUserName || (isAdminUser() ? 'Administrator' : 'Pengguna');
-      }
-    }
-
-    function applyRolePermissionsUI() {
-      const adminElements = document.querySelectorAll('[data-admin-only="true"]');
-      adminElements.forEach((el) => {
-        if (isAdminUser()) {
-          el.classList.remove('hidden');
-        } else {
-          el.classList.add('hidden');
-        }
-      });
-
-      const roleBadge = document.getElementById('activeRoleBadge');
-      if (roleBadge) {
-        roleBadge.textContent = isAdminUser() ? 'ADMIN' : 'USER';
-      }
-
-      const settingsBtn = document.getElementById('navSettingsToggle');
-      if (settingsBtn) {
-        if (isAdminUser()) {
-          settingsBtn.classList.remove('opacity-40', 'cursor-not-allowed');
-          settingsBtn.title = 'Pengaturan & Cloud (Admin)';
-        } else {
-          settingsBtn.classList.add('opacity-40', 'cursor-not-allowed');
-          settingsBtn.title = 'Pengaturan hanya untuk Admin';
-        }
-      }
     }
 
     async function handleLoginSubmit(event) {
@@ -2623,24 +2610,18 @@
           body: JSON.stringify({
             action: 'addAdminUser',
             user: newUserObj,
-            role: appState.authRole,
+            role: 'admin',
             sheetUrl: appState.spreadsheetUrl || ''
           })
         })
-          .then((resp) => resp.json())
+          .then((r) => r.json())
           .then((res) => {
             if (res && res.status === 'ok' && res.data) {
               applyServerDataPayload(res.data);
-            } else {
-              completeLocalAdd();
             }
-            if (nameInp) nameInp.value = '';
-            if (userInp) userInp.value = '';
-            if (passInp) passInp.value = '';
-            showToast(`Akun ${role.toUpperCase()} "${username}" tersimpan.`);
+            completeLocalAdd();
           })
-          .catch((err) => {
-            console.error(err);
+          .catch(() => {
             completeLocalAdd();
           });
         return;
@@ -2649,28 +2630,48 @@
       completeLocalAdd();
     }
 
-    // =========================================================================
-    // NAVIGASI, FILTER, PENCARIAN & RENDER TAMPILAN
-    // =========================================================================
-    function getAllUniqueAlbums() {
-      const map = new Map();
-      appState.songs.forEach((s) => {
-        const clean = sanitizeAlbumName(s.album);
-        if (clean && clean.toLowerCase() !== 'tanpa album') {
-          map.set(clean.toLowerCase(), clean);
+    function updateLoggedInUserHeader() {
+      const userLabel = document.getElementById('loggedInUserLabel');
+      const roleBadge = document.getElementById('activeRoleBadge');
+      if (userLabel) {
+        userLabel.textContent = appState.authUserName || 'Pengguna';
+      }
+      if (roleBadge) {
+        const isAdm = isAdminUser();
+        roleBadge.textContent = isAdm ? 'ADMIN' : (appState.isDemoSession ? 'DEMO' : 'USER');
+      }
+    }
+
+    function applyRolePermissionsUI() {
+      const isAdm = isAdminUser();
+      document.querySelectorAll('[data-admin-only="true"]').forEach((el) => {
+        if (isAdm) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
         }
       });
+      const settingsNavBtn = document.getElementById('navSettingsToggle');
+      if (settingsNavBtn) {
+        settingsNavBtn.classList.toggle('hidden', !isAdm);
+      }
+    }
+
+    function getAllUniqueAlbums() {
+      const set = new Set();
       appState.customAlbums.forEach((a) => {
         const clean = sanitizeAlbumName(a);
-        if (clean && clean.toLowerCase() !== 'tanpa album') {
-          map.set(clean.toLowerCase(), clean);
-        }
+        if (clean && clean.toLowerCase() !== 'tanpa album') set.add(clean);
       });
-      return Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'id'));
+      appState.songs.forEach((s) => {
+        const clean = sanitizeAlbumName(s.album);
+        if (clean && clean.toLowerCase() !== 'tanpa album') set.add(clean);
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
     }
 
     function getFilteredSongs() {
-      const q = appState.searchQuery.trim().toLowerCase();
+      const q = String(appState.searchQuery || '').trim().toLowerCase();
       return appState.songs
         .filter((song) => {
           if (appState.selectedLetter && song.letter !== appState.selectedLetter) {
@@ -2714,7 +2715,7 @@
     function openHomeView() {
       appState.activeView = 'home';
       appState.selectedLetter = null;
-      appState.selectedAlbum = null;
+      updateStorageStatusUI(isGasInternalRuntime() ? 'Tersinkron Spreadsheet' : 'Tersinkron');
       renderCurrentView();
     }
 
@@ -2798,7 +2799,7 @@
                 ? 'border-archive-accent bg-archive-accent text-white shadow-xs'
                 : count > 0
                   ? 'border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink'
-                  : 'border-archive-line/60 bg-archive-bg/40 text-archive-muted'
+                  : 'border-archive-line/60 bg-archive-bg/50 text-archive-muted hover:border-archive-accent'
             }"
           >
             <span class="text-sm font-extrabold">${letter}</span>
@@ -2814,12 +2815,12 @@
 
       const albums = getAllUniqueAlbums();
       const hasUnassigned = appState.songs.some(
-        (s) => (sanitizeAlbumName(s.album) || 'Tanpa Album').toLowerCase() === 'tanpa album'
+        (s) => !sanitizeAlbumName(s.album) || sanitizeAlbumName(s.album).toLowerCase() === 'tanpa album'
       );
       const displayAlbums = hasUnassigned ? [...albums, 'Tanpa Album'] : albums;
 
       if (displayAlbums.length === 0) {
-        container.innerHTML = `<p class="col-span-full text-xs text-archive-muted py-4 text-center">Belum ada album tersimpan.</p>`;
+        container.innerHTML = `<p class="col-span-full text-xs text-archive-muted">Belum ada album tersedia.</p>`;
         return;
       }
 
@@ -3743,10 +3744,20 @@
       const inp = document.getElementById('gasEndpointInput');
       const linkBtn = document.getElementById('openSpreadsheetExternalBtn');
       const activeGasUrl = getConfiguredGasWebAppUrl();
-      if (gasUrlInp) gasUrlInp.value = activeGasUrl;
 
-      const url = appState.spreadsheetUrl || (activeGasUrl ? 'Otomatis dibuat oleh Code.gs saat sinkronisasi' : 'Belum terhubung ke Google Spreadsheet');
-      if (inp) inp.value = url;
+      if (gasUrlInp) {
+        if (isGasInternalRuntime()) {
+          gasUrlInp.value = 'Terhubung Langsung (google.script.run Spreadsheet)';
+          gasUrlInp.readOnly = true;
+        } else {
+          gasUrlInp.value = activeGasUrl || GAS_WEBAPP_URL;
+          gasUrlInp.readOnly = false;
+        }
+      }
+
+      if (inp) {
+        inp.value = appState.spreadsheetUrl || '';
+      }
       if (linkBtn) {
         if (appState.spreadsheetUrl && appState.spreadsheetUrl.startsWith('http')) {
           linkBtn.href = appState.spreadsheetUrl;
@@ -3770,22 +3781,35 @@
     function saveGasWebAppEndpoint() {
       if (!requireAdminAccess()) return;
       const gasUrlInp = document.getElementById('gasWebAppUrlInput');
+      const sheetInp = document.getElementById('gasEndpointInput');
       const rawUrl = String(gasUrlInp ? gasUrlInp.value : '').trim();
+      const rawSheetUrl = String(sheetInp ? sheetInp.value : '').trim();
 
-      if (!rawUrl || !rawUrl.startsWith('https://script.google.com/')) {
+      if (!isGasInternalRuntime() && rawUrl && !rawUrl.startsWith('https://script.google.com/')) {
         showToast('Masukkan link WebApp Google Apps Script yang valid (https://script.google.com/.../exec).');
         return;
       }
 
+      if (rawSheetUrl && !rawSheetUrl.startsWith('https://docs.google.com/spreadsheets/')) {
+        showToast('Masukkan link Google Spreadsheet yang valid (https://docs.google.com/spreadsheets/d/...).');
+        return;
+      }
+
       try {
-        localStorage.setItem(STORAGE_KEY_GAS_WEBAPP_URL, rawUrl);
+        if (!isGasInternalRuntime() && rawUrl) {
+          localStorage.setItem(STORAGE_KEY_GAS_WEBAPP_URL, rawUrl);
+        }
+        if (rawSheetUrl) {
+          appState.spreadsheetUrl = rawSheetUrl;
+          localStorage.setItem(STORAGE_KEY_SPREADSHEET_URL, rawSheetUrl);
+        }
       } catch (e) {
         console.error(e);
       }
 
       closeCloudSyncModal();
       updateStorageStatusUI('Menghubungkan...');
-      showToast('Link WebApp Code.gs disimpan. Menyinkronkan data...');
+      showToast('Konfigurasi Spreadsheet disimpan. Menyinkronkan data...');
       loadInitialDataFromServerIfAvailable();
     }
 
@@ -3793,13 +3817,18 @@
       if (!requireAdminAccess()) return;
       try {
         localStorage.removeItem(STORAGE_KEY_GAS_WEBAPP_URL);
+        localStorage.removeItem(STORAGE_KEY_SPREADSHEET_URL);
       } catch (e) {
         console.error(e);
       }
+      appState.spreadsheetUrl = '';
       const gasUrlInp = document.getElementById('gasWebAppUrlInput');
-      if (gasUrlInp) gasUrlInp.value = getConfiguredGasWebAppUrl();
+      const sheetInp = document.getElementById('gasEndpointInput');
+      if (gasUrlInp && !isGasInternalRuntime()) gasUrlInp.value = getConfiguredGasWebAppUrl();
+      if (sheetInp) sheetInp.value = '';
       updateStorageStatusUI();
-      showToast('Link WebApp Code.gs direset.');
+      showToast('Koneksi Spreadsheet direset ke Spreadsheet aktif default.');
+      loadInitialDataFromServerIfAvailable();
     }
 
     function updateHeaderClock() {
@@ -3898,7 +3927,11 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', initApp);
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
