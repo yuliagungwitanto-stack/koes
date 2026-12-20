@@ -172,7 +172,7 @@
       </form>
 
       <div class="pt-3 border-t border-archive-line text-center text-[11px] text-archive-muted space-y-0.5">
-        <p class="font-bold text-archive-accent">by@kebek</p>
+        <p class="font-bold text-archive-accent">by@kebek - 081329010779</p>
       </div>
     </div>
   </div>
@@ -305,7 +305,7 @@
               ← Kembali ke Beranda
             </button>
           </div>
-          <div id="directoryAlphabetGrid" class="grid grid-cols-4 sm:grid-cols-7 md:grid-cols-9 gap-2.5"></div>
+          <div id="directoryAlphabetGrid" class="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-13 gap-2"></div>
         </div>
 
         <!-- DIREKTORI ALBUM PENUH -->
@@ -338,6 +338,11 @@
             </button>
           </div>
         </section>
+
+        <!-- CATATAN BAWAH (TAMPIL DI SEMUA HALAMAN SETELAH LOGIN) -->
+        <footer class="pt-4 pb-2 text-center border-t border-archive-line">
+          <p class="font-bold text-archive-accent">by@kebek - 081329010779</p>
+        </footer>
       </div>
     </main>
 
@@ -449,6 +454,10 @@
         </div>
 
         <div id="readerLyricBody" class="lyric-reader-text text-archive-ink"></div>
+
+        <footer class="pt-4 border-t border-archive-line text-center">
+          <p class="font-bold text-archive-accent">by@kebek - 081329010779</p>
+        </footer>
       </div>
     </div>
   </div>
@@ -2134,7 +2143,7 @@
         if (alphaView) alphaView.classList.remove('hidden');
         if (heading) heading.textContent = 'Indeks Abjad A–Z';
         if (subheading) subheading.textContent = 'Pilih huruf awal untuk menyaring daftar lagu';
-        renderAlphabetButtons('directoryAlphabetGrid', false);
+        renderAlphabetButtons('directoryAlphabetGrid', true);
       } else if (appState.activeView === 'album') {
         if (albumView) albumView.classList.remove('hidden');
         if (heading) heading.textContent = 'Koleksi Album';
