@@ -521,6 +521,14 @@
           👤 + Tambah User
         </button>
       </div>
+
+      <button
+        type="button"
+        onclick="closeBottomPopover(); openBulkTemplateModal();"
+        class="w-full py-2.5 px-3 rounded-xl border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-archive-accent text-xs font-extrabold transition-colors"
+      >
+        📥 Template &amp; Upload Massal (Lagu &amp; Album)
+      </button>
     </div>
   </div>
 
@@ -1006,67 +1014,67 @@
           <button
             type="button"
             id="qrisStepCreateAccountBtn"
-            disabled
-            onclick="proceedToCreateAccountStep()"
-            class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-extrabold shadow-xs opacity-50 cursor-not-allowed transition-all"
-          >
-            Buat Akun Baru
-          </button>
+  <!-- MODAL TEMPLATE & UPLOAD MASSAL (KHUSUS ADMIN) -->
+  <div id="bulkTemplateModal" data-admin-only="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <div>
+          <h3 class="text-sm font-extrabold text-archive-ink">Template &amp; Upload Massal</h3>
+          <p class="text-[11px] text-archive-muted">Khusus Admin — Tambah banyak album &amp; lagu sekaligus</p>
         </div>
+        <button type="button" onclick="closeBulkTemplateModal()" class="text-xs font-bold text-archive-muted hover:text-archive-ink px-2 py-1">✕</button>
       </div>
 
-      <!-- TAHAP 3: HALAMAN PEMBUATAN AKUN BARU (MUNCUL OTOMATIS SETELAH TRANSAKSI BERHASIL) -->
-      <div id="demoCreateAccountFormStep" class="hidden space-y-4">
-        <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-3 text-center">
-          <p class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-800 dark:text-emerald-200">
-            transaksi pembayaran berhasil
-          </p>
-          <p class="text-[11px] text-emerald-700 dark:text-emerald-300 mt-0.5">
-            Silakan buat username dan password akun user baru Anda
-          </p>
+      <!-- BAGIAN 1: ALBUM -->
+      <div class="bg-archive-bg border border-archive-line rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-extrabold text-archive-ink">💿 Upload Massal Album</p>
+          <button
+            type="button"
+            onclick="downloadAlbumTemplateCsv()"
+            class="px-2.5 py-1.5 rounded-lg bg-archive-sageSoft text-archive-sage hover:bg-archive-sage hover:text-white font-bold transition-colors"
+          >
+            ⬇ Unduh Template Album
+          </button>
         </div>
+        <p class="text-[11px] text-archive-muted">Format CSV: 1 kolom <b>AlbumName</b> (bisa dibuka/diedit di Excel atau Google Sheet).</p>
+        <input
+          type="file"
+          id="bulkAlbumFileInput"
+          accept=".csv,text/csv,text/plain"
+          onchange="handleBulkAlbumUpload(event)"
+          class="w-full text-xs text-archive-ink file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-archive-accentSoft file:text-archive-accent"
+        />
+      </div>
 
-        <form onsubmit="handleDemoDirectRegisterSubmit(event)" class="space-y-3 text-xs">
-          <input type="hidden" id="demoRegDisplayNameInput" value="" />
+      <!-- BAGIAN 2: LAGU -->
+      <div class="bg-archive-bg border border-archive-line rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-extrabold text-archive-ink">🎵 Upload Massal Judul &amp; Lirik Lagu</p>
+          <button
+            type="button"
+            onclick="downloadSongTemplateCsv()"
+            class="px-2.5 py-1.5 rounded-lg bg-archive-sageSoft text-archive-sage hover:bg-archive-sage hover:text-white font-bold transition-colors"
+          >
+            ⬇ Unduh Template Lagu
+          </button>
+        </div>
+        <p class="text-[11px] text-archive-muted">Format CSV: kolom <b>Title,Album,Lyrics</b>. Lagu otomatis masuk ke sheet abjad A–Z sesuai judul.</p>
+        <input
+          type="file"
+          id="bulkSongFileInput"
+          accept=".csv,text/csv,text/plain"
+          onchange="handleBulkSongUpload(event)"
+          class="w-full text-xs text-archive-ink file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-archive-accentSoft file:text-archive-accent"
+        />
+      </div>
 
-          <div class="space-y-2.5">
-            <div>
-              <label for="demoRegUsernameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Username *</label>
-              <input
-                type="text"
-                id="demoRegUsernameInput"
-                placeholder="Masukkan username baru"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-              />
-            </div>
+      <p id="bulkUploadStatusMsg" class="hidden text-xs font-bold text-center text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></p>
 
-            <div>
-              <label for="demoRegPasswordInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Password *</label>
-              <input
-                type="password"
-                id="demoRegPasswordInput"
-                placeholder="Masukkan password baru"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-              />
-            </div>
-          </div>
-
-          <p id="demoRegErrorMsg" class="hidden text-xs font-semibold text-red-600"></p>
-
-          <div class="flex items-center justify-end gap-2 pt-1">
-            <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">
-              Batal
-            </button>
-            <button
-              type="submit"
-              id="demoCreateAccountSubmitBtn"
-              disabled
-              class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold opacity-50 cursor-not-allowed transition-opacity"
-            >
-              Buat Akun Baru
-            </button>
-          </div>
-        </form>
+      <div class="flex justify-end">
+        <button type="button" onclick="closeBulkTemplateModal()" class="px-4 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">
+          Tutup
+        </button>
       </div>
     </div>
   </div>
@@ -1943,6 +1951,231 @@
     function syncAddUserSubmitButtonLabel() {}
     function handleAddAdminUserSubmit(e) { e.preventDefault(); closeUserManagementModal(); }
     function openEditSongModal() {}
+
+    // =========================================================================
+    // TEMPLATE & UPLOAD MASSAL (CSV) — KHUSUS ADMIN
+    // =========================================================================
+    function openBulkTemplateModal() {
+      if (!isAdminUser()) {
+        showToast('Akses ditolak: fitur ini khusus Admin.');
+        return;
+      }
+      const statusEl = document.getElementById('bulkUploadStatusMsg');
+      if (statusEl) {
+        statusEl.classList.add('hidden');
+        statusEl.textContent = '';
+      }
+      const m = document.getElementById('bulkTemplateModal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeBulkTemplateModal() {
+      const m = document.getElementById('bulkTemplateModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function triggerCsvDownload(filename, csvContent) {
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadAlbumTemplateCsv() {
+      const csv = [
+        'AlbumName',
+        'Vol. 1',
+        'Vol. 2',
+        'Vol. 3',
+        'Vol. 8'
+      ].join('\r\n');
+      triggerCsvDownload('template_album_kebek.csv', csv);
+      showToast('Template CSV Album berhasil diunduh.');
+    }
+
+    function downloadSongTemplateCsv() {
+      const csv = [
+        'Title,Album,Lyrics',
+        '"Kolam Susu","Vol. 8","Bukan lautan hanya kolam susu\nKail dan jala cukup menghidupimu"',
+        '"Bujangan","Vol. 9","Begitu enak jadi bujangan\nKe mana-mana tak ada yang larang"'
+      ].join('\r\n');
+      triggerCsvDownload('template_lagu_kebek.csv', csv);
+      showToast('Template CSV Lagu berhasil diunduh.');
+    }
+
+    function parseCsvRows(text) {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+      const src = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        const next = src[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cell.trim());
+          cell = '';
+        } else if (ch === '\n' && !inQuotes) {
+          row.push(cell.trim());
+          if (row.some((v) => v !== '')) rows.push(row);
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+      row.push(cell.trim());
+      if (row.some((v) => v !== '')) rows.push(row);
+      return rows;
+    }
+
+    function showBulkUploadStatus(msg, isError) {
+      const el = document.getElementById('bulkUploadStatusMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden', 'text-emerald-700', 'bg-emerald-50', 'border-emerald-200', 'text-red-600', 'bg-red-50', 'border-red-200');
+      if (isError) {
+        el.classList.add('text-red-600', 'bg-red-50', 'border-red-200');
+      } else {
+        el.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+      }
+    }
+
+    function handleBulkAlbumUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rows = parseCsvRows(e.target.result);
+        if (rows.length === 0) {
+          showBulkUploadStatus('File CSV kosong atau tidak terbaca.', true);
+          return;
+        }
+        const firstCell = String(rows[0][0] || '').toLowerCase();
+        const startIdx = firstCell.includes('album') ? 1 : 0;
+        const names = [];
+        for (let i = startIdx; i < rows.length; i++) {
+          const clean = sanitizeAlbumName(rows[i][0] || '');
+          if (clean && clean.toLowerCase() !== 'tanpa album') names.push(clean);
+        }
+        if (names.length === 0) {
+          showBulkUploadStatus('Tidak ada nama album valid di dalam file.', true);
+          return;
+        }
+
+        names.forEach((n) => {
+          if (!appState.customAlbums.some((a) => a.toLowerCase() === n.toLowerCase())) {
+            appState.customAlbums.push(n);
+          }
+        });
+        saveCustomAlbumsToStorage();
+        renderCurrentView();
+
+        if (isGasInternalRuntime()) {
+          google.script.run
+            .withSuccessHandler((res) => {
+              if (res && Array.isArray(res.albums)) {
+                appState.customAlbums = res.albums;
+                saveCustomAlbumsToStorage();
+                renderCurrentView();
+              }
+              showBulkUploadStatus(`Berhasil mengunggah ${names.length} album ke Spreadsheet.`, false);
+            })
+            .withFailureHandler(() => {
+              showBulkUploadStatus(`${names.length} album ditambahkan lokal (gagal sinkron ke GAS).`, true);
+            })
+            .bulkImportAlbums(names, appState.spreadsheetUrl);
+        } else {
+          showBulkUploadStatus(`Berhasil menambahkan ${names.length} album.`, false);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function handleBulkSongUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rows = parseCsvRows(e.target.result);
+        if (rows.length === 0) {
+          showBulkUploadStatus('File CSV kosong atau tidak terbaca.', true);
+          return;
+        }
+        const h0 = String(rows[0][0] || '').toLowerCase();
+        const startIdx = (h0.includes('title') || h0.includes('judul')) ? 1 : 0;
+        const imported = [];
+        for (let i = startIdx; i < rows.length; i++) {
+          const title = String(rows[i][0] || '').trim();
+          if (!title) continue;
+          const album = sanitizeAlbumName(rows[i][1] || '') || 'Tanpa Album';
+          const lyrics = String(rows[i][2] || '').trim();
+          const letter = extractFirstLetter(title);
+          imported.push({
+            id: 'SONG-' + Date.now() + '-' + i,
+            title,
+            album,
+            letter,
+            lyrics,
+            lyricsHtml: '',
+            fontFamily: 'Lora, Georgia, serif',
+            fontColor: ''
+          });
+        }
+        if (imported.length === 0) {
+          showBulkUploadStatus('Tidak ada judul lagu valid di dalam file.', true);
+          return;
+        }
+
+        appState.songs = appState.songs.concat(imported);
+        saveSongsToStorage();
+        renderCurrentView();
+
+        if (isGasInternalRuntime()) {
+          google.script.run
+            .withSuccessHandler((res) => {
+              if (res && Array.isArray(res.songs)) {
+                appState.songs = res.songs;
+                saveSongsToStorage();
+              }
+              if (res && Array.isArray(res.albums)) {
+                appState.customAlbums = res.albums;
+                saveCustomAlbumsToStorage();
+              }
+              renderCurrentView();
+              showBulkUploadStatus(`Berhasil mengunggah ${imported.length} lagu ke sheet abjad A–Z.`, false);
+            })
+            .withFailureHandler(() => {
+              showBulkUploadStatus(`${imported.length} lagu ditambahkan lokal (gagal sinkron ke GAS).`, true);
+            })
+            .bulkImportSongs(imported, appState.spreadsheetUrl);
+        } else {
+          showBulkUploadStatus(`Berhasil menambahkan ${imported.length} lagu.`, false);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
 
     // =========================================================================
     // NAVIGASI, PENCARIAN, FILTER ABJAD/ALBUM & PEMBACA LIRIK
