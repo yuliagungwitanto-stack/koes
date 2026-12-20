@@ -94,8 +94,9 @@
     .hidden { display: none !important; }
 
     .lyric-reader-text {
-      white-space: pre-line;
-      line-height: 1.85;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.75;
     }
 
     button, [onclick], a {
@@ -2186,11 +2187,14 @@
       if (albumBadge) albumBadge.textContent = song.album || 'Tanpa Album';
       if (titleEl) titleEl.textContent = String(song.title || '').toUpperCase();
       if (bodyEl) {
-        if (song.lyricsHtml && String(song.lyricsHtml).trim() !== '') {
-          bodyEl.innerHTML = sanitizeRichLyricHtml(song.lyricsHtml);
-        } else {
-          bodyEl.textContent = song.lyrics || '';
-        }
+        // Ambil teks lirik secara langsung sesuai urutan baris & bait asli dari Spreadsheet
+        const rawLyrics = String(song.lyrics || '')
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+
+        bodyEl.textContent = rawLyrics || 'Lirik lagu belum tersedia.';
         bodyEl.style.fontFamily = song.fontFamily || 'Lora, Georgia, serif';
         bodyEl.style.color = song.fontColor || '';
         bodyEl.style.setProperty('font-size', `${appState.lyricFontSize}px`, 'important');
