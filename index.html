@@ -328,7 +328,7 @@
             </button>
           </div>
 
-          <div id="songCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+          <div id="songCardsContainer" class="grid grid-cols-2 gap-2"></div>
 
           <div id="emptySongState" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-8 text-center space-y-2">
             <p class="text-sm font-extrabold text-archive-ink">Tidak ada lagu ditemukan</p>
@@ -2087,14 +2087,14 @@
         return `
           <div
             onclick="openLyricReader('${safeId}')"
-            class="cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-3 py-2 shadow-2xs transition-colors flex items-center justify-between gap-2"
+            class="cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-2.5 py-2 shadow-2xs transition-colors flex items-center justify-between gap-1.5 min-w-0"
           >
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="shrink-0 w-5 h-5 rounded-md bg-archive-accentSoft text-archive-accent font-extrabold flex items-center justify-center" style="font-size: 10px !important;">${escapeHtml(extractFirstLetter(song.letter || song.title))}</span>
+                <span class="shrink-0 w-4 h-4 rounded bg-archive-accentSoft text-archive-accent font-extrabold flex items-center justify-center" style="font-size: 9px !important;">${escapeHtml(extractFirstLetter(song.letter || song.title))}</span>
                 <h4 class="font-extrabold text-archive-ink truncate leading-tight">${escapeHtml(song.title)}</h4>
               </div>
-              <p class="text-archive-sage font-medium truncate leading-tight mt-0.5 pl-6" style="font-size: 10px !important;">${escapeHtml(song.album || 'Tanpa Album')}</p>
+              <p class="text-archive-sage font-medium truncate leading-tight mt-0.5 pl-5 opacity-90" style="font-size: 9px !important;">${escapeHtml(song.album || 'Tanpa Album')}</p>
             </div>
             ${adminBtns}
           </div>
