@@ -1280,10 +1280,149 @@
       const sCount = Array.isArray(songs) ? songs.length : 0;
       const aCount = Array.isArray(albums) ? albums.length : 0;
       const sSample = Array.isArray(songs)
-        ? songs.map((s) => `${s.id}|${s.title}|${s.album}|${s.letter}`).join(';')
+        ? songs.map((s) => `${s.id}|${s.title}|${s.album}|${s.letter}`).sort().join(';')
         : '';
-      const aSample = Array.isArray(albums) ? albums.join(';') : '';
+      const aSample = Array.isArray(albums)
+        ? [...albums].map((a) => String(a || '').trim().toLowerCase()).sort().join(';')
+        : '';
       return `${sCount}:${aCount}:${aSample}:${sSample}`;
+    }
+
+    function pushStateToCloud(reason) {
+      const payload = {
+        action: 'saveFullState',
+        sheetUrl: appState.spreadsheetUrl || '',
+        songs: appState.songs || [],
+        albums: appState.customAlbums || [],
+        config: {
+          logo: appState.logo || '',
+          qrisImage: appState.qrisImage || ''
+        }
+      };
+
+      if (isGasInternalRuntime()) {
+        google.script.run
+          .withSuccessHandler(() => {
+            lastCloudDataSignature = buildDataSignature(appState.songs, appState.customAlbums);
+          })
+          .withFailureHandler((err) => console.error('Gagal sync ke GAS (' + reason + '):', err))
+          .saveFullState(payload, appState.spreadsheetUrl || '');
+        return;
+      }
+
+      const url = getConfiguredGasWebAppUrl();
+      if (!url) return;
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(() => {
+          lastCloudDataSignature = buildDataSignature(appState.songs, appState.customAlbums);
+        })
+        .catch(() => {});
+    }
+
+    function loadInitialDataFromServerIfAvailable(silent) {
+      if (isSyncingFromCloud) return;
+      isSyncingFromCloud = true;
+
+      const applyServerData = (data) => {
+        isSyncingFromCloud = false;
+        if (!data || typeof data !== 'object') return;
+
+        const currentSig = buildDataSignature(appState.songs, appState.customAlbums);
+        const serverSongs = Array.isArray(data.songs) ? data.songs : null;
+        const serverAlbums = Array.isArray(data.albums) ? data.albums : null;
+
+        const nextSongs = serverSongs && serverSongs.length > 0 ? serverSongs : appState.songs;
+        const nextAlbums = serverAlbums ? serverAlbums : appState.customAlbums;
+        const nextSig = buildDataSignature(nextSongs, nextAlbums);
+        const changed = nextSig !== currentSig;
+
+        if (serverSongs && serverSongs.length > 0) {
+          appState.songs = serverSongs;
+          saveSongsToStorage();
+        }
+        if (serverAlbums) {
+          appState.customAlbums = serverAlbums;
+          saveCustomAlbumsToStorage();
+        }
+        if (Array.isArray(data.users) && data.users.length > 0) {
+          appState.users = data.users;
+          saveUsersToStorage();
+        }
+        if (data.spreadsheetUrl) {
+          appState.spreadsheetUrl = data.spreadsheetUrl;
+          try {
+            localStorage.setItem(STORAGE_KEY_SHEET_URL, data.spreadsheetUrl);
+          } catch (e) {
+            console.error(e);
+          }
+        }
+        if (data.config && data.config.logo && data.config.logo !== appState.logo) {
+          appState.logo = String(data.config.logo);
+          renderAppLogo();
+        }
+        if (data.config && data.config.qrisImage) {
+          appState.qrisImage = String(data.config.qrisImage);
+        }
+
+        lastCloudDataSignature = nextSig;
+        if (!silent || changed) {
+          renderCurrentView();
+          if (changed && silent) {
+            showToast('Album & lagu diperbarui otomatis.');
+          }
+        }
+      };
+
+      const finishError = () => {
+        isSyncingFromCloud = false;
+      };
+
+      if (isGasInternalRuntime()) {
+        google.script.run
+          .withSuccessHandler(applyServerData)
+          .withFailureHandler((err) => {
+            console.error('Gagal memuat data GAS:', err);
+            finishError();
+          })
+          .getAllData(appState.spreadsheetUrl);
+        return;
+      }
+
+      const url = getConfiguredGasWebAppUrl();
+      if (!url) {
+        finishError();
+        return;
+      }
+      fetch(`${url}?action=data&_t=${Date.now()}`, { method: 'GET', cache: 'no-store' })
+        .then((r) => r.text())
+        .then((txt) => {
+          try {
+            const json = JSON.parse(txt);
+            const payload = (json && json.data) ? json.data : json;
+            if (payload && (Array.isArray(payload.songs) || Array.isArray(payload.albums))) {
+              applyServerData(payload);
+            } else {
+              finishError();
+            }
+          } catch (e) {
+            finishError();
+          }
+        })
+        .catch(() => finishError());
+    }
+
+    function startAutoSyncPolling() {
+      if (autoSyncInterval) clearInterval(autoSyncInterval);
+      // Cek pembaruan otomatis dari Google Spreadsheet setiap 5 detik
+      autoSyncInterval = setInterval(() => {
+        if (!document.hidden && (appState.authRole === 'admin' || appState.authRole === 'user')) {
+          loadInitialDataFromServerIfAvailable(true);
+        }
+      }, 5000);
     }
 
     function pushStateToCloud(reason) {
@@ -1684,7 +1823,8 @@
             })
             .bulkImportAlbums(names, appState.spreadsheetUrl);
         } else {
-          showBulkUploadStatus(`Berhasil menambahkan ${names.length} album.`, false);
+          pushStateToCloud('bulkImportAlbums');
+          showBulkUploadStatus(`Berhasil menambahkan ${names.length} album & disinkronkan.`, false);
         }
         event.target.value = '';
       };
@@ -1749,7 +1889,8 @@
             })
             .bulkImportSongs(imported, appState.spreadsheetUrl);
         } else {
-          showBulkUploadStatus(`Berhasil menambahkan ${imported.length} lagu.`, false);
+          pushStateToCloud('bulkImportSongs');
+          showBulkUploadStatus(`Berhasil menambahkan ${imported.length} lagu & disinkronkan.`, false);
         }
         event.target.value = '';
       };
