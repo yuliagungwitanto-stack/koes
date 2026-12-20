@@ -2662,17 +2662,29 @@
                   appState.spreadsheetUrl = payload.spreadsheetUrl;
                   try {
                     localStorage.setItem(STORAGE_KEY_SHEET_URL, payload.spreadsheetUrl);
-                  } catch (e) {}
+                  } catch (e) {
+                    console.error(e);
+                  }
                   if (sInp) sInp.value = payload.spreadsheetUrl;
                   if (openBtn) {
                     openBtn.href = payload.spreadsheetUrl;
                     openBtn.classList.remove('hidden');
                   }
                 }
-              } catch (e) {}
+              } catch (e) {
+                console.error(e);
+              }
             })
             .catch(() => {});
         }
+      }
+    }
+
+    function closeCloudSyncModal() {
+      const m = document.getElementById('cloudSyncModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
       }
     }
 
@@ -2689,12 +2701,18 @@
       }
       closeCloudSyncModal();
       loadInitialDataFromServerIfAvailable(false);
-      showToast('Link WebApp & Spreadsheet disimpan.');
+      showToast('Link WebApp & Spreadsheet disimpan. Menyinkronkan...');
     }
 
     function resetGasWebAppEndpoint() {
       appState.gasWebAppUrl = GAS_WEBAPP_URL;
       appState.spreadsheetUrl = '';
+      try {
+        localStorage.setItem(STORAGE_KEY_GAS_URL, GAS_WEBAPP_URL);
+        localStorage.removeItem(STORAGE_KEY_SHEET_URL);
+      } catch (e) {
+        console.error(e);
+      }
       closeCloudSyncModal();
       showToast('Endpoint dikembalikan ke default.');
     }
