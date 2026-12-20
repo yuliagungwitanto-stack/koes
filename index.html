@@ -71,7 +71,12 @@
       background-color: var(--bg-main);
       color: var(--text-ink);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 12px;
       transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    *, *::before, *::after {
+      font-size: 12px !important;
     }
 
     .bg-archive-bg { background-color: var(--bg-main); }
@@ -1149,7 +1154,7 @@
       selectedAlbum: null,
       searchQuery: '',
       isDarkMode: false,
-      lyricFontSize: 18,
+      lyricFontSize: 12,
       appLogo: 'K',
       authRole: null,
       authUserName: '',
@@ -1675,7 +1680,7 @@
     function loadPreferencesFromStorage() {
       try {
         appState.isDarkMode = localStorage.getItem(STORAGE_KEY_DARK_MODE) === 'true';
-        const savedSize = parseInt(localStorage.getItem(STORAGE_KEY_FONT_SIZE) || '18', 10);
+        const savedSize = parseInt(localStorage.getItem(STORAGE_KEY_FONT_SIZE) || '12', 10);
         if (!isNaN(savedSize) && savedSize >= 12 && savedSize <= 36) {
           appState.lyricFontSize = savedSize;
         }
