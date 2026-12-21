@@ -294,7 +294,7 @@
                 Semua album
               </button>
             </div>
-            <div id="berandaAlbumGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            <div id="berandaAlbumGrid" class="grid grid-cols-2 gap-2"></div>
           </div>
         </div>
 
@@ -317,7 +317,7 @@
               ← Kembali ke Beranda
             </button>
           </div>
-          <div id="homeAlbumGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="homeAlbumGrid" class="grid grid-cols-2 gap-2"></div>
         </div>
 
         <!-- DAFTAR LAGU -->
@@ -2020,28 +2020,65 @@
         return;
       }
 
-      const isAdm = isAdminUser();
       container.innerHTML = list.map((albumName) => {
         const count = countMap[albumName.toLowerCase()] || 0;
         const safeArg = escapeHtml(albumName).replace(/'/g, "\\'");
-        const adminActions = isAdm && albumName.toLowerCase() !== 'tanpa album'
-          ? `
-            <div class="flex items-center gap-1.5 mt-2 pt-2 border-t border-archive-line">
-              <button type="button" onclick="event.stopPropagation(); openEditAlbumModal('${safeArg}')" class="px-2.5 py-1 rounded-lg border border-archive-line bg-archive-paper hover:border-archive-accent font-bold text-archive-ink">Edit</button>
-              <button type="button" onclick="event.stopPropagation(); openDeleteAlbumDirect('${safeArg}')" class="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 font-bold text-red-600">Hapus</button>
-            </div>
-          `
-          : '';
         return `
           <div
             onclick="selectAlbumFilter('${safeArg}')"
-            class="cursor-pointer rounded-2xl border border-archive-line bg-archive-bg hover:border-archive-accent p-3.5 transition-colors flex flex-col justify-between"
+            class="relative cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-2.5 pt-3 pb-2 shadow-2xs transition-colors flex items-center justify-between gap-1.5 min-w-0"
           >
-            <div class="flex items-center justify-between gap-2">
-              <p class="font-extrabold text-archive-ink truncate">💿 ${escapeHtml(albumName)}</p>
-              <span class="shrink-0 px-2 py-0.5 rounded-full bg-archive-sageSoft text-archive-sage font-bold">${count} lagu</span>
+            <span
+              class="absolute top-1 right-2 text-archive-sage font-medium truncate max-w-[75%] text-right leading-none opacity-90 pointer-events-none"
+              style="font-size: 6px !important;"
+            >${count} lagu</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="shrink-0 w-4 h-4 rounded bg-archive-sageSoft text-archive-sage font-extrabold flex items-center justify-center" style="font-size: 9px !important;">💿</span>
+                <h4 class="font-extrabold text-archive-ink truncate leading-tight" style="font-size: 12px !important;">${escapeHtml(albumName)}</h4>
+              </div>
             </div>
-            ${adminActions}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSongCards() {
+      const container = document.getElementById('songCardsContainer');
+      const emptyEl = document.getElementById('emptySongState');
+      const summaryEl = document.getElementById('songListSummaryText');
+      if (!container) return;
+
+      const filtered = getFilteredSongs();
+      if (summaryEl) {
+        summaryEl.textContent = `Menampilkan ${filtered.length} lagu`;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      if (emptyEl) emptyEl.classList.add('hidden');
+
+      container.innerHTML = filtered.map((song) => {
+        const safeId = escapeHtml(song.id).replace(/'/g, "\\'");
+        return `
+          <div
+            onclick="openLyricReader('${safeId}')"
+            class="relative cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-2.5 pt-3 pb-2 shadow-2xs transition-colors flex items-center justify-between gap-1.5 min-w-0"
+          >
+            <span
+              class="absolute top-1 right-2 text-archive-sage font-medium truncate max-w-[75%] text-right leading-none opacity-90 pointer-events-none"
+              style="font-size: 6px !important;"
+            >${escapeHtml(song.album || 'Tanpa Album')}</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="shrink-0 w-4 h-4 rounded bg-archive-accentSoft text-archive-accent font-extrabold flex items-center justify-center" style="font-size: 9px !important;">${escapeHtml(extractFirstLetter(song.letter || song.title))}</span>
+                <h4 class="font-extrabold text-archive-ink truncate leading-tight" style="font-size: 12px !important;">${escapeHtml(song.title)}</h4>
+              </div>
+            </div>
           </div>
         `;
       }).join('');
