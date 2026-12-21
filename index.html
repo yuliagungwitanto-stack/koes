@@ -255,8 +255,8 @@
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-archive-paper/95 backdrop-blur-md border-t border-archive-line">
       <div id="bottomNavGrid" class="max-w-3xl mx-auto px-2 py-1.5 grid grid-cols-5 gap-1">
         <button type="button" id="navHomeBtn" onclick="openHomeView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors"><span>🏠</span><span class="mt-0.5 truncate">Beranda</span></button>
-        <button type="button" id="navAllSongsBtn" onclick="selectAllSongs()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors"><span>🎵</span><span class="mt-0.5 truncate">Lagu</span></button>
         <button type="button" id="navAlphabetBtn" onclick="openAlphabetDirectoryView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors"><span>🔤</span><span class="mt-0.5 truncate">Abjad</span></button>
+        <button type="button" id="navAllSongsBtn" onclick="selectAllSongs()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors"><span>🎵</span><span class="mt-0.5 truncate">Lagu</span></button>
         <button type="button" id="navAlbumBtn" onclick="openAlbumDirectoryView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors"><span>💿</span><span class="mt-0.5 truncate">Album</span></button>
         <button type="button" id="navSettingsToggle" onclick="handleSettingsNavClick()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold text-archive-muted hover:text-archive-ink transition-colors"><span>⚙️</span><span class="mt-0.5 truncate">Atur</span></button>
       </div>
@@ -632,6 +632,7 @@
             <p class="font-bold">Nominal: Rp 5.000</p>
           </div>
           <p class="text-[11px] font-bold text-slate-700">Scan menggunakan GoPay / Dana / OVO / Mobile Banking</p>
+          <button type="button" id="downloadQrisOnlyBtn" onclick="downloadQrisCodeImage()" class="hidden w-full py-2 px-3 rounded-xl border border-emerald-600 bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 font-extrabold transition-colors">⬇ Download Gambar QRIS</button>
         </div>
 
         <div id="qrisTransactionNoteBox" class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-3.5 text-center space-y-2">
@@ -907,6 +908,7 @@
     function syncQrisBarcodeDisplay() {
       const img = document.getElementById('qrisBarcodeImage');
       const placeholder = document.getElementById('qrisNoImagePlaceholder');
+      const downloadBtn = document.getElementById('downloadQrisOnlyBtn');
       const confirmBtn = document.getElementById('confirmQrisPaidBtn');
       const statusText = document.getElementById('qrisPaymentStatusText');
       const statusDot = document.getElementById('qrisStatusDot');
@@ -916,27 +918,50 @@
           img.src = src;
           img.classList.remove('hidden');
           placeholder.classList.add('hidden');
+          if (downloadBtn) downloadBtn.classList.remove('hidden');
         } else {
           img.src = '';
           img.classList.add('hidden');
           placeholder.classList.remove('hidden');
+          if (downloadBtn) downloadBtn.classList.add('hidden');
         }
       }
       if (confirmBtn) {
         if (appState.qrisApproved) {
           confirmBtn.disabled = false;
+          confirmBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer font-extrabold shadow-md transition-colors';
           confirmBtn.textContent = 'Saya Sudah Bayar (Lanjut Buat Akun)';
-          confirmBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-xs transition-colors cursor-pointer';
-          if (statusText) statusText.textContent = 'PEMBAYARAN DISETUJUI — SILAKAN BUAT AKUN';
+          if (statusText) {
+            statusText.textContent = 'pembayaran disetujui admin';
+            statusText.className = 'text-xs font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300';
+          }
           if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
         } else {
           confirmBtn.disabled = true;
-          confirmBtn.textContent = 'Menunggu Persetujuan Admin';
           confirmBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold shadow-xs transition-colors';
-          if (statusText) statusText.textContent = 'menunggu transaksi pembayaran';
+          confirmBtn.textContent = 'Menunggu Persetujuan Admin';
+          if (statusText) {
+            statusText.textContent = 'menunggu transaksi pembayaran';
+            statusText.className = 'text-xs font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-200';
+          }
           if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping';
         }
       }
+    }
+
+    function downloadQrisCodeImage() {
+      const src = appState.qrisImage || '';
+      if (!src) {
+        showToast('Gambar QRIS GoPay belum tersedia.');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = src;
+      a.download = 'QRIS-GoPay-KEBEK.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Mengunduh gambar kode QRIS...');
     }
 
     function toggleAdminApproveQris(isApproved) {
