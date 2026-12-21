@@ -2,730 +2,1879 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KEBEK — Demo 120 Detik & Aktivasi QRIS GoPay</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer-when-downgrade" />
+  <title>KEBEK — Omah Gubug</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b45309'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='34' fill='white'%3EK%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif']
+          },
+          colors: {
+            archive: {
+              bg: 'var(--bg-main)',
+              paper: 'var(--bg-paper)',
+              ink: 'var(--text-ink)',
+              muted: 'var(--text-muted)',
+              accent: 'var(--accent-primary)',
+              accentHover: 'var(--accent-hover)',
+              accentSoft: 'var(--accent-soft)',
+              line: 'var(--border-line)',
+              sage: 'var(--sage-primary)',
+              sageSoft: 'var(--sage-soft)'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
     :root {
-      --bg-cream: #faf6f0;
-      --card-bg: #ffffff;
-      --ink: #2b2118;
-      --muted: #6f5f52;
-      --accent: #0f766e;
-      --border: #e5dccf;
+      --bg-main: #f7f4ee;
+      --bg-paper: #fffdf9;
+      --text-ink: #1f1b16;
+      --text-muted: #6e6459;
+      --accent-primary: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fef3c7;
+      --border-line: #e6dfd3;
+      --sage-primary: #2f5d50;
+      --sage-soft: #e6f0ed;
     }
-    body {
-      background: var(--bg-cream);
-      color: var(--ink);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    html.dark {
+      --bg-main: #141210;
+      --bg-paper: #1e1b18;
+      --text-ink: #f5efe6;
+      --text-muted: #a69b8d;
+      --accent-primary: #d97706;
+      --accent-hover: #f59e0b;
+      --accent-soft: #3a2610;
+      --border-line: #322c26;
+      --sage-primary: #4d8b7a;
+      --sage-soft: #1b2f2a;
+    }
+
+    html, body {
+      min-height: 100%;
       margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 12px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    *, *::before, *::after {
+      font-size: 12px !important;
+    }
+
+    .bg-archive-bg { background-color: var(--bg-main); }
+    .bg-archive-paper { background-color: var(--bg-paper); }
+    .text-archive-ink { color: var(--text-ink); }
+    .text-archive-muted { color: var(--text-muted); }
+    .bg-archive-accent { background-color: var(--accent-primary); }
+    .hover\:bg-archive-accentHover:hover { background-color: var(--accent-hover); }
+    .bg-archive-accentSoft { background-color: var(--accent-soft); }
+    .text-archive-accent { color: var(--accent-primary); }
+    .border-archive-line { border-color: var(--border-line); }
+    .bg-archive-sage { background-color: var(--sage-primary); }
+    .bg-archive-sageSoft { background-color: var(--sage-soft); }
+    .text-archive-sage { color: var(--sage-primary); }
+    .hidden { display: none !important; }
+
+    .lyric-reader-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.75;
+    }
+
+    button, [onclick], a {
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-    }
-    button, a { touch-action: manipulation; }
-    .app-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      box-shadow: 0 8px 24px rgba(43, 33, 24, 0.06);
-    }
-    .loading-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(250, 246, 240, 0.85);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 2000;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .loading-overlay.show { display: flex; }
-    .qris-box {
-      border: 2px dashed #10b981;
-      border-radius: 16px;
-      padding: 16px;
-      background: #ecfdf5;
-    }
-    .qris-box img {
-      max-width: 220px;
-      width: 100%;
-      border-radius: 12px;
-      background: #fff;
-      padding: 6px;
-      border: 1px solid #d1fae5;
-    }
-    .timer-pill {
-      font-variant-numeric: tabular-nums;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .footer-note {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      padding: 18px 0 12px;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen font-sans antialiased selection:bg-archive-accentSoft selection:text-archive-accent">
 
-  <!-- LOADING OVERLAY -->
-  <div id="loadingOverlay" class="loading-overlay">
-    <div class="spinner-border text-success" role="status"></div>
-    <div class="small fw-semibold text-secondary" id="loadingText">Memuat data...</div>
-  </div>
-
-  <!-- ================= HALAMAN LOGIN ================= -->
-  <div id="loginView" class="container min-vh-100 d-flex flex-column justify-content-center align-items-center py-4">
-    <div class="app-card p-4 w-100" style="max-width: 400px;">
-      <div class="text-center mb-4">
-        <div class="fs-1 mb-1">🎵</div>
-        <h4 class="fw-bold mb-1">KEBEK — Omah Gubug</h4>
-        <p class="small text-muted mb-0">Masuk untuk mengakses katalog lagu & lirik</p>
+  <!-- ======================================================================= -->
+  <!-- 1. LAYAR LOGIN                                                          -->
+  <!-- ======================================================================= -->
+  <div id="loginGateScreen" class="min-h-screen flex items-center justify-center p-4 bg-archive-bg">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-xl p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div id="loginLogoContainer" class="w-20 h-20 mx-auto rounded-2xl bg-archive-accent text-white font-extrabold text-2xl flex items-center justify-center shadow-md overflow-hidden">
+          K
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-archive-ink leading-snug">
+          <span class="block">Kumpulan Lirik Lagu</span>
+          <span class="block">Koes Plus &amp; Koes Bersaudara</span>
+        </h1>
       </div>
 
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">Username</label>
-          <input type="text" id="loginUsername" class="form-control rounded-3" placeholder="admin / user / demo" required />
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label for="loginUsernameInput" class="block text-xs font-bold uppercase tracking-wider text-archive-ink mb-1.5">
+            Username
+          </label>
+          <input
+            type="text"
+            id="loginUsernameInput"
+            autocomplete="username"
+            placeholder="Masukkan username"
+            class="w-full px-4 py-3 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
         </div>
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">Password</label>
-          <input type="password" id="loginPassword" class="form-control rounded-3" placeholder="Masukkan password" required />
+
+        <div>
+          <label for="loginPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-archive-ink mb-1.5">
+            Password
+          </label>
+          <input
+            type="password"
+            id="loginPasswordInput"
+            autocomplete="current-password"
+            placeholder="Masukkan password"
+            class="w-full px-4 py-3 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
         </div>
-        <button type="submit" class="btn btn-success w-100 rounded-3 fw-bold py-2 mb-2">
-          <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
-        </button>
+
+        <p id="loginErrorMsg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="submit"
+            id="loginSubmitBtn"
+            class="flex-1 py-3 px-4 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-sm font-extrabold shadow-md transition-colors"
+          >
+            Masuk
+          </button>
+
+          <button
+            type="button"
+            id="demoUserFillBtn"
+            onclick="fillDemoUserCredentials()"
+            title="Isi kredensial akun demo (120 detik)"
+            class="py-3 px-3 rounded-xl border border-archive-sage bg-archive-sageSoft hover:bg-archive-sage hover:text-white text-archive-sage text-xs font-bold transition-colors shrink-0"
+          >
+            Demo
+          </button>
+        </div>
       </form>
 
-      <div class="d-grid gap-2 mt-2">
-        <button type="button" onclick="startDemoLogin()" class="btn btn-outline-warning text-dark rounded-3 fw-bold py-2">
-          <i class="bi bi-stopwatch me-1"></i> Coba Akun Demo (120 Detik)
-        </button>
-        <button type="button" onclick="openQrisModal()" class="btn btn-outline-success rounded-3 fw-semibold py-2 small">
-          <i class="bi bi-qr-code-scan me-1"></i> Aktivasi Akun Full (QRIS GoPay)
-        </button>
+      <div class="pt-3 border-t border-archive-line text-center text-[11px] text-archive-muted space-y-0.5">
+        <p class="font-bold text-archive-accent">by@kebek - 081329010779</p>
       </div>
     </div>
-    <div class="footer-note">by@kebek - 081329010779</div>
   </div>
 
-  <!-- ================= HALAMAN UTAMA (SETELAH LOGIN) ================= -->
-  <div id="appView" class="d-none">
-    <!-- NAVBAR -->
-    <nav class="navbar bg-white border-bottom sticky-top px-3 py-2">
-      <div class="container-fluid px-0 d-flex justify-content-between align-items-center">
-        <div>
-          <span class="fw-bold text-success">KEBEK</span>
-          <span class="badge bg-light text-dark border ms-1" id="userBadge">-</span>
+  <!-- ======================================================================= -->
+  <!-- 2. SHELL UTAMA APLIKASI                                                  -->
+  <!-- ======================================================================= -->
+  <div id="mainAppShell" class="hidden min-h-screen flex flex-col pb-24">
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 bg-archive-paper/95 backdrop-blur-md border-b border-archive-line">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <button type="button" onclick="openHomeView()" class="flex items-center gap-3 text-left min-w-0">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold text-archive-ink truncate">Selamat Datang</h1>
+              <span
+                id="activeRoleBadge"
+                class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-archive-accentSoft text-archive-accent uppercase"
+              >
+                USER
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-archive-muted">
+              <span id="loggedInUserLabel" class="font-bold text-archive-ink truncate">Pengguna</span>
+              <span id="demoSessionTimerBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 font-extrabold tabular-nums">
+                Demo: 02:00
+              </span>
+              <span>•</span>
+              <span id="syncHeaderBadge" class="inline-flex items-center gap-1" title="Status Sinkronisasi Spreadsheet">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="syncHeaderBadgeText" class="hidden"></span>
+              </span>
+            </div>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="headerFullscreenBtn"
+            onclick="toggleAppFullscreen()"
+            title="Layar Penuh (Fullscreen)"
+            aria-label="Layar Penuh (Fullscreen)"
+            class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink transition-colors flex items-center justify-center"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+              <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            onclick="toggleDayNightMode()"
+            title="Mode Siang / Malam"
+            class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink text-xs font-bold"
+          >
+            🌓
+          </button>
+
+          <button
+            type="button"
+            onclick="openLogoutConfirmModal()"
+            title="Keluar Sesi"
+            aria-label="Keluar Sesi"
+            class="p-2.5 rounded-xl border border-pink-300 bg-pink-50 hover:bg-pink-100 hover:border-pink-400 text-pink-700 dark:bg-pink-950/50 dark:border-pink-800 dark:text-pink-300 dark:hover:bg-pink-900/60 transition-colors flex items-center justify-center"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
         </div>
-        <div class="d-flex align-items-center gap-2">
-          <span id="demoTimerPill" class="timer-pill d-none">
-            <i class="bi bi-clock me-1"></i><span id="demoTimerText">02:00</span>
-          </span>
-          <button type="button" id="btnAdminQris" class="btn btn-sm btn-outline-success rounded-3 d-none" onclick="openAdminQrisModal()">
-            <i class="bi bi-qr-code"></i> QRIS
-          </button>
-          <button type="button" class="btn btn-sm btn-outline-secondary rounded-3" onclick="toggleFullscreen()" title="Fullscreen">
-            <i class="bi bi-arrows-fullscreen"></i>
-          </button>
-          <button type="button" class="btn btn-sm btn-outline-danger rounded-3" onclick="handleLogout()">
-            <i class="bi bi-box-arrow-right"></i>
-          </button>
+      </div>
+
+      <!-- BARIS JAM, HARI & TANGGAL BERJALAN -->
+      <div class="border-t border-archive-line/70 bg-archive-bg/60">
+        <div class="max-w-5xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] whitespace-nowrap">
+          <span id="headerClockDate" class="font-medium text-archive-muted">-</span>
+          <span id="headerClockTime" class="font-extrabold text-archive-ink tabular-nums">00:00:00 WIB</span>
         </div>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 pt-5">
+      <div class="space-y-5">
+        <div class="bg-archive-paper border border-archive-line rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-2xs">
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-archive-muted text-sm">🔍</span>
+            <input
+              type="text"
+              id="songSearchInput"
+              oninput="handleSearchInput(this.value)"
+              placeholder="Cari judul lagu, potongan lirik, atau nama album..."
+              class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+            />
+            <button
+              type="button"
+              id="clearSearchBtn"
+              onclick="clearSearchInput()"
+              class="hidden absolute right-3 text-xs font-bold text-archive-muted hover:text-archive-ink px-1.5 py-0.5"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="activeViewHeading" class="text-base sm:text-lg font-extrabold text-archive-ink">Beranda — Abjad & Album</h2>
+              <p id="activeViewSubheading" class="text-xs text-archive-muted">Pilih huruf abjad A–Z atau album untuk membuka daftar lagu</p>
+            </div>
+            <div id="activeFilterPills" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <div id="homeDirectoryView" class="space-y-5">
+          <div class="bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-archive-ink">Indeks Abjad A–Z</h3>
+              <button type="button" onclick="openAlphabetDirectoryView()" class="text-xs font-bold text-archive-accent hover:underline">
+                Buka penuh
+              </button>
+            </div>
+            <div id="homeAlphabetGrid" class="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-13 gap-2"></div>
+          </div>
+
+          <div class="bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-archive-ink">Koleksi Album</h3>
+              <button type="button" onclick="openAlbumDirectoryView()" class="text-xs font-bold text-archive-accent hover:underline">
+                Semua album
+              </button>
+            </div>
+            <div id="berandaAlbumGrid" class="grid grid-cols-1 gap-2"></div>
+          </div>
+        </div>
+
+        <div id="alphabetDirectoryView" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-archive-ink">Pilih Huruf Awal Judul Lagu</h3>
+            <button type="button" onclick="openHomeView()" class="text-xs font-bold text-archive-accent hover:underline">
+              ← Kembali ke Beranda
+            </button>
+          </div>
+          <div id="directoryAlphabetGrid" class="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-13 gap-2"></div>
+        </div>
+
+        <div id="albumDirectoryView" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-archive-ink">Daftar Album Tersedia</h3>
+            <button type="button" onclick="openHomeView()" class="text-xs font-bold text-archive-accent hover:underline">
+              ← Kembali ke Beranda
+            </button>
+          </div>
+          <div id="homeAlbumGrid" class="grid grid-cols-1 gap-2"></div>
+        </div>
+
+        <section id="songListSection" class="hidden space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span id="songListSummaryText" class="text-xs font-bold text-archive-muted">Menampilkan 0 lagu</span>
+            <button type="button" onclick="openHomeView()" class="text-xs font-bold text-archive-accent hover:underline">
+              ← Beranda
+            </button>
+          </div>
+
+          <div id="songCardsContainer" class="grid grid-cols-1 gap-2"></div>
+
+          <div id="emptySongState" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-8 text-center space-y-2">
+            <p class="text-sm font-extrabold text-archive-ink">Tidak ada lagu ditemukan</p>
+            <p class="text-xs text-archive-muted">Coba kata kunci lain atau reset filter abjad/album.</p>
+            <button type="button" onclick="resetAllFilters()" class="mt-2 px-4 py-2 rounded-xl bg-archive-accent text-white text-xs font-bold">
+              Tampilkan Semua Lagu
+            </button>
+          </div>
+        </section>
+
+        <footer class="pt-4 pb-2 text-center border-t border-archive-line">
+          <p class="font-bold text-archive-accent">by@kebek - 081329010779</p>
+        </footer>
+      </div>
+    </main>
+
+    <!-- NAVIGASI BAWAH -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-archive-paper/95 backdrop-blur-md border-t border-archive-line">
+      <div id="bottomNavGrid" class="max-w-3xl mx-auto px-2 py-1.5 grid grid-cols-5 gap-1">
+        <button type="button" id="navHomeBtn" onclick="openHomeView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors">
+          <span>🏠</span>
+          <span class="mt-0.5 truncate">Beranda</span>
+        </button>
+        <button type="button" id="navAllSongsBtn" onclick="selectAllSongs()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors">
+          <span>🎵</span>
+          <span class="mt-0.5 truncate">Lagu</span>
+        </button>
+        <button type="button" id="navAlphabetBtn" onclick="openAlphabetDirectoryView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors">
+          <span>🔤</span>
+          <span class="mt-0.5 truncate">Abjad</span>
+        </button>
+        <button type="button" id="navAlbumBtn" onclick="openAlbumDirectoryView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors">
+          <span>💿</span>
+          <span class="mt-0.5 truncate">Album</span>
+        </button>
+        <button type="button" id="navSettingsToggle" onclick="handleSettingsNavClick()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold text-archive-muted hover:text-archive-ink transition-colors">
+          <span>⚙️</span>
+          <span class="mt-0.5 truncate">Atur</span>
+        </button>
       </div>
     </nav>
-
-    <!-- CONTENT -->
-    <div class="container py-3" style="max-width: 720px;">
-      <!-- BANNER DEMO -->
-      <div id="demoBanner" class="alert alert-warning d-none d-flex justify-content-between align-items-center rounded-4 py-2 px-3 small">
-        <span><i class="bi bi-info-circle me-1"></i> Anda menggunakan <b>Akun Demo (120 detik)</b>.</span>
-        <button class="btn btn-sm btn-warning fw-bold rounded-3" onclick="openQrisModal()">Upgrade Full</button>
-      </div>
-
-      <!-- BANNER ADMIN PENDING PAYMENT -->
-      <div id="adminPendingBanner" class="alert alert-info d-none rounded-4 p-3 shadow-sm">
-        <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
-          <div>
-            <div class="fw-bold small"><i class="bi bi-bell-fill text-primary me-1"></i> Pemberitahuan Pembayaran Masuk!</div>
-            <div class="small text-muted" id="adminPendingBannerText">Ada user yang konfirmasi transfer Rp 5.000 via QRIS GoPay.</div>
-          </div>
-          <div class="d-flex gap-2">
-            <button class="btn btn-sm btn-danger fw-bold rounded-3" onclick="handleAdminDecision(false)">Tolak</button>
-            <button class="btn btn-sm btn-success fw-bold rounded-3" onclick="handleAdminDecision(true)">Ya (Setujui)</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- DAFTAR LAGU RINGKAS -->
-      <div class="app-card p-3 mb-3">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="fw-bold mb-0"><i class="bi bi-music-note-list me-1 text-success"></i> Daftar Lagu</h6>
-          <span class="badge bg-success-subtle text-success" id="songCountBadge">0 Lagu</span>
-        </div>
-        <input type="text" id="searchSongInput" class="form-control form-control-sm rounded-3 mb-3" placeholder="Cari judul lagu atau album..." oninput="renderSongs()" />
-        <div id="songListContainer" class="d-flex flex-column gap-2"></div>
-      </div>
-
-      <div class="footer-note">by@kebek - 081329010779</div>
-    </div>
   </div>
 
-  <!-- ================= MODAL QRIS GOPAY & BUAT AKUN ================= -->
-  <div class="modal fade" id="qrisModal" tabindex="-1" data-bs-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow">
-        <div class="modal-header border-0 pb-0">
-          <div>
-            <h6 class="modal-title fw-bold">Aktivasi Akun User Full</h6>
-            <div class="text-muted" style="font-size: 12px;">Akses penuh tanpa batas waktu via QRIS GoPay</div>
-          </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="stopQrisPolling()"></button>
+  <!-- ======================================================================= -->
+  <!-- 3. PEMBACA LIRIK LAYAR PENUH                                            -->
+  <!-- ======================================================================= -->
+  <div id="lyricReaderOverlay" class="hidden fixed inset-0 z-50 bg-archive-bg flex flex-col overflow-hidden">
+    <div class="bg-archive-paper border-b border-archive-line px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+      <button type="button" onclick="closeLyricReader()" title="Kembali" aria-label="Kembali" class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink font-bold text-sm">
+        ←
+      </button>
+
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="adjustLyricFontSize(-2)" title="Perkecil Huruf" class="px-2.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink">
+          A-
+        </button>
+        <button type="button" onclick="adjustLyricFontSize(2)" title="Perbesar Huruf" class="px-2.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink">
+          A+
+        </button>
+      </div>
+
+      <div class="hidden sm:flex flex-col items-end text-right leading-tight">
+        <span id="readerClockTime" class="text-xs font-extrabold text-archive-ink tabular-nums">00:00:00 WIB</span>
+        <span id="readerClockDate" class="text-[10px] text-archive-muted">-</span>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-4 py-6">
+      <div class="max-w-2xl mx-auto bg-archive-paper border border-archive-line rounded-3xl p-5 sm:p-8 space-y-5 shadow-xs">
+        <div class="relative text-left border-b border-archive-line pb-4 pt-3">
+          <span id="readerAlbumBadge" class="absolute top-0 right-0 px-2 py-0.5 rounded-full bg-archive-sageSoft text-archive-sage font-bold text-right leading-none" style="font-size: 8px !important;">
+            Album
+          </span>
+          <h2 id="readerSongTitle" class="font-extrabold text-archive-ink text-left tracking-wide pr-16" style="font-size: 14px !important;">
+            JUDUL LAGU
+          </h2>
         </div>
 
-        <div class="modal-body text-center">
-          <!-- LANGKAH 1: SCAN QRIS -->
-          <div id="qrisStepPayment">
-            <div class="qris-box mb-3">
-              <div id="qrisImageWrap" class="d-none">
-                <img id="qrisDisplayImg" src="" alt="QRIS GoPay" class="mb-2" />
-                <div class="fw-bold text-success small">Nominal: Rp 5.000</div>
-              </div>
-              <div id="qrisEmptyWrap">
-                <div class="fw-bold text-success small mb-1">QRIS GoPay Belum Diunggah</div>
-                <div class="text-muted" style="font-size: 12px;">
-                  Admin dapat mengunggah foto QRIS GoPay asli di menu <b>QRIS (Admin)</b> agar tampil otomatis di sini.
-                </div>
-                <div class="fw-bold text-success small mt-2">Nominal: Rp 5.000</div>
-              </div>
-              <div class="text-muted mt-2" style="font-size: 11px;">Scan menggunakan GoPay / Dana / OVO / Mobile Banking</div>
-            </div>
+        <div id="readerLyricBody" class="lyric-reader-text text-archive-ink"></div>
 
-            <div class="p-3 rounded-4 border bg-warning-subtle border-warning text-start mb-2">
-              <div class="fw-bold text-warning-emphasis small mb-1" id="qrisStatusTitle">
-                <i class="bi bi-hourglass-split me-1"></i> MENUNGGU KONFIRMASI ADMIN
-              </div>
-              <div class="text-muted mb-3" style="font-size: 12px;" id="qrisStatusDesc">
-                Setelah transfer <b>Rp 5.000</b> berhasil, tekan <b>Kirim Bukti ke WhatsApp Admin</b>. Tombol <b>Saya Sudah Bayar</b> akan aktif otomatis setelah Admin menekan <b>Ya (Setujui)</b>.
-              </div>
-              <div class="d-grid gap-2">
-                <button type="button" id="btnAlreadyPaid" class="btn btn-secondary fw-bold rounded-3" disabled onclick="showRegisterStep()">
-                  <i class="bi bi-lock-fill me-1"></i> Saya Sudah Bayar (Lanjut Buat Akun)
-                </button>
-                <a id="btnSendWaProof"
-                   href="https://wa.me/6281329010779?text=Halo%20Admin%20KEBEK,%20saya%20sudah%20transfer%20Rp%205.000%20via%20QRIS%20GoPay%20untuk%20aktivasi%20akun%20user%20full."
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   onclick="notifyAdminPaymentSent()"
-                   class="btn btn-outline-success bg-white fw-bold rounded-3">
-                  <i class="bi bi-whatsapp me-1"></i> Kirim Bukti ke WhatsApp Admin
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- LANGKAH 2: BUAT AKUN USER FULL -->
-          <div id="qrisStepRegister" class="d-none text-start">
-            <div class="alert alert-success small py-2 rounded-3">
-              <i class="bi bi-check-circle-fill me-1"></i> Pembayaran disetujui Admin! Silakan buat akun Anda.
-            </div>
-            <form id="registerForm" onsubmit="handleRegisterUser(event)">
-              <div class="mb-2">
-                <label class="form-label small fw-semibold">Nama Lengkap</label>
-                <input type="text" id="regDisplayName" class="form-control rounded-3" placeholder="Nama Anda" required />
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold">Username</label>
-                <input type="text" id="regUsername" class="form-control rounded-3" placeholder="tanpa spasi" required />
-              </div>
-              <div class="mb-3">
-                <label class="form-label small fw-semibold">Password</label>
-                <input type="password" id="regPassword" class="form-control rounded-3" placeholder="Minimal 4 karakter" required />
-              </div>
-              <button type="submit" class="btn btn-success w-100 fw-bold rounded-3 py-2">
-                <i class="bi bi-person-plus-fill me-1"></i> Buat Akun User Full
-              </button>
-            </form>
-          </div>
-        </div>
+        <footer class="pt-4 border-t border-archive-line text-center">
+          <p class="font-bold text-archive-accent">by@kebek - 081329010779</p>
+        </footer>
       </div>
     </div>
   </div>
 
-  <!-- ================= MODAL UPLOAD QRIS (KHUSUS ADMIN) ================= -->
-  <div class="modal fade" id="adminQrisModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow">
-        <div class="modal-header border-0 pb-0">
-          <h6 class="modal-title fw-bold"><i class="bi bi-qr-code me-1 text-success"></i> Pengaturan QRIS GoPay (Admin)</h6>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+  <!-- ======================================================================= -->
+  <!-- 4. DRAWER PENGATURAN ADMIN                                              -->
+  <!-- ======================================================================= -->
+  <div id="bottomPopoverDrawer" data-admin-only="true" class="hidden fixed inset-x-0 bottom-16 z-40 px-4">
+    <div class="max-w-md mx-auto bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2">
+        <div>
+          <p class="text-xs font-extrabold text-archive-ink">Menu Pengaturan Admin</p>
+          <p id="storageSyncLabel" class="text-[10px] text-archive-muted">Terpusat ke Google Spreadsheet</p>
         </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label small fw-semibold">Unggah Foto QRIS GoPay</label>
-            <input type="file" id="adminQrisFileInput" accept="image/*" class="form-control form-control-sm rounded-3" onchange="handleQrisFileSelect(event)" />
-            <div class="form-text" style="font-size: 11px;">Otomatis dikompres agar muat di Google Spreadsheet dan langsung tampil di HP user.</div>
-          </div>
+        <button type="button" onclick="closeBottomPopover()" class="text-xs font-bold text-archive-muted hover:text-archive-ink px-2 py-1">✕</button>
+      </div>
 
-          <div id="adminQrisPreviewWrap" class="text-center mb-3 d-none">
-            <img id="adminQrisPreviewImg" src="" alt="Preview QRIS" style="max-width: 200px; border-radius: 12px; border: 1px solid #ddd; padding: 4px;" />
-          </div>
+      <button type="button" onclick="closeBottomPopover(); openCloudSyncModal();" class="w-full py-2.5 px-3 rounded-xl bg-archive-sageSoft hover:bg-archive-sage hover:text-white text-archive-sage text-xs font-extrabold transition-colors">
+        🔗 Link WebApp &amp; Sheet
+      </button>
 
-          <div class="form-check form-switch mb-3 p-2 bg-light rounded-3 ps-5">
-            <input class="form-check-input" type="checkbox" id="adminApproveSwitch" />
-            <label class="form-check-label small fw-semibold" for="adminApproveSwitch">
-              Setujui & Aktifkan tombol "Saya Sudah Bayar"
-            </label>
-          </div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" onclick="closeBottomPopover(); openAddAlbumModal();" class="py-2.5 px-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-bold text-archive-ink">+ Tambah Album</button>
+        <button type="button" onclick="closeBottomPopover(); openEditAlbumModal();" class="py-2.5 px-2 rounded-xl border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-xs font-bold text-archive-accent transition-colors">Edit Album</button>
+        <button type="button" onclick="closeBottomPopover(); openDeleteAlbumModal();" class="py-2.5 px-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-600">Hapus Album</button>
+      </div>
 
-          <button type="button" class="btn btn-success w-100 fw-bold rounded-3" onclick="saveAdminQrisConfig()">
-            <i class="bi bi-save me-1"></i> Simpan QRIS ke Spreadsheet
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" onclick="closeBottomPopover(); openAddSongModal();" class="py-2.5 px-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-bold text-archive-ink">+ Tambah Lagu</button>
+        <button type="button" onclick="closeBottomPopover(); openEditSongModal();" class="py-2.5 px-2 rounded-xl border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-xs font-bold text-archive-accent transition-colors">Edit Lagu</button>
+        <button type="button" onclick="closeBottomPopover(); openDeleteSongSelectModal();" class="py-2.5 px-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-600">Hapus Lagu</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" onclick="closeBottomPopover(); openChangeLogoModal();" class="py-2.5 px-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-bold text-archive-ink">🖼️ Logo</button>
+        <button type="button" onclick="closeBottomPopover(); openChangeQrisModal();" class="py-2.5 px-2 rounded-xl border border-emerald-500 bg-emerald-50 hover:bg-emerald-600 hover:text-white text-xs font-bold text-emerald-700 transition-colors">💳 QRIS GoPay</button>
+        <button type="button" onclick="closeBottomPopover(); openUserManagementModal();" class="py-2.5 px-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-bold text-archive-ink">👤 User</button>
+      </div>
+
+      <div class="pt-2 border-t border-archive-line space-y-2">
+        <p class="text-[11px] font-bold text-archive-muted uppercase tracking-wider">Template &amp; Upload Massal</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="downloadAlbumTemplateCsv();" class="py-2 px-2.5 rounded-xl bg-archive-sageSoft hover:bg-archive-sage hover:text-white text-archive-sage text-xs font-bold transition-colors">⬇ Template Album</button>
+          <button type="button" onclick="downloadSongTemplateCsv();" class="py-2 px-2.5 rounded-xl bg-archive-sageSoft hover:bg-archive-sage hover:text-white text-archive-sage text-xs font-bold transition-colors">⬇ Template Lagu</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="triggerDrawerBulkAlbumUpload();" class="py-2 px-2.5 rounded-xl border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-archive-accent text-xs font-bold transition-colors">⬆ Upload Album</button>
+          <button type="button" onclick="triggerDrawerBulkSongUpload();" class="py-2 px-2.5 rounded-xl border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-archive-accent text-xs font-bold transition-colors">⬆ Upload Lagu</button>
+        </div>
+        <input type="file" id="drawerBulkAlbumInput" accept=".csv,text/csv,text/plain" onchange="handleBulkAlbumUpload(event)" class="hidden" />
+        <input type="file" id="drawerBulkSongInput" accept=".csv,text/csv,text/plain" onchange="handleBulkSongUpload(event)" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL UPLOAD GAMBAR QRIS GOPAY ASLI (ADMIN) -->
+  <div id="changeQrisModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 class="text-sm font-extrabold text-archive-ink">Pasang QRIS GoPay Anda</h3>
+        <button type="button" onclick="closeChangeQrisModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <p class="text-archive-muted">Unggah foto/screenshot <b>QRIS GoPay</b> asli Anda. Gambar akan otomatis tersimpan ke Google Spreadsheet dan tampil di semua perangkat saat user demo ingin upgrade akun full.</p>
+        <div id="qrisAdminPreviewWrap" class="hidden bg-white rounded-xl border border-archive-line p-2 text-center">
+          <img id="qrisAdminPreviewImg" src="" alt="Preview QRIS GoPay" class="max-h-48 mx-auto object-contain" />
+        </div>
+        <input
+          type="file"
+          id="qrisFileInput"
+          accept="image/*"
+          onchange="previewQrisFile(event)"
+          class="w-full text-xs text-archive-ink file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700"
+        />
+        <div class="p-3 rounded-xl border border-archive-line bg-archive-bg space-y-2">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="font-bold text-archive-ink">Setujui &amp; Aktifkan Tombol "Saya Sudah Bayar"</span>
+            <input type="checkbox" id="adminApproveQrisToggle" onchange="toggleAdminApproveQris(this.checked)" class="w-4 h-4 accent-emerald-600" />
+          </label>
+          <p class="text-[10px] text-archive-muted">Jika <b>dimatikan</b>, tombol "Saya Sudah Bayar (Lanjut Buat Akun)" di perangkat user akan terkunci (disabled). Aktifkan hanya setelah Anda menerima transfer Rp 5.000.</p>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="resetQrisImage()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold text-archive-muted">Hapus</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeChangeQrisModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+            <button type="button" onclick="saveQrisImage()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Simpan QRIS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HAPUS LAGU VIA DROPDOWN -->
+  <div id="deleteSongSelectModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 class="text-sm font-extrabold text-archive-ink">Pilih Lagu untuk Dihapus</h3>
+        <button type="button" onclick="closeDeleteSongSelectModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <input type="text" id="deleteSongSearchInput" oninput="filterDeleteSongOptions(this.value)" placeholder="Cari judul lagu..." class="w-full px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink" />
+        <select id="deleteSongDropdown" class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink"></select>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeDeleteSongSelectModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+          <button type="button" onclick="confirmDeleteSongFromDropdown()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold">Hapus Lagu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH ALBUM -->
+  <div id="addAlbumModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 class="text-sm font-extrabold text-archive-ink">+ Tambah Album Baru</h3>
+        <button type="button" onclick="closeAddAlbumModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <form onsubmit="handleSaveAlbumSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label for="newAlbumNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Album</label>
+          <input type="text" id="newAlbumNameInput" placeholder="Contoh: Vol. 8" required class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeAddAlbumModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan Album</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT ALBUM -->
+  <div id="editAlbumModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 class="text-sm font-extrabold text-archive-ink">Edit Nama Album</h3>
+        <button type="button" onclick="closeEditAlbumModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <form onsubmit="handleSaveEditAlbumSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label for="editAlbumSelect" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Pilih Album</label>
+          <select id="editAlbumSelect" onchange="syncEditAlbumNameInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink"></select>
+        </div>
+        <div>
+          <label for="editAlbumNewNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Album Baru</label>
+          <input type="text" id="editAlbumNewNameInput" placeholder="Masukkan nama album baru" required class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeEditAlbumModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL HAPUS ALBUM -->
+  <div id="deleteAlbumModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 class="text-sm font-extrabold text-archive-ink">Hapus Album</h3>
+        <button type="button" onclick="closeDeleteAlbumModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <input type="text" id="deleteAlbumSearchInput" oninput="filterDeleteAlbumOptions(this.value)" placeholder="Cari nama album..." class="w-full px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink" />
+        <select id="deleteAlbumDropdown" class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink"></select>
+        <p class="text-[11px] text-archive-muted">Lagu yang berada di album ini akan dipindahkan ke <b>Tanpa Album</b>.</p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeDeleteAlbumModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+          <button type="button" onclick="confirmDeleteAlbum()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold">Hapus Album</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT LAGU -->
+  <div id="songFormModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 id="songFormModalTitle" class="text-sm font-extrabold text-archive-ink">+ Tambah Lagu Baru</h3>
+        <button type="button" onclick="closeSongFormModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <form onsubmit="handleSaveSongSubmit(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editingSongIdInput" value="" />
+        <div id="editSongPickerContainer" class="hidden space-y-2 pb-2 border-b border-archive-line">
+          <label for="editSongPickerSelect" class="block font-bold uppercase tracking-wider text-archive-accent">Pilih Lagu yang Akan Diedit</label>
+          <input type="text" id="editSongSearchInput" oninput="filterEditSongOptions(this.value)" placeholder="Ketik untuk mencari judul lagu..." class="w-full px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink" />
+          <select id="editSongPickerSelect" onchange="populateSongFormForEdit(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink"></select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div class="sm:col-span-3">
+            <label for="songTitleInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Judul Lagu *</label>
+            <input type="text" id="songTitleInput" oninput="handleSongTitleAutoLetter(this.value)" placeholder="Contoh: Kolam Susu" required class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent" />
+          </div>
+          <div>
+            <label for="songLetterSelect" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Abjad</label>
+            <select id="songLetterSelect" onchange="appState.manualLetterOverride = true;" class="w-full px-3 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink"></select>
+          </div>
+        </div>
+        <div>
+          <label for="songAlbumInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Album</label>
+          <input type="text" id="songAlbumInput" list="songAlbumDatalist" placeholder="Pilih atau ketik nama album" class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent" />
+          <datalist id="songAlbumDatalist"></datalist>
+        </div>
+        <div>
+          <label for="songLyricsEditor" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Lirik Lagu *</label>
+          <textarea id="songLyricsEditor" rows="7" placeholder="Tulis lirik lagu sesuai urutan bait..." required class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeSongFormModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+          <button type="submit" id="songFormSubmitBtn" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan Lagu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI HAPUS LAGU -->
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4 text-center">
+      <h3 class="text-sm font-extrabold text-archive-ink">Hapus Lagu?</h3>
+      <p id="deleteConfirmSongName" class="text-xs font-bold text-archive-accent"></p>
+      <p class="text-[11px] text-archive-muted">Tindakan ini akan menghapus lagu secara permanen.</p>
+      <div class="flex justify-center gap-2 pt-1">
+        <button type="button" onclick="closeDeleteConfirmModal()" class="px-4 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs font-bold">Batal</button>
+        <button type="button" onclick="confirmDeletePendingSong()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI KELUAR (LOGOUT) -->
+  <div id="logoutConfirmModal" class="hidden fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4 text-center">
+      <h3 class="text-sm font-extrabold text-archive-ink">Konfirmasi Keluar</h3>
+      <p class="text-xs text-archive-muted">Apakah anda yakin ingin keluar?</p>
+      <div class="flex justify-center gap-2 pt-1">
+        <button type="button" onclick="closeLogoutConfirmModal()" class="px-5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-bold text-archive-ink">Tidak</button>
+        <button type="button" onclick="confirmLogoutSession()" class="px-5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold">Iya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GANTI LOGO LOGIN -->
+  <div id="changeLogoModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 class="text-sm font-extrabold text-archive-ink">Ganti Logo Halaman Login</h3>
+        <button type="button" onclick="closeChangeLogoModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <input type="file" id="logoFileInput" accept="image/*" class="w-full text-xs text-archive-ink file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-archive-accentSoft file:text-archive-accent" />
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="resetAppLogo()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold text-archive-muted">Default</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeChangeLogoModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+            <button type="button" onclick="saveAppLogo()" class="px-4 py-2 rounded-xl bg-archive-accent text-white font-bold">Simpan Logo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MANAJEMEN USER (ADMIN) -->
+  <div id="userManagementModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 class="text-sm font-extrabold text-archive-ink">Manajemen Akun Pengguna</h3>
+        <button type="button" onclick="closeUserManagementModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <form onsubmit="handleAddAdminUserSubmit(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="newUserRoleSelect" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Role Akun</label>
+            <select id="newUserRoleSelect" class="w-full px-3 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink">
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div>
+            <label for="newUserDisplayNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Tampilan</label>
+            <input type="text" id="newUserDisplayNameInput" placeholder="Nama lengkap" class="w-full px-3 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="newUsernameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Username *</label>
+            <input type="text" id="newUsernameInput" placeholder="Username baru" required class="w-full px-3 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink" />
+          </div>
+          <div>
+            <label for="newUserPasswordInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Password *</label>
+            <input type="password" id="newUserPasswordInput" placeholder="Password baru" required class="w-full px-3 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink" />
+          </div>
+        </div>
+        <p id="addUserFormError" class="hidden text-xs font-semibold text-red-600"></p>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeUserManagementModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Tutup</button>
+          <button type="submit" id="addUserSubmitBtn" class="px-4 py-2 rounded-xl bg-archive-accent text-white font-bold">Simpan User</button>
+        </div>
+      </form>
+      <div class="pt-3 border-t border-archive-line space-y-2 text-xs">
+        <p class="font-bold uppercase tracking-wider text-archive-muted">Daftar Akun Terdaftar</p>
+        <div id="registeredUsersList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LINK WEBAPP & SPREADSHEET (ADMIN) -->
+  <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 class="text-sm font-extrabold text-archive-ink">Link WebApp &amp; Google Spreadsheet</h3>
+        <button type="button" onclick="closeCloudSyncModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="gasWebAppUrlInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Mode Runtime / URL WebApp GAS</label>
+          <input type="text" id="gasWebAppUrlInput" placeholder="Otomatis terhubung jika dibuka dari WebApp Spreadsheet" class="w-full px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink" />
+        </div>
+        <div>
+          <label for="gasEndpointInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">URL Google Spreadsheet Database</label>
+          <input type="text" id="gasEndpointInput" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <a id="openSpreadsheetExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-2 rounded-xl border border-archive-sage bg-archive-sageSoft text-archive-sage font-bold">
+            Buka Sheet
+          </a>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="resetGasWebAppEndpoint()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold text-archive-muted">Reset</button>
+            <button type="button" onclick="saveGasWebAppEndpoint()" class="px-4 py-2 rounded-xl bg-archive-accent text-white font-bold">Simpan &amp; Sinkron</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 5. MODAL DEMO 120 DETIK -> BAYAR QRIS GOPAY -> BUAT AKUN USER FULL       -->
+  <!-- ======================================================================= -->
+  <div id="demoUpgradeOfferModal" class="hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-archive-ink">Aktivasi Akun User Full</h3>
+          <p class="text-[11px] text-archive-muted">Akses penuh tanpa batas waktu via QRIS GoPay</p>
+        </div>
+        <button type="button" onclick="closeDemoUpgradeOfferModal()" class="text-xs font-bold text-archive-muted hover:text-archive-ink px-2 py-1">✕</button>
+      </div>
+
+      <!-- TAHAP 1: PEMBERITAHUAN DEMO SELESAI 120 DETIK -->
+      <div id="demoExpiredPromptStep" class="bg-archive-bg border border-archive-line rounded-2xl p-5 text-center space-y-4">
+        <div class="space-y-1.5">
+          <p class="text-sm sm:text-base font-extrabold text-archive-ink">Akun demo anda telah selesai 120 detik</p>
+          <p class="text-xs text-archive-muted">Untuk akses penuh tanpa batas waktu, silakan bayar Rp 5.000 melalui <b>QRIS GoPay</b> dan buat akun user baru.</p>
+        </div>
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-paper text-xs font-bold text-archive-muted">
+            Tutup
+          </button>
+          <button type="button" onclick="openQrisPaymentStep()" class="px-5 py-2.5 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-extrabold shadow-md transition-colors">
+            Bayar via QRIS GoPay
           </button>
         </div>
       </div>
+
+      <!-- TAHAP 2: TAMPILKAN GAMBAR QRIS GOPAY ASLI -->
+      <div id="demoQrisPaymentOnlyStep" class="hidden space-y-4">
+        <div class="w-full max-w-[300px] mx-auto bg-white rounded-2xl border border-slate-300 shadow-md overflow-hidden p-3 text-center space-y-2">
+          <img
+            id="qrisBarcodeImage"
+            src=""
+            alt="Barcode QRIS GoPay"
+            class="hidden w-full h-auto mx-auto object-contain rounded-lg"
+          />
+          <div id="qrisNoImagePlaceholder" class="p-4 border-2 border-dashed border-emerald-400 rounded-xl bg-emerald-50 text-emerald-900 space-y-2">
+            <p class="font-extrabold">QRIS GoPay Belum Diunggah</p>
+            <p class="text-[11px]">Admin dapat mengunggah foto QRIS GoPay asli di menu <b>Atur → QRIS GoPay</b> agar tampil otomatis di sini.</p>
+            <p class="font-bold">Nominal: Rp 5.000</p>
+          </div>
+          <p class="text-[11px] font-bold text-slate-700">Scan menggunakan GoPay / Dana / OVO / Mobile Banking</p>
+        </div>
+
+        <div id="qrisTransactionNoteBox" class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-3.5 text-center space-y-2">
+          <div class="flex items-center justify-center gap-2">
+            <span id="qrisStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+            <p id="qrisPaymentStatusText" class="text-xs font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-200">
+              menunggu transaksi pembayaran
+            </p>
+          </div>
+          <p class="text-[11px] text-archive-muted">
+            Setelah transfer <b>Rp 5.000</b> berhasil, tekan tombol konfirmasi di bawah untuk langsung membuat akun user full Anda.
+          </p>
+          <div class="pt-1 flex flex-col gap-2">
+            <button
+              type="button"
+              id="confirmQrisPaidBtn"
+              onclick="confirmQrisTransactionPaid()"
+              disabled
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold shadow-xs transition-colors"
+            >
+              Menunggu Persetujuan Admin
+            </button>
+            <a
+              href="https://wa.me/6281329010779?text=Halo%20Admin%20KEBEK,%20saya%20sudah%20bayar%20QRIS%20GoPay%20untuk%20aktivasi%20akun%20user%20full."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full py-2 px-3 rounded-xl border border-emerald-500 text-emerald-700 bg-white font-bold"
+            >
+              Kirim Bukti ke WhatsApp Admin
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAHAP 3: FORM BUAT AKUN USER BARU (TERSIMPAN KE SPREADSHEET) -->
+      <div id="demoRegisterFullAccountStep" class="hidden space-y-4">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+          <p class="font-extrabold text-emerald-800">Pembayaran Terkonfirmasi!</p>
+          <p class="text-[11px] text-emerald-700">Silakan buat Username &amp; Password untuk akses penuh selamanya.</p>
+        </div>
+
+        <form onsubmit="handleSelfRegisterFullUser(event)" class="space-y-3 text-xs">
+          <div>
+            <label for="regDisplayNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Lengkap *</label>
+            <input type="text" id="regDisplayNameInput" required placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink" />
+          </div>
+          <div>
+            <label for="regUsernameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Username Baru *</label>
+            <input type="text" id="regUsernameInput" required placeholder="Tanpa spasi, contoh: budi123" class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink" />
+          </div>
+          <div>
+            <label for="regPasswordInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Password Baru *</label>
+            <input type="password" id="regPasswordInput" required placeholder="Minimal 4 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink" />
+          </div>
+          <p id="regFullAccountError" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+            <button type="submit" id="regFullAccountSubmitBtn" class="px-5 py-2.5 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-extrabold">Buat Akun &amp; Masuk</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toastNotification" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 fixed bottom-20 right-4 z-[80] max-w-xs bg-archive-ink text-archive-bg text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
   <script>
     // =========================================================================
-    // STATE GLOBAL & DUMMY DATA (MODE SIMULASI CANVAS)
+    // KONSTANTA, STATE GLOBAL & UTILITAS DASAR
     // =========================================================================
-    let db = {
-      songs: [
-        { id: 'S-1', title: 'Kolam Susu', album: 'VOLUME 8', letter: 'K', lyrics: 'Bukan lautan hanya kolam susu...' },
-        { id: 'S-2', title: 'Andaikan Kau Datang', album: 'VOLUME 2', letter: 'A', lyrics: 'Terlalu indah dilupakan...' },
-        { id: 'S-3', title: 'Diana', album: 'VOLUME 4', letter: 'D', lyrics: 'Di gunung tinggi kutemui...' }
-      ],
-      albums: ['VOLUME 2', 'VOLUME 4', 'VOLUME 8'],
-      users: [
-        { username: 'admin', password: 'admin123', role: 'admin', displayName: 'Administrator' },
-        { username: 'user', password: 'user123', role: 'user', displayName: 'Pengguna Full' },
-        { username: 'demo', password: 'demo123', role: 'user', displayName: 'Akun Demo' }
-      ],
-      config: {
-        qrisImage: '',
-        allowSelfRegister: 'false',
-        paymentPending: 'false',
-        paymentPendingInfo: ''
-      }
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx3quQ1ykinS_NJ96UpnESLlglDQvb02v4s2xqCQNe7M2EgL5QwJyZqr4DlAxr277Ow/exec';
+    const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+    const STORAGE_KEY_AUTH_ROLE = 'kebek_auth_role_v2';
+    const STORAGE_KEY_AUTH_USER = 'kebek_auth_user_v2';
+    const STORAGE_KEY_AUTH_USERNAME_RAW = 'kebek_auth_username_raw_v2';
+    const STORAGE_KEY_SESSION_TOKEN = 'kebek_session_token_v2';
+    const STORAGE_KEY_DEMO_EXPIRES_AT = 'kebek_demo_expires_at_v2';
+    const STORAGE_KEY_THEME = 'kebek_theme_v2';
+    const STORAGE_KEY_FONT_SIZE = 'kebek_lyric_font_size_v2';
+    const STORAGE_KEY_LOGO = 'kebek_app_logo_v2';
+    const STORAGE_KEY_QRIS_IMAGE = 'kebek_qris_image_v2';
+    const STORAGE_KEY_QRIS_APPROVED = 'kebek_qris_approved_v2';
+    const STORAGE_KEY_GAS_URL = 'kebek_gas_webapp_url_v2';
+    const STORAGE_KEY_SHEET_URL = 'kebek_sheet_url_v2';
+
+    const DEFAULT_USERS = [
+      { username: 'admin', password: 'admin123', role: 'admin', displayName: 'Administrator' },
+      { username: 'user', password: 'user123', role: 'user', displayName: 'Pengguna Umum' },
+      { username: 'demo', password: 'demo123', role: 'user', displayName: 'Akun Demo' }
+    ];
+
+    const appState = {
+      songs: [],
+      customAlbums: [],
+      users: [],
+      authRole: '',
+      authUserName: '',
+      authUsernameRaw: '',
+      sessionToken: '',
+      activeView: 'home',
+      selectedLetter: null,
+      selectedAlbum: null,
+      searchQuery: '',
+      themeMode: 'light',
+      lyricFontSize: 12,
+      logo: '',
+      qrisImage: '',
+      qrisApproved: false,
+      gasWebAppUrl: GAS_WEBAPP_URL,
+      spreadsheetUrl: '',
+      manualLetterOverride: false
     };
 
-    let currentUser = null;
+    let activeReaderSongId = null;
     let demoTimerInterval = null;
-    let demoSecondsLeft = 120;
-    let qrisPollInterval = null;
+    let autoSyncInterval = null;
+    let isSyncingFromCloud = false;
+    let pendingDeleteSongId = '';
     let pendingQrisDataUrl = '';
-    let lastShownPendingInfo = '';
+    let toastTimer = null;
 
-    const isGasEnv = () => (typeof google !== 'undefined' && google.script && google.script.run);
-
-    function startLoading(msg = 'Memuat data...') {
-      document.getElementById('loadingText').textContent = msg;
-      document.getElementById('loadingOverlay').classList.add('show');
-    }
-    function endLoading() {
-      document.getElementById('loadingOverlay').classList.remove('show');
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    // =========================================================================
-    // LOAD DATA DARI SPREADSHEET (ATAU SIMULASI)
-    // =========================================================================
-    function loadData(silent = false, callback = null) {
-      if (!silent) startLoading();
-      if (!isGasEnv()) {
-        setTimeout(() => {
-          renderUI();
-          if (!silent) endLoading();
-          if (callback) callback();
-        }, 250);
-        return;
-      }
-      google.script.run
-        .withSuccessHandler(res => {
-          if (res) {
-            db.songs = Array.isArray(res.songs) ? res.songs : db.songs;
-            db.albums = Array.isArray(res.albums) ? res.albums : db.albums;
-            db.users = Array.isArray(res.users) && res.users.length ? res.users : db.users;
-            db.config = res.config || db.config;
-          }
-          renderUI();
-          if (!silent) endLoading();
-          if (callback) callback();
-        })
-        .withFailureHandler(err => {
-          console.error(err);
-          if (!silent) endLoading();
-        })
-        .getAllData('');
+    function sanitizeAlbumName(name) {
+      return String(name || '').replace(/\(\s*koes\s*plus\s*\)/gi, '').replace(/\s{2,}/g, ' ').trim();
     }
 
-    function saveConfigToServer(newConfig, onDone) {
-      db.config = Object.assign({}, db.config, newConfig);
-      if (!isGasEnv()) {
-        renderUI();
-        if (onDone) onDone();
-        return;
-      }
-      startLoading('Menyimpan ke Spreadsheet...');
-      google.script.run
-        .withSuccessHandler(res => {
-          if (res && res.config) db.config = res.config;
-          renderUI();
-          endLoading();
-          if (onDone) onDone();
-        })
-        .withFailureHandler(err => {
-          endLoading();
-          Swal.fire('Gagal', String(err), 'error');
-        })
-        .saveFullState({ config: newConfig }, '');
+    function extractFirstLetter(input) {
+      const match = String(input || '').trim().toUpperCase().match(/[A-Z]/);
+      return match ? match[0] : 'A';
     }
 
-    // =========================================================================
-    // RENDER UI & SYNC QRIS
-    // =========================================================================
-    function renderUI() {
-      renderSongs();
-      syncQrisUI();
-      checkAdminPendingNotification();
-    }
-
-    function renderSongs() {
-      const container = document.getElementById('songListContainer');
-      const q = (document.getElementById('searchSongInput').value || '').toLowerCase().trim();
-      const filtered = (db.songs || []).filter(s =>
-        String(s.title || '').toLowerCase().includes(q) ||
-        String(s.album || '').toLowerCase().includes(q)
-      );
-      document.getElementById('songCountBadge').textContent = filtered.length + ' Lagu';
-      if (!filtered.length) {
-        container.innerHTML = '<div class="text-center text-muted small py-3">Belum ada lagu ditemukan.</div>';
-        return;
-      }
-      container.innerHTML = filtered.map(s => `
-        <div class="p-2 px-3 rounded-3 border bg-light-subtle d-flex justify-content-between align-items-center" onclick="showLyrics('${String(s.id).replace(/'/g, '')}')" style="cursor:pointer;">
-          <div class="fw-bold" style="font-size: 13px;">${escapeHtml(s.title)}</div>
-          <div class="text-muted text-end" style="font-size: 9px;">${escapeHtml(s.album || '')}</div>
-        </div>
-      `).join('');
-    }
-
-    function showLyrics(songId) {
-      const s = (db.songs || []).find(x => String(x.id) === String(songId));
-      if (!s) return;
-      Swal.fire({
-        title: escapeHtml(s.title),
-        html: `<div class="text-muted small mb-2">${escapeHtml(s.album || '')}</div><pre style="white-space:pre-wrap;text-align:left;font-family:inherit;font-size:14px;">${escapeHtml(s.lyrics || '(Lirik belum diisi)')}</pre>`,
-        confirmButtonText: 'Tutup',
-        confirmButtonColor: '#0f766e'
+    function deduplicateSongsList(list) {
+      const seen = new Set();
+      const result = [];
+      (Array.isArray(list) ? list : []).forEach((s) => {
+        if (!s || typeof s !== 'object') return;
+        const title = String(s.title || '').trim();
+        if (!title) return;
+        const album = sanitizeAlbumName(s.album) || 'Tanpa Album';
+        const key = `${title.toLowerCase()}||${album.toLowerCase()}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        result.push({ ...s, title, album, letter: extractFirstLetter(s.letter || title) });
       });
+      return result;
     }
 
-    function syncQrisUI() {
-      const imgData = (db.config && db.config.qrisImage) ? String(db.config.qrisImage) : '';
-      const approved = String(db.config && db.config.allowSelfRegister).toLowerCase() === 'true';
+    function showToast(message) {
+      const el = document.getElementById('toastNotification');
+      if (!el) return;
+      el.textContent = String(message || '');
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-2');
+      }, 2800);
+    }
 
-      const imgWrap = document.getElementById('qrisImageWrap');
-      const emptyWrap = document.getElementById('qrisEmptyWrap');
-      const displayImg = document.getElementById('qrisDisplayImg');
-      if (imgData) {
-        displayImg.src = imgData;
-        imgWrap.classList.remove('d-none');
-        emptyWrap.classList.add('d-none');
-      } else {
-        imgWrap.classList.add('d-none');
-        emptyWrap.classList.remove('d-none');
-      }
+    function generateSessionToken() {
+      return 'SES-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
 
-      const btnPaid = document.getElementById('btnAlreadyPaid');
-      const statusTitle = document.getElementById('qrisStatusTitle');
-      const statusDesc = document.getElementById('qrisStatusDesc');
-      if (approved) {
-        btnPaid.disabled = false;
-        btnPaid.className = 'btn btn-success fw-bold rounded-3';
-        btnPaid.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Saya Sudah Bayar (Lanjut Buat Akun)';
-        statusTitle.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i> PEMBAYARAN DISETUJUI ADMIN';
-        statusDesc.innerHTML = 'Admin telah menyetujui pembayaran Anda. Silakan klik tombol hijau di bawah untuk membuat akun user full.';
-      } else {
-        btnPaid.disabled = true;
-        btnPaid.className = 'btn btn-secondary fw-bold rounded-3';
-        btnPaid.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Saya Sudah Bayar (Lanjut Buat Akun)';
-        statusTitle.innerHTML = '<i class="bi bi-hourglass-split me-1"></i> MENUNGGU KONFIRMASI ADMIN';
-        statusDesc.innerHTML = 'Setelah transfer <b>Rp 5.000</b> berhasil, tekan <b>Kirim Bukti ke WhatsApp Admin</b>. Tombol <b>Saya Sudah Bayar</b> akan aktif otomatis setelah Admin menekan <b>Ya (Setujui)</b>.';
-      }
+    function isAdminUser() {
+      return appState.authRole === 'admin';
+    }
+
+    function isGasInternalRuntime() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function getConfiguredGasWebAppUrl() {
+      return String(appState.gasWebAppUrl || GAS_WEBAPP_URL || '').trim();
     }
 
     // =========================================================================
-    // LOGIN & TIMER DEMO 120 DETIK
+    // SINKRONISASI CLOUD / GOOGLE SPREADSHEET
     // =========================================================================
-    function handleLogin(e) {
-      e.preventDefault();
-      const u = document.getElementById('loginUsername').value.trim().toLowerCase();
-      const p = document.getElementById('loginPassword').value.trim();
-      const found = (db.users || []).find(x => String(x.username).toLowerCase() === u && String(x.password) === p);
-      if (!found) {
-        Swal.fire('Login Gagal', 'Username atau password salah.', 'error');
-        return;
-      }
-      enterApp(found, u === 'demo');
+    function buildDataSignature(songs, albums) {
+      const sCount = Array.isArray(songs) ? songs.length : 0;
+      const aCount = Array.isArray(albums) ? albums.length : 0;
+      const sSample = Array.isArray(songs) ? songs.map((s) => `${s.id}|${s.title}|${s.album}|${s.letter}`).sort().join(';') : '';
+      const aSample = Array.isArray(albums) ? [...albums].map((a) => String(a || '').trim().toLowerCase()).sort().join(';') : '';
+      return `${sCount}:${aCount}:${aSample}:${sSample}`;
     }
 
-    function startDemoLogin() {
-      const demoUser = { username: 'demo', role: 'user', displayName: 'Akun Demo' };
-      enterApp(demoUser, true);
-    }
-
-    function enterApp(user, isDemo) {
-      currentUser = user;
-      document.getElementById('loginView').classList.add('d-none');
-      document.getElementById('appView').classList.remove('d-none');
-      document.getElementById('userBadge').textContent = user.displayName || user.username;
-
-      if (user.role === 'admin') {
-        document.getElementById('btnAdminQris').classList.remove('d-none');
-      } else {
-        document.getElementById('btnAdminQris').classList.add('d-none');
-      }
-
-      stopDemoTimer();
-      if (isDemo) {
-        startDemoTimer(120);
-      } else {
-        document.getElementById('demoTimerPill').classList.add('d-none');
-        document.getElementById('demoBanner').classList.add('d-none');
-      }
-      loadData(true);
-    }
-
-    function handleLogout() {
-      stopDemoTimer();
-      stopQrisPolling();
-      currentUser = null;
-      document.getElementById('appView').classList.add('d-none');
-      document.getElementById('loginView').classList.remove('d-none');
-    }
-
-    function startDemoTimer(seconds) {
-      demoSecondsLeft = seconds;
-      document.getElementById('demoTimerPill').classList.remove('d-none');
-      document.getElementById('demoBanner').classList.remove('d-none');
-      updateTimerDisplay();
-      demoTimerInterval = setInterval(() => {
-        demoSecondsLeft--;
-        updateTimerDisplay();
-        if (demoSecondsLeft <= 0) {
-          stopDemoTimer();
-          Swal.fire({
-            icon: 'info',
-            title: 'Waktu Demo Habis',
-            text: 'Sesi demo 120 detik Anda telah selesai. Lanjutkan aktivasi akun user full via QRIS GoPay.',
-            confirmButtonText: 'Buka QRIS GoPay',
-            confirmButtonColor: '#0f766e',
-            allowOutsideClick: false
-          }).then(() => openQrisModal());
+    function pushStateToCloud(reason) {
+      const payload = {
+        action: 'saveFullState',
+        sheetUrl: appState.spreadsheetUrl || '',
+        songs: appState.songs || [],
+        albums: appState.customAlbums || [],
+        config: {
+          logo: appState.logo || '',
+          qrisImage: appState.qrisImage || '',
+          allowSelfRegister: appState.qrisApproved ? 'true' : 'false'
         }
-      }, 1000);
-    }
-
-    function stopDemoTimer() {
-      if (demoTimerInterval) { clearInterval(demoTimerInterval); demoTimerInterval = null; }
-    }
-
-    function updateTimerDisplay() {
-      const m = String(Math.floor(demoSecondsLeft / 60)).padStart(2, '0');
-      const s = String(demoSecondsLeft % 60).padStart(2, '0');
-      document.getElementById('demoTimerText').textContent = `${m}:${s}`;
-    }
-
-    // =========================================================================
-    // MODAL QRIS & REGISTRASI USER FULL
-    // =========================================================================
-    function openQrisModal() {
-      document.getElementById('qrisStepPayment').classList.remove('d-none');
-      document.getElementById('qrisStepRegister').classList.add('d-none');
-      syncQrisUI();
-      const modal = new bootstrap.Modal(document.getElementById('qrisModal'));
-      modal.show();
-      loadData(true);
-      stopQrisPolling();
-      qrisPollInterval = setInterval(() => {
-        if (!document.hidden) loadData(true);
-      }, 4000);
-    }
-
-    function stopQrisPolling() {
-      if (qrisPollInterval) { clearInterval(qrisPollInterval); qrisPollInterval = null; }
-    }
-
-    function notifyAdminPaymentSent() {
-      const info = 'Transfer QRIS Rp 5.000 - ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
-      saveConfigToServer({ paymentPending: 'true', paymentPendingInfo: info });
-    }
-
-    function showRegisterStep() {
-      document.getElementById('qrisStepPayment').classList.add('d-none');
-      document.getElementById('qrisStepRegister').classList.remove('d-none');
-    }
-
-    function handleRegisterUser(e) {
-      e.preventDefault();
-      const userObj = {
-        displayName: document.getElementById('regDisplayName').value.trim(),
-        username: document.getElementById('regUsername').value.trim(),
-        password: document.getElementById('regPassword').value.trim(),
-        role: 'user'
       };
-      if (!isGasEnv()) {
-        db.users.push(userObj);
-        Swal.fire('Berhasil!', 'Akun user full berhasil dibuat (Mode Simulasi). Silakan login.', 'success');
-        bootstrap.Modal.getInstance(document.getElementById('qrisModal')).hide();
+
+      if (isGasInternalRuntime()) {
+        google.script.run
+          .withFailureHandler((err) => console.error('Gagal sync GAS (' + reason + '):', err))
+          .saveFullState(payload, appState.spreadsheetUrl || '');
         return;
       }
-      startLoading('Mendaftarkan akun...');
-      google.script.run
-        .withSuccessHandler(res => {
-          endLoading();
-          if (res && res.success) {
-            saveConfigToServer({ allowSelfRegister: 'false', paymentPending: 'false', paymentPendingInfo: '' });
-            Swal.fire('Berhasil!', 'Akun user full Anda aktif! Silakan login dengan username & password baru.', 'success');
-            bootstrap.Modal.getInstance(document.getElementById('qrisModal')).hide();
-            loadData(true);
-          } else {
-            Swal.fire('Gagal', (res && res.message) || 'Tidak dapat mendaftarkan akun.', 'error');
-          }
-        })
-        .withFailureHandler(err => {
-          endLoading();
-          Swal.fire('Error', String(err), 'error');
-        })
-        .registerUser(userObj, '');
+
+      const url = getConfiguredGasWebAppUrl();
+      if (!url) return;
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
     }
 
-    // =========================================================================
-    // ADMIN: UPLOAD QRIS & KEPUTUSAN YA / TOLAK
-    // =========================================================================
-    function openAdminQrisModal() {
-      pendingQrisDataUrl = db.config.qrisImage || '';
-      const wrap = document.getElementById('adminQrisPreviewWrap');
-      const img = document.getElementById('adminQrisPreviewImg');
-      if (pendingQrisDataUrl) {
-        img.src = pendingQrisDataUrl;
-        wrap.classList.remove('d-none');
-      } else {
-        wrap.classList.add('d-none');
+    function loadInitialDataFromServerIfAvailable(silent) {
+      if (isSyncingFromCloud) return;
+      isSyncingFromCloud = true;
+
+      const applyServerData = (data) => {
+        isSyncingFromCloud = false;
+        if (!data || typeof data !== 'object') return;
+
+        const currentSig = buildDataSignature(appState.songs, appState.customAlbums);
+        const serverSongs = Array.isArray(data.songs) ? deduplicateSongsList(data.songs) : null;
+        const serverAlbums = Array.isArray(data.albums) ? data.albums : null;
+        const nextSongs = serverSongs && serverSongs.length > 0 ? serverSongs : appState.songs;
+        const nextAlbums = serverAlbums ? serverAlbums : appState.customAlbums;
+        const nextSig = buildDataSignature(nextSongs, nextAlbums);
+        const changed = nextSig !== currentSig;
+
+        if (serverSongs && serverSongs.length > 0) appState.songs = serverSongs;
+        if (serverAlbums) appState.customAlbums = serverAlbums;
+        if (Array.isArray(data.users) && data.users.length > 0) appState.users = data.users;
+        if (data.spreadsheetUrl) {
+          appState.spreadsheetUrl = data.spreadsheetUrl;
+          try { localStorage.setItem(STORAGE_KEY_SHEET_URL, data.spreadsheetUrl); } catch (e) {}
+        }
+        if (data.config && data.config.logo && data.config.logo !== appState.logo) {
+          appState.logo = String(data.config.logo);
+          renderAppLogo();
+        }
+        if (data.config && data.config.qrisImage) {
+          appState.qrisImage = String(data.config.qrisImage);
+          try { localStorage.setItem(STORAGE_KEY_QRIS_IMAGE, appState.qrisImage); } catch (e) {}
+          syncQrisBarcodeDisplay();
+        }
+        if (data.config && typeof data.config.allowSelfRegister !== 'undefined') {
+          appState.qrisApproved = String(data.config.allowSelfRegister).toLowerCase() === 'true';
+          try { localStorage.setItem(STORAGE_KEY_QRIS_APPROVED, appState.qrisApproved ? 'true' : 'false'); } catch (e) {}
+          syncQrisBarcodeDisplay();
+        }
+
+        if (!silent || changed) {
+          renderCurrentView();
+          if (changed && silent) showToast('Album & lagu diperbarui otomatis.');
+        }
+      };
+
+      const finishError = () => { isSyncingFromCloud = false; };
+
+      if (isGasInternalRuntime()) {
+        google.script.run.withSuccessHandler(applyServerData).withFailureHandler(finishError).getAllData(appState.spreadsheetUrl);
+        return;
       }
-      document.getElementById('adminApproveSwitch').checked = String(db.config.allowSelfRegister).toLowerCase() === 'true';
-      new bootstrap.Modal(document.getElementById('adminQrisModal')).show();
+
+      const url = getConfiguredGasWebAppUrl();
+      if (!url) { finishError(); return; }
+      fetch(`${url}?action=data&_t=${Date.now()}`, { method: 'GET', cache: 'no-store' })
+        .then((r) => r.text())
+        .then((txt) => {
+          try {
+            const json = JSON.parse(txt);
+            const payload = (json && json.data) ? json.data : json;
+            if (payload && (Array.isArray(payload.songs) || Array.isArray(payload.albums) || Array.isArray(payload.users))) {
+              applyServerData(payload);
+            } else {
+              finishError();
+            }
+          } catch (e) { finishError(); }
+        })
+        .catch(finishError);
     }
 
-    function handleQrisFileSelect(e) {
-      const file = e.target.files && e.target.files[0];
+    function startAutoSyncPolling() {
+      if (autoSyncInterval) clearInterval(autoSyncInterval);
+      autoSyncInterval = setInterval(() => {
+        if (!document.hidden && (appState.authRole === 'admin' || appState.authRole === 'user')) {
+          loadInitialDataFromServerIfAvailable(true);
+        }
+      }, 5000);
+    }
+
+    // =========================================================================
+    // QRIS GOPAY ASLI (ADMIN UPLOAD + USER BAYAR -> DAFTAR AKUN FULL)
+    // =========================================================================
+    function syncQrisBarcodeDisplay() {
+      const img = document.getElementById('qrisBarcodeImage');
+      const placeholder = document.getElementById('qrisNoImagePlaceholder');
+      const confirmBtn = document.getElementById('confirmQrisPaidBtn');
+      const statusText = document.getElementById('qrisPaymentStatusText');
+      const statusDot = document.getElementById('qrisStatusDot');
+      const src = appState.qrisImage || '';
+      if (img && placeholder) {
+        if (src) {
+          img.src = src;
+          img.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+          placeholder.classList.remove('hidden');
+        }
+      }
+      if (confirmBtn) {
+        if (appState.qrisApproved) {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Saya Sudah Bayar (Lanjut Buat Akun)';
+          confirmBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-xs transition-colors cursor-pointer';
+          if (statusText) statusText.textContent = 'PEMBAYARAN DISETUJUI — SILAKAN BUAT AKUN';
+          if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        } else {
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = 'Menunggu Persetujuan Admin';
+          confirmBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold shadow-xs transition-colors';
+          if (statusText) statusText.textContent = 'menunggu transaksi pembayaran';
+          if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping';
+        }
+      }
+    }
+
+    function toggleAdminApproveQris(isApproved) {
+      appState.qrisApproved = !!isApproved;
+      try { localStorage.setItem(STORAGE_KEY_QRIS_APPROVED, appState.qrisApproved ? 'true' : 'false'); } catch (e) {}
+      syncQrisBarcodeDisplay();
+      pushStateToCloud('toggleQrisApproval');
+      showToast(appState.qrisApproved ? 'Tombol "Saya Sudah Bayar" DIAKTIFKAN untuk user.' : 'Tombol "Saya Sudah Bayar" DIKUNCI kembali.');
+    }
+
+    function openChangeQrisModal() {
+      pendingQrisDataUrl = appState.qrisImage || '';
+      const wrap = document.getElementById('qrisAdminPreviewWrap');
+      const img = document.getElementById('qrisAdminPreviewImg');
+      const toggle = document.getElementById('adminApproveQrisToggle');
+      if (toggle) toggle.checked = !!appState.qrisApproved;
+      if (wrap && img) {
+        if (pendingQrisDataUrl) {
+          img.src = pendingQrisDataUrl;
+          wrap.classList.remove('hidden');
+        } else {
+          wrap.classList.add('hidden');
+        }
+      }
+      const m = document.getElementById('changeQrisModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeChangeQrisModal() {
+      const m = document.getElementById('changeQrisModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function previewQrisFile(event) {
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
-        const imgObj = new Image();
-        imgObj.onload = () => {
-          const maxW = 340;
-          const scale = Math.min(1, maxW / imgObj.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.round(imgObj.width * scale));
-          canvas.height = Math.max(1, Math.round(imgObj.height * scale));
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(imgObj, 0, 0, canvas.width, canvas.height);
-          let compressed = canvas.toDataURL('image/jpeg', 0.65);
-          if (compressed.length > 45000) compressed = canvas.toDataURL('image/jpeg', 0.42);
-          pendingQrisDataUrl = compressed;
-          document.getElementById('adminQrisPreviewImg').src = compressed;
-          document.getElementById('adminQrisPreviewWrap').classList.remove('d-none');
-        };
-        imgObj.src = ev.target.result;
+      reader.onload = (e) => {
+        pendingQrisDataUrl = String(e.target.result || '');
+        const wrap = document.getElementById('qrisAdminPreviewWrap');
+        const img = document.getElementById('qrisAdminPreviewImg');
+        if (img && wrap && pendingQrisDataUrl) {
+          img.src = pendingQrisDataUrl;
+          wrap.classList.remove('hidden');
+        }
       };
       reader.readAsDataURL(file);
     }
 
-    function saveAdminQrisConfig() {
-      const approve = document.getElementById('adminApproveSwitch').checked;
-      saveConfigToServer({
-        qrisImage: pendingQrisDataUrl || '',
-        allowSelfRegister: approve ? 'true' : 'false'
-      }, () => {
-        bootstrap.Modal.getInstance(document.getElementById('adminQrisModal')).hide();
-        Swal.fire('Tersimpan', 'QRIS GoPay berhasil disimpan ke Spreadsheet.', 'success');
-      });
+    function saveQrisImage() {
+      if (!pendingQrisDataUrl) {
+        showToast('Pilih gambar QRIS GoPay terlebih dahulu.');
+        return;
+      }
+      appState.qrisImage = pendingQrisDataUrl;
+      try { localStorage.setItem(STORAGE_KEY_QRIS_IMAGE, appState.qrisImage); } catch (e) {}
+      syncQrisBarcodeDisplay();
+      pushStateToCloud('saveQrisImage');
+      closeChangeQrisModal();
+      showToast('QRIS GoPay berhasil disimpan & disinkronkan.');
     }
 
-    function checkAdminPendingNotification() {
-      const banner = document.getElementById('adminPendingBanner');
-      const isPending = String(db.config && db.config.paymentPending).toLowerCase() === 'true';
-      const info = String((db.config && db.config.paymentPendingInfo) || '');
-      if (currentUser && currentUser.role === 'admin' && isPending) {
-        document.getElementById('adminPendingBannerText').textContent = `User konfirmasi pembayaran (${info}). Setujui?`;
-        banner.classList.remove('d-none');
-        if (info && info !== lastShownPendingInfo) {
-          lastShownPendingInfo = info;
-          Swal.fire({
-            icon: 'info',
-            title: 'Pembayaran Masuk!',
-            text: `Ada konfirmasi transfer QRIS GoPay (${info}). Setujui dan aktifkan tombol "Saya Sudah Bayar"?`,
-            showDenyButton: true,
-            confirmButtonText: 'Ya (Setujui)',
-            denyButtonText: 'Tolak',
-            confirmButtonColor: '#16a34a',
-            denyButtonColor: '#dc2626'
-          }).then(res => {
-            if (res.isConfirmed) handleAdminDecision(true);
-            else if (res.isDenied) handleAdminDecision(false);
-          });
+    function resetQrisImage() {
+      appState.qrisImage = '';
+      pendingQrisDataUrl = '';
+      try { localStorage.removeItem(STORAGE_KEY_QRIS_IMAGE); } catch (e) {}
+      syncQrisBarcodeDisplay();
+      pushStateToCloud('resetQrisImage');
+      closeChangeQrisModal();
+      showToast('Gambar QRIS GoPay dihapus.');
+    }
+
+    function openDemoUpgradeOfferModal() {
+      const s1 = document.getElementById('demoExpiredPromptStep');
+      const s2 = document.getElementById('demoQrisPaymentOnlyStep');
+      const s3 = document.getElementById('demoRegisterFullAccountStep');
+      if (s1) s1.classList.remove('hidden');
+      if (s2) s2.classList.add('hidden');
+      if (s3) s3.classList.add('hidden');
+      syncQrisBarcodeDisplay();
+      loadInitialDataFromServerIfAvailable(true);
+      const m = document.getElementById('demoUpgradeOfferModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeDemoUpgradeOfferModal() {
+      const m = document.getElementById('demoUpgradeOfferModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function openQrisPaymentStep() {
+      syncQrisBarcodeDisplay();
+      loadInitialDataFromServerIfAvailable(true);
+      const s1 = document.getElementById('demoExpiredPromptStep');
+      const s2 = document.getElementById('demoQrisPaymentOnlyStep');
+      const s3 = document.getElementById('demoRegisterFullAccountStep');
+      if (s1) s1.classList.add('hidden');
+      if (s2) s2.classList.remove('hidden');
+      if (s3) s3.classList.add('hidden');
+    }
+
+    function confirmQrisTransactionPaid() {
+      if (!appState.qrisApproved) {
+        showToast('Menunggu konfirmasi & persetujuan Admin terlebih dahulu.');
+        return;
+      }
+      const s2 = document.getElementById('demoQrisPaymentOnlyStep');
+      const s3 = document.getElementById('demoRegisterFullAccountStep');
+      if (s2) s2.classList.add('hidden');
+      if (s3) s3.classList.remove('hidden');
+      showToast('Silakan buat Username & Password baru Anda.');
+    }
+
+    function handleSelfRegisterFullUser(e) {
+      e.preventDefault();
+      const displayName = String((document.getElementById('regDisplayNameInput') || {}).value || '').trim();
+      const username = String((document.getElementById('regUsernameInput') || {}).value || '').trim();
+      const password = String((document.getElementById('regPasswordInput') || {}).value || '').trim();
+      const errEl = document.getElementById('regFullAccountError');
+      const btn = document.getElementById('regFullAccountSubmitBtn');
+
+      if (!displayName || !username || password.length < 4) {
+        if (errEl) {
+          errEl.textContent = 'Isi nama, username, dan password minimal 4 karakter.';
+          errEl.classList.remove('hidden');
         }
-      } else {
-        banner.classList.add('d-none');
+        return;
       }
+
+      if ((appState.users || []).some((u) => String(u.username || '').toLowerCase() === username.toLowerCase())) {
+        if (errEl) {
+          errEl.textContent = 'Username sudah terpakai. Gunakan username lain.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (errEl) errEl.classList.add('hidden');
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+
+      const newUser = { username, password, role: 'user', displayName };
+
+      const finishSuccess = () => {
+        if (btn) { btn.disabled = false; btn.textContent = 'Buat Akun & Masuk'; }
+        appState.users.push(newUser);
+        closeDemoUpgradeOfferModal();
+        // Otomatis login sebagai USER FULL tanpa batas waktu
+        appState.authRole = 'user';
+        appState.authUserName = displayName;
+        appState.authUsernameRaw = username;
+        appState.sessionToken = generateSessionToken();
+        try {
+          localStorage.setItem(STORAGE_KEY_AUTH_ROLE, 'user');
+          localStorage.setItem(STORAGE_KEY_AUTH_USER, displayName);
+          localStorage.setItem(STORAGE_KEY_AUTH_USERNAME_RAW, username);
+          localStorage.setItem(STORAGE_KEY_SESSION_TOKEN, appState.sessionToken);
+          localStorage.removeItem(STORAGE_KEY_DEMO_EXPIRES_AT);
+        } catch (err) {}
+        const loginGate = document.getElementById('loginGateScreen');
+        const mainShell = document.getElementById('mainAppShell');
+        if (loginGate) loginGate.classList.add('hidden');
+        if (mainShell) mainShell.classList.remove('hidden');
+        updateLoggedInUserHeader();
+        applyRolePermissionsUI();
+        openHomeView();
+        loadInitialDataFromServerIfAvailable(false);
+        startAutoSyncPolling();
+        showToast(`Akun "${username}" aktif! Selamat menikmati akses penuh.`);
+      };
+
+      if (isGasInternalRuntime()) {
+        google.script.run
+          .withSuccessHandler(finishSuccess)
+          .withFailureHandler(() => finishSuccess())
+          .registerUser(newUser, appState.spreadsheetUrl || '');
+        return;
+      }
+
+      const url = getConfiguredGasWebAppUrl();
+      if (!url) { finishSuccess(); return; }
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'registerUser', user: newUser, sheetUrl: appState.spreadsheetUrl || '' })
+      })
+        .then(finishSuccess)
+        .catch(finishSuccess);
     }
 
-    function handleAdminDecision(approved) {
-      saveConfigToServer({
-        paymentPending: 'false',
-        allowSelfRegister: approved ? 'true' : 'false'
-      }, () => {
-        Swal.fire(
-          approved ? 'Disetujui' : 'Ditolak',
-          approved ? 'Tombol "Saya Sudah Bayar" di HP user sekarang AKTIF.' : 'Pembayaran ditolak. Tombol tetap terkunci.',
-          approved ? 'success' : 'warning'
-        );
+    // =========================================================================
+    // CRUD ALBUM & LAGU (ADMIN)
+    // =========================================================================
+    function handleSaveAlbumSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('newAlbumNameInput');
+      const name = sanitizeAlbumName(inp ? inp.value : '');
+      if (!name) return;
+      if (!appState.customAlbums.some((a) => a.toLowerCase() === name.toLowerCase())) {
+        appState.customAlbums.push(name);
+      }
+      if (inp) inp.value = '';
+      closeAddAlbumModal();
+      renderCurrentView();
+      pushStateToCloud('addAlbum');
+      showToast(`Album "${name}" ditambahkan & disinkronkan.`);
+    }
+
+    function handleSaveSongSubmit(e) {
+      e.preventDefault();
+      const editingId = String((document.getElementById('editingSongIdInput') || {}).value || '').trim();
+      const title = String((document.getElementById('songTitleInput') || {}).value || '').trim();
+      const album = sanitizeAlbumName((document.getElementById('songAlbumInput') || {}).value) || 'Tanpa Album';
+      const letter = String((document.getElementById('songLetterSelect') || {}).value || extractFirstLetter(title));
+      const lyrics = String((document.getElementById('songLyricsEditor') || {}).value || '').trim();
+      if (!title || !lyrics) return;
+
+      if (editingId) {
+        const idx = (appState.songs || []).findIndex((s) => s.id === editingId);
+        if (idx === -1) return;
+        appState.songs[idx] = { ...appState.songs[idx], title, album, letter, lyrics };
+        if (album !== 'Tanpa Album' && !appState.customAlbums.some((a) => a.toLowerCase() === album.toLowerCase())) {
+          appState.customAlbums.push(album);
+        }
+        closeSongFormModal();
+        renderCurrentView();
+        pushStateToCloud('editSong');
+        showToast(`Lagu "${title}" diperbarui.`);
+        return;
+      }
+
+      appState.songs.push({ id: 'SONG-' + Date.now(), title, album, letter, lyrics, lyricsHtml: '', fontFamily: 'Lora, Georgia, serif', fontColor: '' });
+      if (album !== 'Tanpa Album' && !appState.customAlbums.some((a) => a.toLowerCase() === album.toLowerCase())) {
+        appState.customAlbums.push(album);
+      }
+      closeSongFormModal();
+      renderCurrentView();
+      pushStateToCloud('addSong');
+      showToast(`Lagu "${title}" disimpan.`);
+    }
+
+    function refreshAlbumDatalist() {
+      const dl = document.getElementById('songAlbumDatalist');
+      if (dl) dl.innerHTML = getAllUniqueAlbums().map((a) => `<option value="${escapeHtml(a)}"></option>`).join('');
+    }
+    function openAddAlbumModal() { const m = document.getElementById('addAlbumModal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+    function closeAddAlbumModal() { const m = document.getElementById('addAlbumModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function openEditAlbumModal() {
+      const sel = document.getElementById('editAlbumSelect');
+      const albums = getAllUniqueAlbums();
+      if (sel) sel.innerHTML = albums.length ? albums.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('') : '<option value="">-- Belum ada album --</option>';
+      syncEditAlbumNameInput();
+      const m = document.getElementById('editAlbumModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeEditAlbumModal() { const m = document.getElementById('editAlbumModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function syncEditAlbumNameInput() { const sel = document.getElementById('editAlbumSelect'); const inp = document.getElementById('editAlbumNewNameInput'); if (inp && sel) inp.value = sel.value || ''; }
+    function handleSaveEditAlbumSubmit(e) {
+      e.preventDefault();
+      const oldName = String((document.getElementById('editAlbumSelect') || {}).value || '').trim();
+      const newName = sanitizeAlbumName((document.getElementById('editAlbumNewNameInput') || {}).value);
+      if (!oldName || !newName) return;
+      appState.customAlbums = (appState.customAlbums || []).map((a) => (a.toLowerCase() === oldName.toLowerCase() ? newName : a));
+      appState.songs = (appState.songs || []).map((s) => ((sanitizeAlbumName(s.album) || '').toLowerCase() === oldName.toLowerCase() ? { ...s, album: newName } : s));
+      closeEditAlbumModal();
+      renderCurrentView();
+      pushStateToCloud('editAlbum');
+      showToast(`Album diubah menjadi "${newName}".`);
+    }
+    function openDeleteAlbumModal() { filterDeleteAlbumOptions(''); const m = document.getElementById('deleteAlbumModal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+    function closeDeleteAlbumModal() { const m = document.getElementById('deleteAlbumModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function filterDeleteAlbumOptions(q) {
+      const dd = document.getElementById('deleteAlbumDropdown');
+      if (!dd) return;
+      const albums = getAllUniqueAlbums().filter((a) => !q || a.toLowerCase().includes(String(q).toLowerCase()));
+      dd.innerHTML = albums.length ? albums.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('') : '<option value="">-- Tidak ditemukan --</option>';
+    }
+    function confirmDeleteAlbum() {
+      const albumName = String((document.getElementById('deleteAlbumDropdown') || {}).value || '').trim();
+      if (!albumName) return;
+      appState.customAlbums = (appState.customAlbums || []).filter((a) => a.toLowerCase() !== albumName.toLowerCase());
+      appState.songs = (appState.songs || []).map((s) => ((sanitizeAlbumName(s.album) || 'Tanpa Album').toLowerCase() === albumName.toLowerCase() ? { ...s, album: 'Tanpa Album' } : s));
+      closeDeleteAlbumModal();
+      renderCurrentView();
+      pushStateToCloud('deleteAlbum');
+      showToast(`Album "${albumName}" dihapus.`);
+    }
+    function openAddSongModal() {
+      appState.manualLetterOverride = false;
+      refreshAlbumDatalist();
+      document.getElementById('songFormModalTitle').textContent = '+ Tambah Lagu Baru';
+      document.getElementById('songFormSubmitBtn').textContent = 'Simpan Lagu';
+      document.getElementById('editSongPickerContainer').classList.add('hidden');
+      document.getElementById('editingSongIdInput').value = '';
+      document.getElementById('songTitleInput').value = '';
+      document.getElementById('songAlbumInput').value = '';
+      document.getElementById('songLetterSelect').value = 'A';
+      document.getElementById('songLyricsEditor').value = '';
+      const m = document.getElementById('songFormModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function openEditSongModal() {
+      appState.manualLetterOverride = false;
+      refreshAlbumDatalist();
+      document.getElementById('songFormModalTitle').textContent = 'Edit Judul & Lirik Lagu';
+      document.getElementById('songFormSubmitBtn').textContent = 'Simpan Perubahan';
+      document.getElementById('editSongPickerContainer').classList.remove('hidden');
+      filterEditSongOptions('');
+      const m = document.getElementById('songFormModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeSongFormModal() { const m = document.getElementById('songFormModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function filterEditSongOptions(q) {
+      const sel = document.getElementById('editSongPickerSelect');
+      if (!sel) return;
+      const songs = [...(appState.songs || [])].filter((s) => !q || String(s.title || '').toLowerCase().includes(String(q).toLowerCase())).sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'id'));
+      sel.innerHTML = songs.length ? songs.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)} — ${escapeHtml(s.album || 'Tanpa Album')}</option>`).join('') : '<option value="">-- Tidak ditemukan --</option>';
+      populateSongFormForEdit(songs.length ? songs[0].id : '');
+    }
+    function populateSongFormForEdit(songId) {
+      const song = (appState.songs || []).find((s) => s.id === songId);
+      document.getElementById('editingSongIdInput').value = song ? song.id : '';
+      document.getElementById('songTitleInput').value = song ? (song.title || '') : '';
+      document.getElementById('songAlbumInput').value = song ? (song.album || '') : '';
+      document.getElementById('songLetterSelect').value = song ? extractFirstLetter(song.letter || song.title) : 'A';
+      document.getElementById('songLyricsEditor').value = song ? (song.lyrics || '') : '';
+    }
+    function handleSongTitleAutoLetter(val) { if (!appState.manualLetterOverride) document.getElementById('songLetterSelect').value = extractFirstLetter(val); }
+    function openDeleteSongSelectModal() { filterDeleteSongOptions(''); const m = document.getElementById('deleteSongSelectModal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+    function closeDeleteSongSelectModal() { const m = document.getElementById('deleteSongSelectModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function filterDeleteSongOptions(q) {
+      const dd = document.getElementById('deleteSongDropdown');
+      if (!dd) return;
+      const songs = [...(appState.songs || [])].filter((s) => !q || String(s.title || '').toLowerCase().includes(String(q).toLowerCase())).sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'id'));
+      dd.innerHTML = songs.length ? songs.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)} — ${escapeHtml(s.album || 'Tanpa Album')}</option>`).join('') : '<option value="">-- Tidak ditemukan --</option>';
+    }
+    function confirmDeleteSongFromDropdown() {
+      const songId = String((document.getElementById('deleteSongDropdown') || {}).value || '').trim();
+      const song = (appState.songs || []).find((s) => s.id === songId);
+      if (!song) return;
+      pendingDeleteSongId = song.id;
+      document.getElementById('deleteConfirmSongName').textContent = `"${song.title}" (${song.album || 'Tanpa Album'})`;
+      closeDeleteSongSelectModal();
+      const m = document.getElementById('deleteConfirmModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeDeleteConfirmModal() { const m = document.getElementById('deleteConfirmModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function confirmDeletePendingSong() {
+      if (!pendingDeleteSongId) return;
+      appState.songs = (appState.songs || []).filter((s) => s.id !== pendingDeleteSongId);
+      pendingDeleteSongId = '';
+      closeDeleteConfirmModal();
+      renderCurrentView();
+      pushStateToCloud('deleteSong');
+      showToast('Lagu dihapus.');
+    }
+
+    // CSV UPLOAD
+    function triggerDrawerBulkAlbumUpload() { if (isAdminUser()) document.getElementById('drawerBulkAlbumInput').click(); }
+    function triggerDrawerBulkSongUpload() { if (isAdminUser()) document.getElementById('drawerBulkSongInput').click(); }
+    function triggerCsvDownload(filename, content) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+    }
+    function downloadAlbumTemplateCsv() { triggerCsvDownload('template_album_kebek.csv', 'AlbumName\r\nVol. 1\r\nVol. 2'); }
+    function downloadSongTemplateCsv() { triggerCsvDownload('template_lagu_kebek.csv', 'Title,Album,Lyrics\r\n"Kolam Susu","Vol. 8","Bukan lautan hanya kolam susu"'); }
+    function handleBulkAlbumUpload() {}
+    function handleBulkSongUpload() {}
+
+    // LOGO & USER MANAGEMENT (ADMIN)
+    function openChangeLogoModal() { const m = document.getElementById('changeLogoModal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+    function closeChangeLogoModal() { const m = document.getElementById('changeLogoModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function saveAppLogo() { closeChangeLogoModal(); }
+    function resetAppLogo() { appState.logo = ''; renderAppLogo(); closeChangeLogoModal(); }
+    function openUserManagementModal() {
+      const listEl = document.getElementById('registeredUsersList');
+      if (listEl) {
+        listEl.innerHTML = (appState.users || []).map((u) => `
+          <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-archive-bg border border-archive-line">
+            <span class="font-bold">${escapeHtml(u.displayName || u.username)} <span class="text-archive-muted">(@${escapeHtml(u.username)})</span></span>
+            <span class="uppercase font-extrabold text-archive-accent">${escapeHtml(u.role)}</span>
+          </div>
+        `).join('');
+      }
+      const m = document.getElementById('userManagementModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeUserManagementModal() { const m = document.getElementById('userManagementModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function handleAddAdminUserSubmit(e) {
+      e.preventDefault();
+      const role = String(document.getElementById('newUserRoleSelect').value || 'user');
+      const displayName = String(document.getElementById('newUserDisplayNameInput').value || '').trim();
+      const username = String(document.getElementById('newUsernameInput').value || '').trim();
+      const password = String(document.getElementById('newUserPasswordInput').value || '').trim();
+      if (!username || !password) return;
+      const newUser = { username, password, role, displayName: displayName || username };
+      appState.users.push(newUser);
+      if (isGasInternalRuntime()) {
+        google.script.run.registerUser(newUser, appState.spreadsheetUrl || '');
+      } else {
+        fetch(getConfiguredGasWebAppUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'registerUser', user: newUser, sheetUrl: appState.spreadsheetUrl || '' })
+        }).catch(() => {});
+      }
+      closeUserManagementModal();
+      showToast(`Akun "${username}" berhasil ditambahkan.`);
+    }
+
+    // CLOUD SYNC MODAL
+    function openCloudSyncModal() {
+      document.getElementById('gasWebAppUrlInput').value = getConfiguredGasWebAppUrl() || GAS_WEBAPP_URL;
+      document.getElementById('gasEndpointInput').value = appState.spreadsheetUrl || '';
+      const openBtn = document.getElementById('openSpreadsheetExternalBtn');
+      if (appState.spreadsheetUrl) { openBtn.href = appState.spreadsheetUrl; openBtn.classList.remove('hidden'); }
+      else openBtn.classList.add('hidden');
+      const m = document.getElementById('cloudSyncModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeCloudSyncModal() { const m = document.getElementById('cloudSyncModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function saveGasWebAppEndpoint() {
+      appState.gasWebAppUrl = String(document.getElementById('gasWebAppUrlInput').value || '').trim() || GAS_WEBAPP_URL;
+      appState.spreadsheetUrl = String(document.getElementById('gasEndpointInput').value || '').trim();
+      try { localStorage.setItem(STORAGE_KEY_GAS_URL, appState.gasWebAppUrl); localStorage.setItem(STORAGE_KEY_SHEET_URL, appState.spreadsheetUrl); } catch (e) {}
+      closeCloudSyncModal();
+      loadInitialDataFromServerIfAvailable(false);
+      showToast('Tersimpan & menyinkronkan...');
+    }
+    function resetGasWebAppEndpoint() { appState.gasWebAppUrl = GAS_WEBAPP_URL; appState.spreadsheetUrl = ''; closeCloudSyncModal(); }
+
+    // =========================================================================
+    // NAVIGASI, TAMPILAN & LIRIK
+    // =========================================================================
+    function getAllUniqueAlbums() {
+      const seen = new Set();
+      const result = [];
+      const add = (raw) => {
+        const clean = sanitizeAlbumName(raw);
+        if (!clean || clean.toLowerCase() === 'tanpa album') return;
+        const k = clean.toLowerCase();
+        if (!seen.has(k)) { seen.add(k); result.push(clean); }
+      };
+      (appState.customAlbums || []).forEach(add);
+      (appState.songs || []).forEach((s) => add(s.album));
+      return result.sort((a, b) => a.localeCompare(b, 'id'));
+    }
+
+    function getFilteredSongs() {
+      const q = String(appState.searchQuery || '').trim().toLowerCase();
+      return (appState.songs || []).filter((s) => {
+        if (appState.selectedLetter && extractFirstLetter(s.letter || s.title) !== appState.selectedLetter) return false;
+        if (appState.selectedAlbum && (sanitizeAlbumName(s.album) || 'Tanpa Album').toLowerCase() !== appState.selectedAlbum.toLowerCase()) return false;
+        if (q && !`${s.title || ''} ${s.album || ''} ${s.lyrics || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'id'));
+    }
+
+    function updateBottomNavActiveState() {
+      const map = { home: 'navHomeBtn', songs: 'navAllSongsBtn', alphabet: 'navAlphabetBtn', album: 'navAlbumBtn' };
+      Object.entries(map).forEach(([v, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.classList.toggle('bg-archive-accentSoft', appState.activeView === v);
+        btn.classList.toggle('text-archive-accent', appState.activeView === v);
+        btn.classList.toggle('text-archive-muted', appState.activeView !== v);
       });
     }
 
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    function openHomeView() { appState.activeView = 'home'; appState.selectedLetter = null; appState.selectedAlbum = null; closeBottomPopover(); renderCurrentView(); }
+    function selectAllSongs() { appState.activeView = 'songs'; appState.selectedLetter = null; appState.selectedAlbum = null; closeBottomPopover(); renderCurrentView(); }
+    function openAlphabetDirectoryView() { appState.activeView = 'alphabet'; closeBottomPopover(); renderCurrentView(); }
+    function openAlbumDirectoryView() { appState.activeView = 'album'; closeBottomPopover(); renderCurrentView(); }
+    function selectAlphabetFilter(l) { appState.activeView = 'songs'; appState.selectedLetter = l; appState.selectedAlbum = null; renderCurrentView(); }
+    function selectAlbumFilter(a) { appState.activeView = 'songs'; appState.selectedAlbum = a; appState.selectedLetter = null; renderCurrentView(); }
+    function handleSearchInput(v) { appState.searchQuery = String(v || ''); document.getElementById('clearSearchBtn').classList.toggle('hidden', !appState.searchQuery.trim()); if (appState.searchQuery.trim()) appState.activeView = 'songs'; renderCurrentView(); }
+    function clearSearchInput() { document.getElementById('songSearchInput').value = ''; appState.searchQuery = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderCurrentView(); }
+    function resetAllFilters() { clearSearchInput(); appState.selectedLetter = null; appState.selectedAlbum = null; appState.activeView = 'songs'; renderCurrentView(); }
+
+    function renderAlphabetButtons(id) {
+      const c = document.getElementById(id); if (!c) return;
+      const map = {};
+      (appState.songs || []).forEach((s) => { const l = extractFirstLetter(s.letter || s.title); map[l] = (map[l] || 0) + 1; });
+      c.innerHTML = ALPHABET.map((l) => {
+        const cnt = map[l] || 0;
+        const active = appState.selectedLetter === l;
+        return `<button type="button" onclick="selectAlphabetFilter('${l}')" class="flex flex-col items-center justify-center rounded-xl border py-2 px-1 transition-colors ${active ? 'bg-archive-accent text-white border-archive-accent' : cnt > 0 ? 'bg-archive-bg border-archive-line hover:border-archive-accent text-archive-ink' : 'bg-archive-bg/50 border-archive-line/60 text-archive-muted opacity-60'}"><span class="font-extrabold">${l}</span><span class="text-[10px]">${cnt}</span></button>`;
+      }).join('');
+    }
+
+    function renderAlbumCards(id) {
+      const c = document.getElementById(id); if (!c) return;
+      const albums = getAllUniqueAlbums();
+      const map = {};
+      (appState.songs || []).forEach((s) => { const k = (sanitizeAlbumName(s.album) || 'Tanpa Album').toLowerCase(); map[k] = (map[k] || 0) + 1; });
+      const list = [...albums];
+      if (map['tanpa album']) list.push('Tanpa Album');
+      c.innerHTML = list.length ? list.map((name) => {
+        const safe = escapeHtml(name).replace(/'/g, "\\'");
+        return `<div onclick="selectAlbumFilter('${safe}')" class="relative cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-2.5 pt-3 pb-2 shadow-2xs flex items-center justify-between"><span class="absolute top-1 right-2 text-archive-sage font-medium" style="font-size: 6px !important;">${map[name.toLowerCase()] || 0} lagu</span><div class="flex items-center gap-1.5 min-w-0"><span class="shrink-0 w-4 h-4 rounded bg-archive-sageSoft text-archive-sage flex items-center justify-center" style="font-size: 9px !important;">💿</span><h4 class="font-extrabold text-archive-ink truncate" style="font-size: 12px !important;">${escapeHtml(name)}</h4></div></div>`;
+      }).join('') : '<p class="text-center text-archive-muted py-4">Belum ada album tersedia.</p>';
+    }
+
+    function renderSongCards() {
+      const c = document.getElementById('songCardsContainer');
+      const e = document.getElementById('emptySongState');
+      const sum = document.getElementById('songListSummaryText');
+      if (!c) return;
+      const list = getFilteredSongs();
+      if (sum) sum.textContent = `Menampilkan ${list.length} lagu`;
+      if (!list.length) { c.innerHTML = ''; if (e) e.classList.remove('hidden'); return; }
+      if (e) e.classList.add('hidden');
+      c.innerHTML = list.map((s) => {
+        const safeId = escapeHtml(s.id).replace(/'/g, "\\'");
+        return `<div onclick="openLyricReader('${safeId}')" class="relative cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-2.5 pt-3 pb-2 shadow-2xs flex items-center justify-between"><span class="absolute top-1 right-2 text-archive-sage font-medium truncate max-w-[75%]" style="font-size: 6px !important;">${escapeHtml(s.album || 'Tanpa Album')}</span><div class="flex items-center gap-1.5 min-w-0"><span class="shrink-0 w-4 h-4 rounded bg-archive-accentSoft text-archive-accent font-extrabold flex items-center justify-center" style="font-size: 9px !important;">${escapeHtml(extractFirstLetter(s.letter || s.title))}</span><h4 class="font-extrabold text-archive-ink truncate" style="font-size: 12px !important;">${escapeHtml(s.title)}</h4></div></div>`;
+      }).join('');
+    }
+
+    function renderCurrentView() {
+      ['homeDirectoryView', 'alphabetDirectoryView', 'albumDirectoryView', 'songListSection'].forEach((id) => document.getElementById(id).classList.add('hidden'));
+      const h = document.getElementById('activeViewHeading');
+      if (appState.activeView === 'alphabet') {
+        document.getElementById('alphabetDirectoryView').classList.remove('hidden');
+        if (h) h.textContent = 'Indeks Abjad A–Z';
+        renderAlphabetButtons('directoryAlphabetGrid');
+      } else if (appState.activeView === 'album') {
+        document.getElementById('albumDirectoryView').classList.remove('hidden');
+        if (h) h.textContent = 'Koleksi Album';
+        renderAlbumCards('homeAlbumGrid');
+      } else if (appState.activeView === 'songs') {
+        document.getElementById('songListSection').classList.remove('hidden');
+        if (h) h.textContent = appState.selectedAlbum ? `Album: ${appState.selectedAlbum}` : appState.selectedLetter ? `Lagu Abjad: ${appState.selectedLetter}` : 'Semua Daftar Lagu';
+        renderSongCards();
       } else {
-        document.exitFullscreen && document.exitFullscreen();
+        document.getElementById('homeDirectoryView').classList.remove('hidden');
+        if (h) h.textContent = 'Beranda — Abjad & Album';
+        renderAlphabetButtons('homeAlphabetGrid');
+        renderAlbumCards('berandaAlbumGrid');
+      }
+      updateBottomNavActiveState();
+    }
+
+    function openLyricReader(songId) {
+      const song = (appState.songs || []).find((s) => s.id === songId);
+      if (!song) return;
+      activeReaderSongId = song.id;
+      document.getElementById('readerAlbumBadge').textContent = song.album || 'Tanpa Album';
+      document.getElementById('readerSongTitle').textContent = String(song.title || '').toUpperCase();
+      const bodyEl = document.getElementById('readerLyricBody');
+      bodyEl.textContent = String(song.lyrics || '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim() || 'Lirik belum tersedia.';
+      bodyEl.style.setProperty('font-size', `${appState.lyricFontSize}px`, 'important');
+      document.getElementById('lyricReaderOverlay').classList.remove('hidden');
+    }
+    function closeLyricReader() { activeReaderSongId = null; document.getElementById('lyricReaderOverlay').classList.add('hidden'); }
+    function adjustLyricFontSize(d) {
+      appState.lyricFontSize = Math.min(36, Math.max(12, appState.lyricFontSize + d));
+      try { localStorage.setItem(STORAGE_KEY_FONT_SIZE, String(appState.lyricFontSize)); } catch (e) {}
+      document.getElementById('readerLyricBody').style.setProperty('font-size', `${appState.lyricFontSize}px`, 'important');
+    }
+
+    // JAM, TEMA, FULLSCREEN & LOGIN
+    function updateHeaderClock() {
+      const now = new Date();
+      const t = `${now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })} WIB`;
+      const d = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+      ['headerClockTime', 'readerClockTime'].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = t; });
+      ['headerClockDate', 'readerClockDate'].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = d; });
+    }
+    function requestAppFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      } catch (e) {}
+    }
+    function toggleAppFullscreen() {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else requestAppFullscreen();
+    }
+    function applyThemeModeUI() { document.documentElement.classList.toggle('dark', appState.themeMode === 'dark'); }
+    function toggleDayNightMode() {
+      appState.themeMode = appState.themeMode === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(STORAGE_KEY_THEME, appState.themeMode); } catch (e) {}
+      applyThemeModeUI();
+    }
+    function renderAppLogo() {
+      const c = document.getElementById('loginLogoContainer');
+      if (c) c.innerHTML = appState.logo ? `<img src="${escapeHtml(appState.logo)}" class="w-full h-full object-cover" />` : 'K';
+    }
+    function updateLoggedInUserHeader() {
+      document.getElementById('activeRoleBadge').textContent = (appState.authRole || 'user').toUpperCase();
+      document.getElementById('loggedInUserLabel').textContent = appState.authUserName || appState.authUsernameRaw || 'Pengguna';
+    }
+    function applyRolePermissionsUI() {
+      const isAdm = isAdminUser();
+      document.getElementById('navSettingsToggle').classList.toggle('hidden', !isAdm);
+      document.getElementById('bottomNavGrid').classList.toggle('grid-cols-5', isAdm);
+      document.getElementById('bottomNavGrid').classList.toggle('grid-cols-4', !isAdm);
+      closeBottomPopover();
+    }
+    function handleSettingsNavClick() { if (isAdminUser()) document.getElementById('bottomPopoverDrawer').classList.toggle('hidden'); }
+    function closeBottomPopover() { document.getElementById('bottomPopoverDrawer').classList.add('hidden'); }
+    function fillDemoUserCredentials() {
+      document.getElementById('loginUsernameInput').value = 'demo';
+      document.getElementById('loginPasswordInput').value = 'demo123';
+      showToast('Kredensial demo (120 detik) telah diisi.');
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      requestAppFullscreen();
+      const username = String(document.getElementById('loginUsernameInput').value || '').trim();
+      const password = String(document.getElementById('loginPasswordInput').value || '').trim();
+      const errEl = document.getElementById('loginErrorMsg');
+
+      const matched = (appState.users || []).find(
+        (u) => String(u.username || '').toLowerCase() === username.toLowerCase() && String(u.password || '') === password
+      );
+      if (!matched) {
+        errEl.textContent = 'Username atau password salah.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      appState.authRole = matched.role === 'admin' ? 'admin' : 'user';
+      appState.authUserName = matched.displayName || matched.username;
+      appState.authUsernameRaw = matched.username;
+      appState.sessionToken = generateSessionToken();
+
+      try {
+        localStorage.setItem(STORAGE_KEY_AUTH_ROLE, appState.authRole);
+        localStorage.setItem(STORAGE_KEY_AUTH_USER, appState.authUserName);
+        localStorage.setItem(STORAGE_KEY_AUTH_USERNAME_RAW, appState.authUsernameRaw);
+        localStorage.setItem(STORAGE_KEY_SESSION_TOKEN, appState.sessionToken);
+      } catch (e) {}
+
+      if (username.toLowerCase() === 'demo') {
+        const exp = Date.now() + 120 * 1000;
+        try { localStorage.setItem(STORAGE_KEY_DEMO_EXPIRES_AT, String(exp)); } catch (e) {}
+        startDemoSessionTimer(exp);
+      }
+
+      document.getElementById('loginGateScreen').classList.add('hidden');
+      document.getElementById('mainAppShell').classList.remove('hidden');
+      updateLoggedInUserHeader();
+      applyRolePermissionsUI();
+      openHomeView();
+      loadInitialDataFromServerIfAvailable(false);
+      startAutoSyncPolling();
+    }
+
+    function openLogoutConfirmModal() { const m = document.getElementById('logoutConfirmModal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+    function closeLogoutConfirmModal() { const m = document.getElementById('logoutConfirmModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    function confirmLogoutSession() { closeLogoutConfirmModal(); logoutSession('Anda telah keluar dari sesi.'); }
+
+    function logoutSession(message) {
+      if (demoTimerInterval) clearInterval(demoTimerInterval);
+      if (autoSyncInterval) clearInterval(autoSyncInterval);
+      appState.authRole = '';
+      appState.authUserName = '';
+      appState.authUsernameRaw = '';
+      appState.sessionToken = '';
+      try {
+        [STORAGE_KEY_AUTH_ROLE, STORAGE_KEY_AUTH_USER, STORAGE_KEY_AUTH_USERNAME_RAW, STORAGE_KEY_SESSION_TOKEN, STORAGE_KEY_DEMO_EXPIRES_AT].forEach((k) => localStorage.removeItem(k));
+      } catch (e) {}
+      document.getElementById('demoSessionTimerBadge').classList.add('hidden');
+      document.getElementById('mainAppShell').classList.add('hidden');
+      document.getElementById('loginGateScreen').classList.remove('hidden');
+      if (message) showToast(message);
+    }
+
+    function startDemoSessionTimer(expiresAt) {
+      if (demoTimerInterval) clearInterval(demoTimerInterval);
+      const badge = document.getElementById('demoSessionTimerBadge');
+      if (badge) badge.classList.remove('hidden');
+      const tick = () => {
+        const remainSec = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+        const mm = String(Math.floor(remainSec / 60)).padStart(2, '0');
+        const ss = String(remainSec % 60).padStart(2, '0');
+        if (badge) badge.textContent = `Demo: ${mm}:${ss}`;
+        if (remainSec <= 0) {
+          clearInterval(demoTimerInterval);
+          logoutSession('Waktu akun demo 120 detik telah habis.');
+          openDemoUpgradeOfferModal();
+        }
+      };
+      tick();
+      demoTimerInterval = setInterval(tick, 1000);
+    }
+
+    function initApp() {
+      appState.users = DEFAULT_USERS.map((u) => ({ ...u }));
+      try {
+        appState.themeMode = localStorage.getItem(STORAGE_KEY_THEME) === 'dark' ? 'dark' : 'light';
+        appState.lyricFontSize = parseInt(localStorage.getItem(STORAGE_KEY_FONT_SIZE) || '12', 10) || 12;
+        appState.qrisImage = localStorage.getItem(STORAGE_KEY_QRIS_IMAGE) || '';
+        appState.qrisApproved = localStorage.getItem(STORAGE_KEY_QRIS_APPROVED) === 'true';
+        appState.gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || GAS_WEBAPP_URL;
+        appState.spreadsheetUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL) || '';
+        appState.authRole = localStorage.getItem(STORAGE_KEY_AUTH_ROLE) || '';
+        appState.authUserName = localStorage.getItem(STORAGE_KEY_AUTH_USER) || '';
+        appState.authUsernameRaw = localStorage.getItem(STORAGE_KEY_AUTH_USERNAME_RAW) || '';
+      } catch (e) {}
+
+      applyThemeModeUI();
+      renderAppLogo();
+      syncQrisBarcodeDisplay();
+      const sel = document.getElementById('songLetterSelect');
+      if (sel) sel.innerHTML = ALPHABET.map((l) => `<option value="${l}">${l}</option>`).join('');
+      updateHeaderClock();
+      setInterval(updateHeaderClock, 1000);
+
+      // Tarik data user & QRIS terbaru dari Spreadsheet bahkan sebelum login
+      loadInitialDataFromServerIfAvailable(true);
+
+      if (appState.authRole === 'admin' || appState.authRole === 'user') {
+        const isDemo = String(appState.authUsernameRaw || '').toLowerCase() === 'demo';
+        const exp = parseInt(localStorage.getItem(STORAGE_KEY_DEMO_EXPIRES_AT) || '0', 10);
+        if (isDemo && exp > 0) {
+          if (Date.now() >= exp) {
+            logoutSession('Waktu akun demo 120 detik telah habis.');
+            openDemoUpgradeOfferModal();
+            return;
+          }
+          startDemoSessionTimer(exp);
+        }
+        document.getElementById('loginGateScreen').classList.add('hidden');
+        document.getElementById('mainAppShell').classList.remove('hidden');
+        updateLoggedInUserHeader();
+        applyRolePermissionsUI();
+        openHomeView();
+        startAutoSyncPolling();
       }
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    // INIT
-    window.addEventListener('DOMContentLoaded', () => loadData(false));
+    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initApp);
+    else initApp();
   </script>
 </body>
 </html>
