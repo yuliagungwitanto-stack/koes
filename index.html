@@ -501,6 +501,13 @@
           onchange="previewQrisFile(event)"
           class="w-full text-xs text-archive-ink file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700"
         />
+        <div class="p-3 rounded-xl border border-archive-line bg-archive-bg space-y-2">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="font-bold text-archive-ink">Setujui &amp; Aktifkan Tombol "Saya Sudah Bayar"</span>
+            <input type="checkbox" id="adminApproveQrisToggle" onchange="toggleAdminApproveQris(this.checked)" class="w-4 h-4 accent-emerald-600" />
+          </label>
+          <p class="text-[10px] text-archive-muted">Jika <b>dimatikan</b>, tombol "Saya Sudah Bayar (Lanjut Buat Akun)" di perangkat user akan terkunci (disabled). Aktifkan hanya setelah Anda menerima transfer Rp 5.000.</p>
+        </div>
         <div class="flex items-center justify-between gap-2 pt-2">
           <button type="button" onclick="resetQrisImage()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold text-archive-muted">Hapus</button>
           <div class="flex items-center gap-2">
@@ -813,9 +820,10 @@
               type="button"
               id="confirmQrisPaidBtn"
               onclick="confirmQrisTransactionPaid()"
-              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-xs transition-colors"
+              disabled
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold shadow-xs transition-colors"
             >
-              Saya Sudah Bayar (Lanjut Buat Akun)
+              Menunggu Persetujuan Admin
             </button>
             <a
               href="https://wa.me/6281329010779?text=Halo%20Admin%20KEBEK,%20saya%20sudah%20bayar%20QRIS%20GoPay%20untuk%20aktivasi%20akun%20user%20full."
@@ -878,6 +886,7 @@
     const STORAGE_KEY_FONT_SIZE = 'kebek_lyric_font_size_v2';
     const STORAGE_KEY_LOGO = 'kebek_app_logo_v2';
     const STORAGE_KEY_QRIS_IMAGE = 'kebek_qris_image_v2';
+    const STORAGE_KEY_QRIS_APPROVED = 'kebek_qris_approved_v2';
     const STORAGE_KEY_GAS_URL = 'kebek_gas_webapp_url_v2';
     const STORAGE_KEY_SHEET_URL = 'kebek_sheet_url_v2';
 
@@ -903,6 +912,7 @@
       lyricFontSize: 12,
       logo: '',
       qrisImage: '',
+      qrisApproved: false,
       gasWebAppUrl: GAS_WEBAPP_URL,
       spreadsheetUrl: '',
       manualLetterOverride: false
@@ -993,7 +1003,8 @@
         albums: appState.customAlbums || [],
         config: {
           logo: appState.logo || '',
-          qrisImage: appState.qrisImage || ''
+          qrisImage: appState.qrisImage || '',
+          allowSelfRegister: appState.qrisApproved ? 'true' : 'false'
         }
       };
 
@@ -1045,6 +1056,11 @@
           try { localStorage.setItem(STORAGE_KEY_QRIS_IMAGE, appState.qrisImage); } catch (e) {}
           syncQrisBarcodeDisplay();
         }
+        if (data.config && typeof data.config.allowSelfRegister !== 'undefined') {
+          appState.qrisApproved = String(data.config.allowSelfRegister).toLowerCase() === 'true';
+          try { localStorage.setItem(STORAGE_KEY_QRIS_APPROVED, appState.qrisApproved ? 'true' : 'false'); } catch (e) {}
+          syncQrisBarcodeDisplay();
+        }
 
         if (!silent || changed) {
           renderCurrentView();
@@ -1092,6 +1108,9 @@
     function syncQrisBarcodeDisplay() {
       const img = document.getElementById('qrisBarcodeImage');
       const placeholder = document.getElementById('qrisNoImagePlaceholder');
+      const confirmBtn = document.getElementById('confirmQrisPaidBtn');
+      const statusText = document.getElementById('qrisPaymentStatusText');
+      const statusDot = document.getElementById('qrisStatusDot');
       const src = appState.qrisImage || '';
       if (img && placeholder) {
         if (src) {
@@ -1104,12 +1123,37 @@
           placeholder.classList.remove('hidden');
         }
       }
+      if (confirmBtn) {
+        if (appState.qrisApproved) {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Saya Sudah Bayar (Lanjut Buat Akun)';
+          confirmBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-xs transition-colors cursor-pointer';
+          if (statusText) statusText.textContent = 'PEMBAYARAN DISETUJUI — SILAKAN BUAT AKUN';
+          if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        } else {
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = 'Menunggu Persetujuan Admin';
+          confirmBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold shadow-xs transition-colors';
+          if (statusText) statusText.textContent = 'menunggu transaksi pembayaran';
+          if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping';
+        }
+      }
+    }
+
+    function toggleAdminApproveQris(isApproved) {
+      appState.qrisApproved = !!isApproved;
+      try { localStorage.setItem(STORAGE_KEY_QRIS_APPROVED, appState.qrisApproved ? 'true' : 'false'); } catch (e) {}
+      syncQrisBarcodeDisplay();
+      pushStateToCloud('toggleQrisApproval');
+      showToast(appState.qrisApproved ? 'Tombol "Saya Sudah Bayar" DIAKTIFKAN untuk user.' : 'Tombol "Saya Sudah Bayar" DIKUNCI kembali.');
     }
 
     function openChangeQrisModal() {
       pendingQrisDataUrl = appState.qrisImage || '';
       const wrap = document.getElementById('qrisAdminPreviewWrap');
       const img = document.getElementById('qrisAdminPreviewImg');
+      const toggle = document.getElementById('adminApproveQrisToggle');
+      if (toggle) toggle.checked = !!appState.qrisApproved;
       if (wrap && img) {
         if (pendingQrisDataUrl) {
           img.src = pendingQrisDataUrl;
@@ -1174,6 +1218,7 @@
       if (s2) s2.classList.add('hidden');
       if (s3) s3.classList.add('hidden');
       syncQrisBarcodeDisplay();
+      loadInitialDataFromServerIfAvailable(true);
       const m = document.getElementById('demoUpgradeOfferModal');
       if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
     }
@@ -1185,6 +1230,7 @@
 
     function openQrisPaymentStep() {
       syncQrisBarcodeDisplay();
+      loadInitialDataFromServerIfAvailable(true);
       const s1 = document.getElementById('demoExpiredPromptStep');
       const s2 = document.getElementById('demoQrisPaymentOnlyStep');
       const s3 = document.getElementById('demoRegisterFullAccountStep');
@@ -1194,6 +1240,10 @@
     }
 
     function confirmQrisTransactionPaid() {
+      if (!appState.qrisApproved) {
+        showToast('Menunggu konfirmasi & persetujuan Admin terlebih dahulu.');
+        return;
+      }
       const s2 = document.getElementById('demoQrisPaymentOnlyStep');
       const s3 = document.getElementById('demoRegisterFullAccountStep');
       if (s2) s2.classList.add('hidden');
@@ -1784,6 +1834,7 @@
         appState.themeMode = localStorage.getItem(STORAGE_KEY_THEME) === 'dark' ? 'dark' : 'light';
         appState.lyricFontSize = parseInt(localStorage.getItem(STORAGE_KEY_FONT_SIZE) || '12', 10) || 12;
         appState.qrisImage = localStorage.getItem(STORAGE_KEY_QRIS_IMAGE) || '';
+        appState.qrisApproved = localStorage.getItem(STORAGE_KEY_QRIS_APPROVED) === 'true';
         appState.gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || GAS_WEBAPP_URL;
         appState.spreadsheetUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL) || '';
         appState.authRole = localStorage.getItem(STORAGE_KEY_AUTH_ROLE) || '';
