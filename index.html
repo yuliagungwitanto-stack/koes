@@ -213,6 +213,22 @@
         <div class="flex items-center gap-2 shrink-0">
           <button
             type="button"
+            id="headerFullscreenBtn"
+            onclick="toggleAppFullscreen()"
+            title="Layar Penuh (Fullscreen)"
+            aria-label="Layar Penuh (Fullscreen)"
+            class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink transition-colors flex items-center justify-center"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+              <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
             onclick="toggleDayNightMode()"
             title="Mode Siang / Malam"
             class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink text-xs font-bold"
@@ -233,11 +249,14 @@
               <line x1="21" y1="12" x2="9" y2="12" />
             </svg>
           </button>
+        </div>
+      </div>
 
-          <div class="pl-2 border-l border-archive-line flex flex-col items-end justify-center text-right whitespace-nowrap leading-tight">
-            <span id="headerClockTime" class="text-[11px] sm:text-xs font-extrabold text-archive-ink tabular-nums">00:00:00 WIB</span>
-            <span id="headerClockDate" class="text-[10px] sm:text-[11px] font-medium text-archive-muted">-</span>
-          </div>
+      <!-- BARIS JAM, HARI & TANGGAL BERJALAN (SATU BARIS RAPI DI BAWAH HEADER) -->
+      <div class="border-t border-archive-line/70 bg-archive-bg/60">
+        <div class="max-w-5xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] whitespace-nowrap">
+          <span id="headerClockDate" class="font-medium text-archive-muted">-</span>
+          <span id="headerClockTime" class="font-extrabold text-archive-ink tabular-nums">00:00:00 WIB</span>
         </div>
       </div>
     </header>
@@ -2251,32 +2270,22 @@
       }
     }
 
-    // Otomatis aktifkan fullscreen pada sentuhan/klik pertama di halaman
-    function enableAutoFullscreenOnFirstInteraction() {
-      const triggerOnce = () => {
-        requestAppFullscreen();
-        document.removeEventListener('click', triggerOnce);
-        document.removeEventListener('touchstart', triggerOnce);
-      };
-      document.addEventListener('click', triggerOnce, { once: true });
-      document.addEventListener('touchstart', triggerOnce, { once: true });
-    }
-
-    function loadPreferencesFromStorage() {
+    function toggleAppFullscreen() {
       try {
-        appState.themeMode = localStorage.getItem(STORAGE_KEY_THEME) || 'light';
-        const savedSize = parseInt(localStorage.getItem(STORAGE_KEY_FONT_SIZE) || '12', 10);
-        appState.lyricFontSize = isNaN(savedSize) ? 12 : Math.min(36, Math.max(12, savedSize));
-        appState.logo = localStorage.getItem(STORAGE_KEY_LOGO) || '';
-        appState.qrisImage = localStorage.getItem(STORAGE_KEY_QRIS_IMAGE) || '';
-        appState.gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || GAS_WEBAPP_URL;
-        appState.spreadsheetUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL) || '';
-        appState.authRole = localStorage.getItem(STORAGE_KEY_AUTH_ROLE) || '';
-        appState.authUserName = localStorage.getItem(STORAGE_KEY_AUTH_USER) || '';
-        appState.authUsernameRaw = localStorage.getItem(STORAGE_KEY_AUTH_USERNAME_RAW) || '';
-        appState.sessionToken = localStorage.getItem(STORAGE_KEY_SESSION_TOKEN) || '';
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+        if (isFs) {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          } else if (document.msExitFullscreen) {
+            document.msExitFullscreen();
+          }
+        } else {
+          requestAppFullscreen();
+        }
       } catch (e) {
-        console.error(e);
+        // Abaikan jika browser membatasi fullscreen
       }
     }
 
@@ -2699,6 +2708,47 @@
       const statusText = document.getElementById('qrisPaymentStatusText');
       if (statusText) statusText.textContent = 'transaksi berhasil';
       showToast('Transaksi berhasil diverifikasi.');
+    }
+
+    function loadPreferencesFromStorage() {
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          appState.themeMode = savedTheme;
+        }
+        const savedFontSize = parseInt(localStorage.getItem(STORAGE_KEY_FONT_SIZE) || '12', 10);
+        if (!isNaN(savedFontSize) && savedFontSize >= 12 && savedFontSize <= 36) {
+          appState.lyricFontSize = savedFontSize;
+        }
+        const savedLogo = localStorage.getItem(STORAGE_KEY_LOGO);
+        if (savedLogo) appState.logo = savedLogo;
+
+        const savedQris = localStorage.getItem(STORAGE_KEY_QRIS_IMAGE);
+        if (savedQris) appState.qrisImage = savedQris;
+
+        const savedGasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+        if (savedGasUrl) appState.gasWebAppUrl = savedGasUrl;
+
+        const savedSheetUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL);
+        if (savedSheetUrl) appState.spreadsheetUrl = savedSheetUrl;
+
+        appState.authRole = localStorage.getItem(STORAGE_KEY_AUTH_ROLE) || '';
+        appState.authUserName = localStorage.getItem(STORAGE_KEY_AUTH_USER) || '';
+        appState.authUsernameRaw = localStorage.getItem(STORAGE_KEY_AUTH_USERNAME_RAW) || '';
+        appState.sessionToken = localStorage.getItem(STORAGE_KEY_SESSION_TOKEN) || '';
+      } catch (e) {
+        console.error('Gagal memuat preferensi:', e);
+      }
+    }
+
+    function enableAutoFullscreenOnFirstInteraction() {
+      const handler = () => {
+        requestAppFullscreen();
+        document.removeEventListener('click', handler);
+        document.removeEventListener('touchstart', handler);
+      };
+      document.addEventListener('click', handler, { once: true });
+      document.addEventListener('touchstart', handler, { once: true, passive: true });
     }
 
     function initApp() {
