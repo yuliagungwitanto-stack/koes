@@ -738,7 +738,11 @@
     }
 
     function sanitizeAlbumName(name) {
-      return String(name || '').replace(/\(\s*koes\s*plus\s*\)/gi, '').replace(/\s{2,}/g, ' ').trim();
+      return String(name || '')
+        .replace(/\(\s*(?:album\s+)?koes\s*plus\s*\)/gi, '')
+        .replace(/\balbum\s+koes\s*plus\b/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
     }
 
     function cleanSongTitle(title) {
@@ -1484,10 +1488,11 @@
       c.innerHTML = list.map((s) => {
         const safeId = escapeHtml(s.id).replace(/'/g, "\\'");
         const cleanTitle = cleanSongTitle(s.title);
+        const cleanAlbum = sanitizeAlbumName(s.album) || 'Tanpa Album';
         const editBtnHtml = isAdm
           ? `<button type="button" onclick="event.stopPropagation(); openEditSongModal('${safeId}');" title="Edit Lagu" aria-label="Edit Lagu" class="shrink-0 ml-2 px-2 py-1 rounded-lg border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-archive-accent font-bold transition-colors" style="font-size: 10px !important;">✏️</button>`
           : '';
-        return `<div onclick="openLyricReader('${safeId}')" class="relative cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-2.5 pt-3 pb-2 shadow-2xs flex items-center justify-between"><span class="absolute top-1 right-2 text-archive-sage font-medium truncate max-w-[75%]" style="font-size: 8px !important;">${escapeHtml(s.album || 'Tanpa Album')}</span><div class="flex items-center gap-1.5 min-w-0"><span class="shrink-0 w-4 h-4 rounded bg-archive-accentSoft text-archive-accent font-extrabold flex items-center justify-center" style="font-size: 9px !important;">${escapeHtml(extractFirstLetter(s.letter || cleanTitle))}</span><h4 class="font-extrabold text-archive-ink truncate" style="font-size: 12px !important;">${escapeHtml(cleanTitle)}</h4></div>${editBtnHtml}</div>`;
+        return `<div onclick="openLyricReader('${safeId}')" class="relative cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-2.5 pt-3 pb-2 shadow-2xs flex items-center justify-between"><span class="absolute top-1 right-2 text-archive-sage font-medium truncate max-w-[75%]" style="font-size: 8px !important;">${escapeHtml(cleanAlbum)}</span><div class="flex items-center gap-1.5 min-w-0"><span class="shrink-0 w-4 h-4 rounded bg-archive-accentSoft text-archive-accent font-extrabold flex items-center justify-center" style="font-size: 9px !important;">${escapeHtml(extractFirstLetter(s.letter || cleanTitle))}</span><h4 class="font-extrabold text-archive-ink truncate" style="font-size: 12px !important;">${escapeHtml(cleanTitle)}</h4></div>${editBtnHtml}</div>`;
       }).join('');
     }
 
