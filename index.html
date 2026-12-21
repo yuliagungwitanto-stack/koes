@@ -107,9 +107,7 @@
 </head>
 <body class="min-h-screen font-sans antialiased selection:bg-archive-accentSoft selection:text-archive-accent">
 
-  <!-- ======================================================================= -->
-  <!-- 1. LAYAR LOGIN                                                          -->
-  <!-- ======================================================================= -->
+  <!-- 1. LAYAR LOGIN -->
   <div id="loginGateScreen" class="min-h-screen flex items-center justify-center p-4 bg-archive-bg">
     <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-xl p-6 sm:p-8 space-y-6">
       <div class="text-center space-y-2">
@@ -124,51 +122,17 @@
 
       <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
         <div>
-          <label for="loginUsernameInput" class="block text-xs font-bold uppercase tracking-wider text-archive-ink mb-1.5">
-            Username
-          </label>
-          <input
-            type="text"
-            id="loginUsernameInput"
-            autocomplete="username"
-            placeholder="Masukkan username"
-            class="w-full px-4 py-3 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-          />
+          <label for="loginUsernameInput" class="block text-xs font-bold uppercase tracking-wider text-archive-ink mb-1.5">Username</label>
+          <input type="text" id="loginUsernameInput" autocomplete="username" placeholder="Masukkan username" class="w-full px-4 py-3 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent" />
         </div>
-
         <div>
-          <label for="loginPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-archive-ink mb-1.5">
-            Password
-          </label>
-          <input
-            type="password"
-            id="loginPasswordInput"
-            autocomplete="current-password"
-            placeholder="Masukkan password"
-            class="w-full px-4 py-3 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-          />
+          <label for="loginPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-archive-ink mb-1.5">Password</label>
+          <input type="password" id="loginPasswordInput" autocomplete="current-password" placeholder="Masukkan password" class="w-full px-4 py-3 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent" />
         </div>
-
         <p id="loginErrorMsg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
-
         <div class="flex items-center gap-2">
-          <button
-            type="submit"
-            id="loginSubmitBtn"
-            class="flex-1 py-3 px-4 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-sm font-extrabold shadow-md transition-colors"
-          >
-            Masuk
-          </button>
-
-          <button
-            type="button"
-            id="demoUserFillBtn"
-            onclick="fillDemoUserCredentials()"
-            title="Isi kredensial akun demo (120 detik)"
-            class="py-3 px-3 rounded-xl border border-archive-sage bg-archive-sageSoft hover:bg-archive-sage hover:text-white text-archive-sage text-xs font-bold transition-colors shrink-0"
-          >
-            Demo
-          </button>
+          <button type="submit" id="loginSubmitBtn" class="flex-1 py-3 px-4 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-sm font-extrabold shadow-md transition-colors">Masuk</button>
+          <button type="button" id="demoUserFillBtn" onclick="fillDemoUserCredentials()" title="Isi kredensial akun demo (120 detik)" class="py-3 px-3 rounded-xl border border-archive-sage bg-archive-sageSoft hover:bg-archive-sage hover:text-white text-archive-sage text-xs font-bold transition-colors shrink-0">Demo</button>
         </div>
       </form>
 
@@ -178,29 +142,19 @@
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- 2. SHELL UTAMA APLIKASI                                                  -->
-  <!-- ======================================================================= -->
+  <!-- 2. SHELL UTAMA APLIKASI -->
   <div id="mainAppShell" class="hidden min-h-screen flex flex-col pb-24">
-    <!-- HEADER -->
     <header class="sticky top-0 z-30 bg-archive-paper/95 backdrop-blur-md border-b border-archive-line">
       <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <button type="button" onclick="openHomeView()" class="flex items-center gap-3 text-left min-w-0">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="text-sm sm:text-base font-extrabold text-archive-ink truncate">Selamat Datang</h1>
-              <span
-                id="activeRoleBadge"
-                class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-archive-accentSoft text-archive-accent uppercase"
-              >
-                USER
-              </span>
+              <span id="activeRoleBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-archive-accentSoft text-archive-accent uppercase">USER</span>
             </div>
             <div class="flex items-center gap-2 text-[11px] text-archive-muted">
               <span id="loggedInUserLabel" class="font-bold text-archive-ink truncate">Pengguna</span>
-              <span id="demoSessionTimerBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 font-extrabold tabular-nums">
-                Demo: 02:00
-              </span>
+              <span id="demoSessionTimerBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 font-extrabold tabular-nums">Demo: 02:00</span>
               <span>•</span>
               <span id="syncHeaderBadge" class="inline-flex items-center gap-1" title="Status Sinkronisasi Spreadsheet">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -211,48 +165,16 @@
         </button>
 
         <div class="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            id="headerFullscreenBtn"
-            onclick="toggleAppFullscreen()"
-            title="Layar Penuh (Fullscreen)"
-            aria-label="Layar Penuh (Fullscreen)"
-            class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink transition-colors flex items-center justify-center"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8 3H5a2 2 0 0 0-2 2v3" />
-              <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
-              <path d="M3 16v3a2 2 0 0 0 2 2h3" />
-              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
-            </svg>
+          <button type="button" id="headerFullscreenBtn" onclick="toggleAppFullscreen()" title="Layar Penuh (Fullscreen)" aria-label="Layar Penuh (Fullscreen)" class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink transition-colors flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg>
           </button>
-
-          <button
-            type="button"
-            onclick="toggleDayNightMode()"
-            title="Mode Siang / Malam"
-            class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink text-xs font-bold"
-          >
-            🌓
-          </button>
-
-          <button
-            type="button"
-            onclick="openLogoutConfirmModal()"
-            title="Keluar Sesi"
-            aria-label="Keluar Sesi"
-            class="p-2.5 rounded-xl border border-pink-300 bg-pink-50 hover:bg-pink-100 hover:border-pink-400 text-pink-700 dark:bg-pink-950/50 dark:border-pink-800 dark:text-pink-300 dark:hover:bg-pink-900/60 transition-colors flex items-center justify-center"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
+          <button type="button" onclick="toggleDayNightMode()" title="Mode Siang / Malam" class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink text-xs font-bold">🌓</button>
+          <button type="button" onclick="openLogoutConfirmModal()" title="Keluar Sesi" aria-label="Keluar Sesi" class="p-2.5 rounded-xl border border-pink-300 bg-pink-50 hover:bg-pink-100 hover:border-pink-400 text-pink-700 dark:bg-pink-950/50 dark:border-pink-800 dark:text-pink-300 dark:hover:bg-pink-900/60 transition-colors flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
           </button>
         </div>
       </div>
 
-      <!-- BARIS JAM, HARI & TANGGAL BERJALAN -->
       <div class="border-t border-archive-line/70 bg-archive-bg/60">
         <div class="max-w-5xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] whitespace-nowrap">
           <span id="headerClockDate" class="font-medium text-archive-muted">-</span>
@@ -261,29 +183,14 @@
       </div>
     </header>
 
-    <!-- KONTEN UTAMA -->
     <main class="flex-1 w-full max-w-5xl mx-auto px-4 pt-5">
       <div class="space-y-5">
         <div class="bg-archive-paper border border-archive-line rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-2xs">
           <div class="relative flex items-center">
             <span class="absolute left-3.5 text-archive-muted text-sm">🔍</span>
-            <input
-              type="text"
-              id="songSearchInput"
-              oninput="handleSearchInput(this.value)"
-              placeholder="Cari judul lagu, potongan lirik, atau nama album..."
-              class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
-            />
-            <button
-              type="button"
-              id="clearSearchBtn"
-              onclick="clearSearchInput()"
-              class="hidden absolute right-3 text-xs font-bold text-archive-muted hover:text-archive-ink px-1.5 py-0.5"
-            >
-              ✕
-            </button>
+            <input type="text" id="songSearchInput" oninput="handleSearchInput(this.value)" placeholder="Cari judul lagu, potongan lirik, atau nama album..." class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent" />
+            <button type="button" id="clearSearchBtn" onclick="clearSearchInput()" class="hidden absolute right-3 text-xs font-bold text-archive-muted hover:text-archive-ink px-1.5 py-0.5">✕</button>
           </div>
-
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 id="activeViewHeading" class="text-base sm:text-lg font-extrabold text-archive-ink">Beranda — Abjad & Album</h2>
@@ -297,19 +204,14 @@
           <div class="bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3 shadow-2xs">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold text-archive-ink">Indeks Abjad A–Z</h3>
-              <button type="button" onclick="openAlphabetDirectoryView()" class="text-xs font-bold text-archive-accent hover:underline">
-                Buka penuh
-              </button>
+              <button type="button" onclick="openAlphabetDirectoryView()" class="text-xs font-bold text-archive-accent hover:underline">Buka penuh</button>
             </div>
             <div id="homeAlphabetGrid" class="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-13 gap-2"></div>
           </div>
-
           <div class="bg-archive-paper border border-archive-line rounded-2xl p-4 space-y-3 shadow-2xs">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold text-archive-ink">Koleksi Album</h3>
-              <button type="button" onclick="openAlbumDirectoryView()" class="text-xs font-bold text-archive-accent hover:underline">
-                Semua album
-              </button>
+              <button type="button" onclick="openAlbumDirectoryView()" class="text-xs font-bold text-archive-accent hover:underline">Semua album</button>
             </div>
             <div id="berandaAlbumGrid" class="grid grid-cols-1 gap-2"></div>
           </div>
@@ -318,9 +220,7 @@
         <div id="alphabetDirectoryView" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold text-archive-ink">Pilih Huruf Awal Judul Lagu</h3>
-            <button type="button" onclick="openHomeView()" class="text-xs font-bold text-archive-accent hover:underline">
-              ← Kembali ke Beranda
-            </button>
+            <button type="button" onclick="openHomeView()" class="text-xs font-bold text-archive-accent hover:underline">← Kembali ke Beranda</button>
           </div>
           <div id="directoryAlphabetGrid" class="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-13 gap-2"></div>
         </div>
@@ -328,9 +228,7 @@
         <div id="albumDirectoryView" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold text-archive-ink">Daftar Album Tersedia</h3>
-            <button type="button" onclick="openHomeView()" class="text-xs font-bold text-archive-accent hover:underline">
-              ← Kembali ke Beranda
-            </button>
+            <button type="button" onclick="openHomeView()" class="text-xs font-bold text-archive-accent hover:underline">← Kembali ke Beranda</button>
           </div>
           <div id="homeAlbumGrid" class="grid grid-cols-1 gap-2"></div>
         </div>
@@ -338,19 +236,13 @@
         <section id="songListSection" class="hidden space-y-3">
           <div class="flex items-center justify-between px-1">
             <span id="songListSummaryText" class="text-xs font-bold text-archive-muted">Menampilkan 0 lagu</span>
-            <button type="button" onclick="openHomeView()" class="text-xs font-bold text-archive-accent hover:underline">
-              ← Beranda
-            </button>
+            <button type="button" onclick="openHomeView()" class="text-xs font-bold text-archive-accent hover:underline">← Beranda</button>
           </div>
-
           <div id="songCardsContainer" class="grid grid-cols-1 gap-2"></div>
-
           <div id="emptySongState" class="hidden bg-archive-paper border border-archive-line rounded-2xl p-8 text-center space-y-2">
             <p class="text-sm font-extrabold text-archive-ink">Tidak ada lagu ditemukan</p>
             <p class="text-xs text-archive-muted">Coba kata kunci lain atau reset filter abjad/album.</p>
-            <button type="button" onclick="resetAllFilters()" class="mt-2 px-4 py-2 rounded-xl bg-archive-accent text-white text-xs font-bold">
-              Tampilkan Semua Lagu
-            </button>
+            <button type="button" onclick="resetAllFilters()" class="mt-2 px-4 py-2 rounded-xl bg-archive-accent text-white text-xs font-bold">Tampilkan Semua Lagu</button>
           </div>
         </section>
 
@@ -360,70 +252,37 @@
       </div>
     </main>
 
-    <!-- NAVIGASI BAWAH -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-archive-paper/95 backdrop-blur-md border-t border-archive-line">
       <div id="bottomNavGrid" class="max-w-3xl mx-auto px-2 py-1.5 grid grid-cols-5 gap-1">
-        <button type="button" id="navHomeBtn" onclick="openHomeView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors">
-          <span>🏠</span>
-          <span class="mt-0.5 truncate">Beranda</span>
-        </button>
-        <button type="button" id="navAllSongsBtn" onclick="selectAllSongs()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors">
-          <span>🎵</span>
-          <span class="mt-0.5 truncate">Lagu</span>
-        </button>
-        <button type="button" id="navAlphabetBtn" onclick="openAlphabetDirectoryView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors">
-          <span>🔤</span>
-          <span class="mt-0.5 truncate">Abjad</span>
-        </button>
-        <button type="button" id="navAlbumBtn" onclick="openAlbumDirectoryView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors">
-          <span>💿</span>
-          <span class="mt-0.5 truncate">Album</span>
-        </button>
-        <button type="button" id="navSettingsToggle" onclick="handleSettingsNavClick()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold text-archive-muted hover:text-archive-ink transition-colors">
-          <span>⚙️</span>
-          <span class="mt-0.5 truncate">Atur</span>
-        </button>
+        <button type="button" id="navHomeBtn" onclick="openHomeView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors"><span>🏠</span><span class="mt-0.5 truncate">Beranda</span></button>
+        <button type="button" id="navAllSongsBtn" onclick="selectAllSongs()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors"><span>🎵</span><span class="mt-0.5 truncate">Lagu</span></button>
+        <button type="button" id="navAlphabetBtn" onclick="openAlphabetDirectoryView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors"><span>🔤</span><span class="mt-0.5 truncate">Abjad</span></button>
+        <button type="button" id="navAlbumBtn" onclick="openAlbumDirectoryView()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition-colors"><span>💿</span><span class="mt-0.5 truncate">Album</span></button>
+        <button type="button" id="navSettingsToggle" onclick="handleSettingsNavClick()" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold text-archive-muted hover:text-archive-ink transition-colors"><span>⚙️</span><span class="mt-0.5 truncate">Atur</span></button>
       </div>
     </nav>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- 3. PEMBACA LIRIK LAYAR PENUH                                            -->
-  <!-- ======================================================================= -->
+  <!-- 3. PEMBACA LIRIK LAYAR PENUH -->
   <div id="lyricReaderOverlay" class="hidden fixed inset-0 z-50 bg-archive-bg flex flex-col overflow-hidden">
     <div class="bg-archive-paper border-b border-archive-line px-4 py-3 flex items-center justify-between gap-2 shrink-0">
-      <button type="button" onclick="closeLyricReader()" title="Kembali" aria-label="Kembali" class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink font-bold text-sm">
-        ←
-      </button>
-
+      <button type="button" onclick="closeLyricReader()" title="Kembali" aria-label="Kembali" class="p-2.5 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-archive-ink font-bold text-sm">←</button>
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="adjustLyricFontSize(-2)" title="Perkecil Huruf" class="px-2.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink">
-          A-
-        </button>
-        <button type="button" onclick="adjustLyricFontSize(2)" title="Perbesar Huruf" class="px-2.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink">
-          A+
-        </button>
+        <button type="button" onclick="adjustLyricFontSize(-2)" title="Perkecil Huruf" class="px-2.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink">A-</button>
+        <button type="button" onclick="adjustLyricFontSize(2)" title="Perbesar Huruf" class="px-2.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink">A+</button>
       </div>
-
       <div class="hidden sm:flex flex-col items-end text-right leading-tight">
         <span id="readerClockTime" class="text-xs font-extrabold text-archive-ink tabular-nums">00:00:00 WIB</span>
         <span id="readerClockDate" class="text-[10px] text-archive-muted">-</span>
       </div>
     </div>
-
     <div class="flex-1 overflow-y-auto px-4 py-6">
       <div class="max-w-2xl mx-auto bg-archive-paper border border-archive-line rounded-3xl p-5 sm:p-8 space-y-5 shadow-xs">
         <div class="relative text-left border-b border-archive-line pb-4 pt-3">
-          <span id="readerAlbumBadge" class="absolute top-0 right-0 px-2 py-0.5 rounded-full bg-archive-sageSoft text-archive-sage font-bold text-right leading-none" style="font-size: 8px !important;">
-            Album
-          </span>
-          <h2 id="readerSongTitle" class="font-extrabold text-archive-ink text-left tracking-wide pr-16" style="font-size: 14px !important;">
-            JUDUL LAGU
-          </h2>
+          <span id="readerAlbumBadge" class="absolute top-0 right-0 px-2 py-0.5 rounded-full bg-archive-sageSoft text-archive-sage font-bold text-right leading-none" style="font-size: 8px !important;">Album</span>
+          <h2 id="readerSongTitle" class="font-extrabold text-archive-ink text-left tracking-wide pr-16" style="font-size: 14px !important;">JUDUL LAGU</h2>
         </div>
-
         <div id="readerLyricBody" class="lyric-reader-text text-archive-ink"></div>
-
         <footer class="pt-4 border-t border-archive-line text-center">
           <p class="font-bold text-archive-accent">by@kebek - 081329010779</p>
         </footer>
@@ -431,9 +290,7 @@
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- 4. DRAWER PENGATURAN ADMIN                                              -->
-  <!-- ======================================================================= -->
+  <!-- 4. DRAWER PENGATURAN ADMIN -->
   <div id="bottomPopoverDrawer" data-admin-only="true" class="hidden fixed inset-x-0 bottom-16 z-40 px-4">
     <div class="max-w-md mx-auto bg-archive-paper border border-archive-line rounded-2xl shadow-2xl p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-archive-line pb-2">
@@ -443,29 +300,22 @@
         </div>
         <button type="button" onclick="closeBottomPopover()" class="text-xs font-bold text-archive-muted hover:text-archive-ink px-2 py-1">✕</button>
       </div>
-
-      <button type="button" onclick="closeBottomPopover(); openCloudSyncModal();" class="w-full py-2.5 px-3 rounded-xl bg-archive-sageSoft hover:bg-archive-sage hover:text-white text-archive-sage text-xs font-extrabold transition-colors">
-        🔗 Link WebApp &amp; Sheet
-      </button>
-
+      <button type="button" onclick="closeBottomPopover(); openCloudSyncModal();" class="w-full py-2.5 px-3 rounded-xl bg-archive-sageSoft hover:bg-archive-sage hover:text-white text-archive-sage text-xs font-extrabold transition-colors">🔗 Link WebApp &amp; Sheet</button>
       <div class="grid grid-cols-3 gap-1.5">
         <button type="button" onclick="closeBottomPopover(); openAddAlbumModal();" class="py-2.5 px-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-bold text-archive-ink">+ Tambah Album</button>
         <button type="button" onclick="closeBottomPopover(); openEditAlbumModal();" class="py-2.5 px-2 rounded-xl border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-xs font-bold text-archive-accent transition-colors">Edit Album</button>
         <button type="button" onclick="closeBottomPopover(); openDeleteAlbumModal();" class="py-2.5 px-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-600">Hapus Album</button>
       </div>
-
       <div class="grid grid-cols-3 gap-1.5">
         <button type="button" onclick="closeBottomPopover(); openAddSongModal();" class="py-2.5 px-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-bold text-archive-ink">+ Tambah Lagu</button>
         <button type="button" onclick="closeBottomPopover(); openEditSongModal();" class="py-2.5 px-2 rounded-xl border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-xs font-bold text-archive-accent transition-colors">Edit Lagu</button>
         <button type="button" onclick="closeBottomPopover(); openDeleteSongSelectModal();" class="py-2.5 px-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-600">Hapus Lagu</button>
       </div>
-
       <div class="grid grid-cols-3 gap-1.5">
         <button type="button" onclick="closeBottomPopover(); openChangeLogoModal();" class="py-2.5 px-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-bold text-archive-ink">🖼️ Logo</button>
         <button type="button" onclick="closeBottomPopover(); openChangeQrisModal();" class="py-2.5 px-2 rounded-xl border border-emerald-500 bg-emerald-50 hover:bg-emerald-600 hover:text-white text-xs font-bold text-emerald-700 transition-colors">💳 QRIS GoPay</button>
         <button type="button" onclick="closeBottomPopover(); openUserManagementModal();" class="py-2.5 px-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-bold text-archive-ink">👤 User</button>
       </div>
-
       <div class="pt-2 border-t border-archive-line space-y-2">
         <p class="text-[11px] font-bold text-archive-muted uppercase tracking-wider">Template &amp; Upload Massal</p>
         <div class="grid grid-cols-2 gap-2">
@@ -494,13 +344,7 @@
         <div id="qrisAdminPreviewWrap" class="hidden bg-white rounded-xl border border-archive-line p-2 text-center">
           <img id="qrisAdminPreviewImg" src="" alt="Preview QRIS GoPay" class="max-h-48 mx-auto object-contain" />
         </div>
-        <input
-          type="file"
-          id="qrisFileInput"
-          accept="image/*"
-          onchange="previewQrisFile(event)"
-          class="w-full text-xs text-archive-ink file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700"
-        />
+        <input type="file" id="qrisFileInput" accept="image/*" onchange="previewQrisFile(event)" class="w-full text-xs text-archive-ink file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700" />
         <div class="p-3 rounded-xl border border-archive-line bg-archive-bg space-y-2">
           <label class="flex items-center justify-between gap-2 cursor-pointer">
             <span class="font-bold text-archive-ink">Setujui &amp; Aktifkan Tombol "Saya Sudah Bayar"</span>
@@ -747,9 +591,7 @@
           <input type="text" id="gasEndpointInput" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-xs text-archive-ink" />
         </div>
         <div class="flex items-center justify-between gap-2 pt-1">
-          <a id="openSpreadsheetExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-2 rounded-xl border border-archive-sage bg-archive-sageSoft text-archive-sage font-bold">
-            Buka Sheet
-          </a>
+          <a id="openSpreadsheetExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-2 rounded-xl border border-archive-sage bg-archive-sageSoft text-archive-sage font-bold">Buka Sheet</a>
           <div class="flex items-center gap-2 ml-auto">
             <button type="button" onclick="resetGasWebAppEndpoint()" class="px-3 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold text-archive-muted">Reset</button>
             <button type="button" onclick="saveGasWebAppEndpoint()" class="px-4 py-2 rounded-xl bg-archive-accent text-white font-bold">Simpan &amp; Sinkron</button>
@@ -759,9 +601,7 @@
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- 5. MODAL DEMO 120 DETIK -> BAYAR QRIS GOPAY -> BUAT AKUN USER FULL       -->
-  <!-- ======================================================================= -->
+  <!-- 5. MODAL DEMO 120 DETIK -> BAYAR QRIS GOPAY -> BUAT AKUN USER FULL -->
   <div id="demoUpgradeOfferModal" class="hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
@@ -772,31 +612,20 @@
         <button type="button" onclick="closeDemoUpgradeOfferModal()" class="text-xs font-bold text-archive-muted hover:text-archive-ink px-2 py-1">✕</button>
       </div>
 
-      <!-- TAHAP 1: PEMBERITAHUAN DEMO SELESAI 120 DETIK -->
       <div id="demoExpiredPromptStep" class="bg-archive-bg border border-archive-line rounded-2xl p-5 text-center space-y-4">
         <div class="space-y-1.5">
           <p class="text-sm sm:text-base font-extrabold text-archive-ink">Akun demo anda telah selesai 120 detik</p>
           <p class="text-xs text-archive-muted">Untuk akses penuh tanpa batas waktu, silakan bayar Rp 5.000 melalui <b>QRIS GoPay</b> dan buat akun user baru.</p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-1">
-          <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-paper text-xs font-bold text-archive-muted">
-            Tutup
-          </button>
-          <button type="button" onclick="openQrisPaymentStep()" class="px-5 py-2.5 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-extrabold shadow-md transition-colors">
-            Bayar via QRIS GoPay
-          </button>
+          <button type="button" onclick="closeDemoUpgradeOfferModal()" class="px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-paper text-xs font-bold text-archive-muted">Tutup</button>
+          <button type="button" onclick="openQrisPaymentStep()" class="px-5 py-2.5 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white text-xs font-extrabold shadow-md transition-colors">Bayar via QRIS GoPay</button>
         </div>
       </div>
 
-      <!-- TAHAP 2: TAMPILKAN GAMBAR QRIS GOPAY ASLI -->
       <div id="demoQrisPaymentOnlyStep" class="hidden space-y-4">
         <div class="w-full max-w-[300px] mx-auto bg-white rounded-2xl border border-slate-300 shadow-md overflow-hidden p-3 text-center space-y-2">
-          <img
-            id="qrisBarcodeImage"
-            src=""
-            alt="Barcode QRIS GoPay"
-            class="hidden w-full h-auto mx-auto object-contain rounded-lg"
-          />
+          <img id="qrisBarcodeImage" src="" alt="Barcode QRIS GoPay" class="hidden w-full h-auto mx-auto object-contain rounded-lg" />
           <div id="qrisNoImagePlaceholder" class="p-4 border-2 border-dashed border-emerald-400 rounded-xl bg-emerald-50 text-emerald-900 space-y-2">
             <p class="font-extrabold">QRIS GoPay Belum Diunggah</p>
             <p class="text-[11px]">Admin dapat mengunggah foto QRIS GoPay asli di menu <b>Atur → QRIS GoPay</b> agar tampil otomatis di sini.</p>
@@ -808,42 +637,21 @@
         <div id="qrisTransactionNoteBox" class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-3.5 text-center space-y-2">
           <div class="flex items-center justify-center gap-2">
             <span id="qrisStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
-            <p id="qrisPaymentStatusText" class="text-xs font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-200">
-              menunggu transaksi pembayaran
-            </p>
+            <p id="qrisPaymentStatusText" class="text-xs font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-200">menunggu transaksi pembayaran</p>
           </div>
-          <p class="text-[11px] text-archive-muted">
-            Setelah transfer <b>Rp 5.000</b> berhasil, tekan tombol konfirmasi di bawah untuk langsung membuat akun user full Anda.
-          </p>
+          <p class="text-[11px] text-archive-muted">Setelah transfer <b>Rp 5.000</b> berhasil, tekan tombol konfirmasi di bawah untuk langsung membuat akun user full Anda.</p>
           <div class="pt-1 flex flex-col gap-2">
-            <button
-              type="button"
-              id="confirmQrisPaidBtn"
-              onclick="confirmQrisTransactionPaid()"
-              disabled
-              class="w-full py-2.5 px-4 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold shadow-xs transition-colors"
-            >
-              Menunggu Persetujuan Admin
-            </button>
-            <a
-              href="https://wa.me/6281329010779?text=Halo%20Admin%20KEBEK,%20saya%20sudah%20bayar%20QRIS%20GoPay%20untuk%20aktivasi%20akun%20user%20full."
-              target="_blank"
-              rel="noopener noreferrer"
-              class="w-full py-2 px-3 rounded-xl border border-emerald-500 text-emerald-700 bg-white font-bold"
-            >
-              Kirim Bukti ke WhatsApp Admin
-            </a>
+            <button type="button" id="confirmQrisPaidBtn" onclick="confirmQrisTransactionPaid()" disabled class="w-full py-2.5 px-4 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold shadow-xs transition-colors">Menunggu Persetujuan Admin</button>
+            <a href="https://wa.me/6281329010779?text=Halo%20Admin%20KEBEK,%20saya%20sudah%20bayar%20QRIS%20GoPay%20untuk%20aktivasi%20akun%20user%20full." target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl border border-emerald-500 text-emerald-700 bg-white font-bold">Kirim Bukti ke WhatsApp Admin</a>
           </div>
         </div>
       </div>
 
-      <!-- TAHAP 3: FORM BUAT AKUN USER BARU (TERSIMPAN KE SPREADSHEET) -->
       <div id="demoRegisterFullAccountStep" class="hidden space-y-4">
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
           <p class="font-extrabold text-emerald-800">Pembayaran Terkonfirmasi!</p>
           <p class="text-[11px] text-emerald-700">Silakan buat Username &amp; Password untuk akses penuh selamanya.</p>
         </div>
-
         <form onsubmit="handleSelfRegisterFullUser(event)" class="space-y-3 text-xs">
           <div>
             <label for="regDisplayNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Lengkap *</label>
@@ -871,9 +679,6 @@
   <div id="toastNotification" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 fixed bottom-20 right-4 z-[80] max-w-xs bg-archive-ink text-archive-bg text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    // =========================================================================
-    // KONSTANTA, STATE GLOBAL & UTILITAS DASAR
-    // =========================================================================
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx3quQ1ykinS_NJ96UpnESLlglDQvb02v4s2xqCQNe7M2EgL5QwJyZqr4DlAxr277Ow/exec';
     const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -984,9 +789,6 @@
       return String(appState.gasWebAppUrl || GAS_WEBAPP_URL || '').trim();
     }
 
-    // =========================================================================
-    // SINKRONISASI CLOUD / GOOGLE SPREADSHEET
-    // =========================================================================
     function buildDataSignature(songs, albums) {
       const sCount = Array.isArray(songs) ? songs.length : 0;
       const aCount = Array.isArray(albums) ? albums.length : 0;
@@ -1102,9 +904,6 @@
       }, 5000);
     }
 
-    // =========================================================================
-    // QRIS GOPAY ASLI (ADMIN UPLOAD + USER BAYAR -> DAFTAR AKUN FULL)
-    // =========================================================================
     function syncQrisBarcodeDisplay() {
       const img = document.getElementById('qrisBarcodeImage');
       const placeholder = document.getElementById('qrisNoImagePlaceholder');
@@ -1284,7 +1083,6 @@
         if (btn) { btn.disabled = false; btn.textContent = 'Buat Akun & Masuk'; }
         appState.users.push(newUser);
         closeDemoUpgradeOfferModal();
-        // Otomatis login sebagai USER FULL tanpa batas waktu
         appState.authRole = 'user';
         appState.authUserName = displayName;
         appState.authUsernameRaw = username;
@@ -1327,9 +1125,6 @@
         .catch(finishSuccess);
     }
 
-    // =========================================================================
-    // CRUD ALBUM & LAGU (ADMIN)
-    // =========================================================================
     function handleSaveAlbumSubmit(e) {
       e.preventDefault();
       const inp = document.getElementById('newAlbumNameInput');
@@ -1494,7 +1289,6 @@
       showToast('Lagu dihapus.');
     }
 
-    // CSV UPLOAD
     function triggerDrawerBulkAlbumUpload() { if (isAdminUser()) document.getElementById('drawerBulkAlbumInput').click(); }
     function triggerDrawerBulkSongUpload() { if (isAdminUser()) document.getElementById('drawerBulkSongInput').click(); }
     function triggerCsvDownload(filename, content) {
@@ -1507,7 +1301,6 @@
     function handleBulkAlbumUpload() {}
     function handleBulkSongUpload() {}
 
-    // LOGO & USER MANAGEMENT (ADMIN)
     function openChangeLogoModal() { const m = document.getElementById('changeLogoModal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
     function closeChangeLogoModal() { const m = document.getElementById('changeLogoModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
     function saveAppLogo() { closeChangeLogoModal(); }
@@ -1548,7 +1341,6 @@
       showToast(`Akun "${username}" berhasil ditambahkan.`);
     }
 
-    // CLOUD SYNC MODAL
     function openCloudSyncModal() {
       document.getElementById('gasWebAppUrlInput').value = getConfiguredGasWebAppUrl() || GAS_WEBAPP_URL;
       document.getElementById('gasEndpointInput').value = appState.spreadsheetUrl || '';
@@ -1569,9 +1361,6 @@
     }
     function resetGasWebAppEndpoint() { appState.gasWebAppUrl = GAS_WEBAPP_URL; appState.spreadsheetUrl = ''; closeCloudSyncModal(); }
 
-    // =========================================================================
-    // NAVIGASI, TAMPILAN & LIRIK
-    // =========================================================================
     function getAllUniqueAlbums() {
       const seen = new Set();
       const result = [];
@@ -1698,7 +1487,6 @@
       document.getElementById('readerLyricBody').style.setProperty('font-size', `${appState.lyricFontSize}px`, 'important');
     }
 
-    // JAM, TEMA, FULLSCREEN & LOGIN
     function updateHeaderClock() {
       const now = new Date();
       const t = `${now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })} WIB`;
@@ -1850,7 +1638,6 @@
       updateHeaderClock();
       setInterval(updateHeaderClock, 1000);
 
-      // Tarik data user & QRIS terbaru dari Spreadsheet bahkan sebelum login
       loadInitialDataFromServerIfAvailable(true);
 
       if (appState.authRole === 'admin' || appState.authRole === 'user') {
