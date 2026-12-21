@@ -645,6 +645,174 @@
     </div>
   </div>
 
+  <!-- MODAL TAMBAH ALBUM -->
+  <div id="addAlbumModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 class="text-sm font-extrabold text-archive-ink">+ Tambah Album Baru</h3>
+        <button type="button" onclick="closeAddAlbumModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <form onsubmit="handleSaveAlbumSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label for="newAlbumNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Album</label>
+          <input
+            type="text"
+            id="newAlbumNameInput"
+            placeholder="Contoh: Vol. 8"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeAddAlbumModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan Album</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT ALBUM -->
+  <div id="editAlbumModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 class="text-sm font-extrabold text-archive-ink">Edit Nama Album</h3>
+        <button type="button" onclick="closeEditAlbumModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <form onsubmit="handleSaveEditAlbumSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label for="editAlbumSelect" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Pilih Album</label>
+          <select
+            id="editAlbumSelect"
+            onchange="syncEditAlbumNameInput()"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink"
+          ></select>
+        </div>
+        <div>
+          <label for="editAlbumNewNameInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Nama Album Baru</label>
+          <input
+            type="text"
+            id="editAlbumNewNameInput"
+            placeholder="Masukkan nama album baru"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeEditAlbumModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL HAPUS ALBUM -->
+  <div id="deleteAlbumModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 class="text-sm font-extrabold text-archive-ink">Hapus Album</h3>
+        <button type="button" onclick="closeDeleteAlbumModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <input
+          type="text"
+          id="deleteAlbumSearchInput"
+          oninput="filterDeleteAlbumOptions(this.value)"
+          placeholder="Cari nama album..."
+          class="w-full px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink"
+        />
+        <select
+          id="deleteAlbumDropdown"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink"
+        ></select>
+        <p class="text-[11px] text-archive-muted">Lagu yang berada di album ini akan dipindahkan ke <b>Tanpa Album</b>.</p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeDeleteAlbumModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+          <button type="button" onclick="confirmDeleteAlbum()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold">Hapus Album</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT LAGU -->
+  <div id="songFormModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-archive-line pb-2.5">
+        <h3 id="songFormModalTitle" class="text-sm font-extrabold text-archive-ink">+ Tambah Lagu Baru</h3>
+        <button type="button" onclick="closeSongFormModal()" class="text-xs font-bold text-archive-muted">✕</button>
+      </div>
+      <form onsubmit="handleSaveSongSubmit(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editingSongIdInput" value="" />
+
+        <!-- PEMILIH LAGU (HANYA TAMPIL SAAT MODE EDIT LAGU) -->
+        <div id="editSongPickerContainer" class="hidden space-y-2 pb-2 border-b border-archive-line">
+          <label for="editSongPickerSelect" class="block font-bold uppercase tracking-wider text-archive-accent">Pilih Lagu yang Akan Diedit</label>
+          <input
+            type="text"
+            id="editSongSearchInput"
+            oninput="filterEditSongOptions(this.value)"
+            placeholder="Ketik untuk mencari judul lagu..."
+            class="w-full px-3 py-2 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink"
+          />
+          <select
+            id="editSongPickerSelect"
+            onchange="populateSongFormForEdit(this.value)"
+            class="w-full px-3 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink"
+          ></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div class="sm:col-span-3">
+            <label for="songTitleInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Judul Lagu *</label>
+            <input
+              type="text"
+              id="songTitleInput"
+              oninput="handleSongTitleAutoLetter(this.value)"
+              placeholder="Contoh: Kolam Susu"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+            />
+          </div>
+          <div>
+            <label for="songLetterSelect" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Abjad</label>
+            <select
+              id="songLetterSelect"
+              onchange="appState.manualLetterOverride = true;"
+              class="w-full px-3 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink"
+            ></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="songAlbumInput" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Album</label>
+          <input
+            type="text"
+            id="songAlbumInput"
+            list="songAlbumDatalist"
+            placeholder="Pilih atau ketik nama album"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          />
+          <datalist id="songAlbumDatalist"></datalist>
+        </div>
+
+        <div>
+          <label for="songLyricsEditor" class="block font-bold uppercase tracking-wider text-archive-ink mb-1">Lirik Lagu *</label>
+          <textarea
+            id="songLyricsEditor"
+            rows="7"
+            placeholder="Tulis lirik lagu sesuai urutan bait..."
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-archive-line bg-archive-bg text-sm text-archive-ink focus:outline-none focus:border-archive-accent"
+          ></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeSongFormModal()" class="px-3.5 py-2 rounded-xl border border-archive-line bg-archive-bg font-bold">Batal</button>
+          <button type="submit" id="songFormSubmitBtn" class="px-4 py-2 rounded-xl bg-archive-accent hover:bg-archive-accentHover text-white font-bold">Simpan Lagu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL KONFIRMASI HAPUS LAGU -->
   <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4">
     <div class="w-full max-w-sm bg-archive-paper border border-archive-line rounded-3xl shadow-2xl p-5 space-y-4 text-center">
@@ -1350,12 +1518,38 @@
     }
     function handleSaveSongSubmit(e) {
       e.preventDefault();
+      const editingId = String((document.getElementById('editingSongIdInput') || {}).value || '').trim();
       const title = String((document.getElementById('songTitleInput') || {}).value || '').trim();
       const album = sanitizeAlbumName((document.getElementById('songAlbumInput') || {}).value) || 'Tanpa Album';
       const letter = String((document.getElementById('songLetterSelect') || {}).value || extractFirstLetter(title));
       const editor = document.getElementById('songLyricsEditor');
-      const lyrics = String(editor ? editor.innerText : '').trim();
+      const lyrics = String(editor ? (editor.value !== undefined ? editor.value : editor.innerText) : '').trim();
       if (!title || !lyrics) return;
+
+      if (editingId) {
+        const idx = (appState.songs || []).findIndex((s) => s.id === editingId);
+        if (idx === -1) {
+          showToast('Lagu tidak ditemukan.');
+          return;
+        }
+        appState.songs[idx] = {
+          ...appState.songs[idx],
+          title,
+          album,
+          letter,
+          lyrics
+        };
+        if (album && album.toLowerCase() !== 'tanpa album' && !appState.customAlbums.some((a) => a.toLowerCase() === album.toLowerCase())) {
+          appState.customAlbums.push(album);
+        }
+        saveSongsToStorage();
+        closeSongFormModal();
+        renderCurrentView();
+        pushStateToCloud('editSong');
+        showToast(`Lagu "${title}" diperbarui & disinkronkan.`);
+        return;
+      }
+
       const dupExists = (appState.songs || []).some(
         (s) => String(s.title || '').trim().toLowerCase() === title.toLowerCase() &&
           (sanitizeAlbumName(s.album) || 'Tanpa Album').toLowerCase() === album.toLowerCase()
@@ -1370,36 +1564,197 @@
         album,
         letter,
         lyrics,
-        lyricsHtml: editor ? editor.innerHTML : '',
+        lyricsHtml: '',
         fontFamily: 'Lora, Georgia, serif',
         fontColor: ''
       });
+      if (album && album.toLowerCase() !== 'tanpa album' && !appState.customAlbums.some((a) => a.toLowerCase() === album.toLowerCase())) {
+        appState.customAlbums.push(album);
+      }
       saveSongsToStorage();
       closeSongFormModal();
       renderCurrentView();
       pushStateToCloud('addSong');
       showToast(`Lagu "${title}" disimpan & disinkronkan.`);
     }
+    let pendingDeleteSongId = '';
+
+    function refreshAlbumDatalist() {
+      const dl = document.getElementById('songAlbumDatalist');
+      if (!dl) return;
+      const albums = getAllUniqueAlbums();
+      dl.innerHTML = albums.map((a) => `<option value="${escapeHtml(a)}"></option>`).join('');
+    }
+
     function syncLyricsEditorToHidden() {}
     function applyLyricFontFamily() {}
     function applyLyricTextFormat() {}
     function applyLyricFontColor() {}
     function resetLyricFontColor() {}
-    function openDeleteAlbumModal() {}
-    function closeDeleteAlbumModal() {}
-    function filterDeleteAlbumOptions() {}
-    function confirmDeleteAlbum() {}
-    function openEditAlbumModal() {}
-    function closeEditAlbumModal() {}
-    function handleSaveEditAlbumSubmit(e) { e.preventDefault(); }
-    function openDeleteAlbumDirect() {}
-    function openDeleteSongSelectModal() {}
-    function closeDeleteSongSelectModal() {}
-    function filterDeleteSongOptions() {}
-    function confirmDeleteSongFromDropdown() {}
-    function openDeleteConfirmModal() {}
-    function closeDeleteConfirmModal() {}
-    function confirmDeletePendingSong() {}
+
+    function openDeleteAlbumModal() {
+      const searchInp = document.getElementById('deleteAlbumSearchInput');
+      if (searchInp) searchInp.value = '';
+      filterDeleteAlbumOptions('');
+      const m = document.getElementById('deleteAlbumModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeDeleteAlbumModal() {
+      const m = document.getElementById('deleteAlbumModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    function filterDeleteAlbumOptions(query) {
+      const dd = document.getElementById('deleteAlbumDropdown');
+      if (!dd) return;
+      const q = String(query || '').trim().toLowerCase();
+      const albums = getAllUniqueAlbums().filter((a) => !q || a.toLowerCase().includes(q));
+      if (albums.length === 0) {
+        dd.innerHTML = '<option value="">-- Tidak ada album ditemukan --</option>';
+        return;
+      }
+      dd.innerHTML = albums.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+    }
+    function confirmDeleteAlbum() {
+      const dd = document.getElementById('deleteAlbumDropdown');
+      const albumName = String(dd ? dd.value : '').trim();
+      if (!albumName) {
+        showToast('Pilih album terlebih dahulu.');
+        return;
+      }
+      appState.customAlbums = (appState.customAlbums || []).filter((a) => a.toLowerCase() !== albumName.toLowerCase());
+      appState.songs = (appState.songs || []).map((s) => {
+        if ((sanitizeAlbumName(s.album) || 'Tanpa Album').toLowerCase() === albumName.toLowerCase()) {
+          return { ...s, album: 'Tanpa Album' };
+        }
+        return s;
+      });
+      if (appState.selectedAlbum && appState.selectedAlbum.toLowerCase() === albumName.toLowerCase()) {
+        appState.selectedAlbum = null;
+      }
+      saveCustomAlbumsToStorage();
+      saveSongsToStorage();
+      closeDeleteAlbumModal();
+      renderCurrentView();
+      pushStateToCloud('deleteAlbum');
+      showToast(`Album "${albumName}" dihapus & disinkronkan.`);
+    }
+
+    function openEditAlbumModal() {
+      const sel = document.getElementById('editAlbumSelect');
+      const albums = getAllUniqueAlbums();
+      if (sel) {
+        if (albums.length === 0) {
+          sel.innerHTML = '<option value="">-- Belum ada album --</option>';
+        } else {
+          sel.innerHTML = albums.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+        }
+      }
+      syncEditAlbumNameInput();
+      const m = document.getElementById('editAlbumModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeEditAlbumModal() {
+      const m = document.getElementById('editAlbumModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    function syncEditAlbumNameInput() {
+      const sel = document.getElementById('editAlbumSelect');
+      const inp = document.getElementById('editAlbumNewNameInput');
+      if (inp && sel) inp.value = sel.value || '';
+    }
+    function handleSaveEditAlbumSubmit(e) {
+      e.preventDefault();
+      const sel = document.getElementById('editAlbumSelect');
+      const inp = document.getElementById('editAlbumNewNameInput');
+      const oldName = String(sel ? sel.value : '').trim();
+      const newName = sanitizeAlbumName(inp ? inp.value : '');
+      if (!oldName || !newName) {
+        showToast('Pilih album dan isi nama baru.');
+        return;
+      }
+      appState.customAlbums = (appState.customAlbums || []).map((a) =>
+        a.toLowerCase() === oldName.toLowerCase() ? newName : a
+      );
+      if (!appState.customAlbums.some((a) => a.toLowerCase() === newName.toLowerCase())) {
+        appState.customAlbums.push(newName);
+      }
+      appState.songs = (appState.songs || []).map((s) => {
+        if ((sanitizeAlbumName(s.album) || '').toLowerCase() === oldName.toLowerCase()) {
+          return { ...s, album: newName };
+        }
+        return s;
+      });
+      if (appState.selectedAlbum && appState.selectedAlbum.toLowerCase() === oldName.toLowerCase()) {
+        appState.selectedAlbum = newName;
+      }
+      saveCustomAlbumsToStorage();
+      saveSongsToStorage();
+      closeEditAlbumModal();
+      renderCurrentView();
+      pushStateToCloud('editAlbum');
+      showToast(`Album "${oldName}" diubah menjadi "${newName}".`);
+    }
+    function openDeleteAlbumDirect() { openDeleteAlbumModal(); }
+
+    function openDeleteSongSelectModal() {
+      const searchInp = document.getElementById('deleteSongSearchInput');
+      if (searchInp) searchInp.value = '';
+      filterDeleteSongOptions('');
+      const m = document.getElementById('deleteSongSelectModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeDeleteSongSelectModal() {
+      const m = document.getElementById('deleteSongSelectModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    function filterDeleteSongOptions(query) {
+      const dd = document.getElementById('deleteSongDropdown');
+      if (!dd) return;
+      const q = String(query || '').trim().toLowerCase();
+      const songs = [...(appState.songs || [])]
+        .filter((s) => !q || String(s.title || '').toLowerCase().includes(q) || String(s.album || '').toLowerCase().includes(q))
+        .sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'id'));
+      if (songs.length === 0) {
+        dd.innerHTML = '<option value="">-- Tidak ada lagu ditemukan --</option>';
+        return;
+      }
+      dd.innerHTML = songs.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)} — ${escapeHtml(s.album || 'Tanpa Album')}</option>`).join('');
+    }
+    function confirmDeleteSongFromDropdown() {
+      const dd = document.getElementById('deleteSongDropdown');
+      const songId = String(dd ? dd.value : '').trim();
+      if (!songId) {
+        showToast('Pilih lagu terlebih dahulu.');
+        return;
+      }
+      const song = (appState.songs || []).find((s) => s.id === songId);
+      if (!song) return;
+      pendingDeleteSongId = song.id;
+      const nameEl = document.getElementById('deleteConfirmSongName');
+      if (nameEl) nameEl.textContent = `"${song.title}" (${song.album || 'Tanpa Album'})`;
+      closeDeleteSongSelectModal();
+      openDeleteConfirmModal();
+    }
+    function openDeleteConfirmModal() {
+      const m = document.getElementById('deleteConfirmModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeDeleteConfirmModal() {
+      const m = document.getElementById('deleteConfirmModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    function confirmDeletePendingSong() {
+      if (!pendingDeleteSongId) return;
+      const target = (appState.songs || []).find((s) => s.id === pendingDeleteSongId);
+      appState.songs = (appState.songs || []).filter((s) => s.id !== pendingDeleteSongId);
+      pendingDeleteSongId = '';
+      saveSongsToStorage();
+      closeDeleteConfirmModal();
+      renderCurrentView();
+      pushStateToCloud('deleteSong');
+      showToast(target ? `Lagu "${target.title}" dihapus.` : 'Lagu dihapus.');
+    }
+
     function openChangeLogoModal() {
       const m = document.getElementById('changeLogoModal');
       if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
@@ -1424,7 +1779,59 @@
     }
     function syncAddUserSubmitButtonLabel() {}
     function handleAddAdminUserSubmit(e) { e.preventDefault(); closeUserManagementModal(); }
-    function openEditSongModal() {}
+
+    function openEditSongModal() {
+      appState.manualLetterOverride = false;
+      refreshAlbumDatalist();
+      const titleHeader = document.getElementById('songFormModalTitle');
+      const submitBtn = document.getElementById('songFormSubmitBtn');
+      const pickerWrap = document.getElementById('editSongPickerContainer');
+      const searchInp = document.getElementById('editSongSearchInput');
+
+      if (titleHeader) titleHeader.textContent = 'Edit Judul & Lirik Lagu';
+      if (submitBtn) submitBtn.textContent = 'Simpan Perubahan';
+      if (pickerWrap) pickerWrap.classList.remove('hidden');
+      if (searchInp) searchInp.value = '';
+
+      filterEditSongOptions('');
+      const m = document.getElementById('songFormModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function filterEditSongOptions(query) {
+      const sel = document.getElementById('editSongPickerSelect');
+      if (!sel) return;
+      const q = String(query || '').trim().toLowerCase();
+      const songs = [...(appState.songs || [])]
+        .filter((s) => !q || String(s.title || '').toLowerCase().includes(q) || String(s.album || '').toLowerCase().includes(q))
+        .sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'id'));
+      if (songs.length === 0) {
+        sel.innerHTML = '<option value="">-- Tidak ada lagu ditemukan --</option>';
+        populateSongFormForEdit('');
+        return;
+      }
+      sel.innerHTML = songs.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)} — ${escapeHtml(s.album || 'Tanpa Album')}</option>`).join('');
+      populateSongFormForEdit(songs[0].id);
+    }
+    function populateSongFormForEdit(songId) {
+      const idInp = document.getElementById('editingSongIdInput');
+      const titleInp = document.getElementById('songTitleInput');
+      const albumInp = document.getElementById('songAlbumInput');
+      const letterSel = document.getElementById('songLetterSelect');
+      const lyricsEd = document.getElementById('songLyricsEditor');
+      const song = (appState.songs || []).find((s) => s.id === songId);
+      if (!song) {
+        if (idInp) idInp.value = '';
+        if (titleInp) titleInp.value = '';
+        if (albumInp) albumInp.value = '';
+        if (lyricsEd) lyricsEd.value = '';
+        return;
+      }
+      if (idInp) idInp.value = song.id;
+      if (titleInp) titleInp.value = song.title || '';
+      if (albumInp) albumInp.value = song.album || '';
+      if (letterSel) letterSel.value = extractFirstLetter(song.letter || song.title);
+      if (lyricsEd) lyricsEd.value = song.lyrics || '';
+    }
 
     // =========================================================================
     // TEMPLATE & UPLOAD MASSAL (CSV) — KHUSUS ADMIN
@@ -2483,6 +2890,26 @@
     }
 
     function openAddSongModal() {
+      appState.manualLetterOverride = false;
+      refreshAlbumDatalist();
+      const titleHeader = document.getElementById('songFormModalTitle');
+      const submitBtn = document.getElementById('songFormSubmitBtn');
+      const pickerWrap = document.getElementById('editSongPickerContainer');
+      const idInp = document.getElementById('editingSongIdInput');
+      const titleInp = document.getElementById('songTitleInput');
+      const albumInp = document.getElementById('songAlbumInput');
+      const letterSel = document.getElementById('songLetterSelect');
+      const lyricsEd = document.getElementById('songLyricsEditor');
+
+      if (titleHeader) titleHeader.textContent = '+ Tambah Lagu Baru';
+      if (submitBtn) submitBtn.textContent = 'Simpan Lagu';
+      if (pickerWrap) pickerWrap.classList.add('hidden');
+      if (idInp) idInp.value = '';
+      if (titleInp) titleInp.value = '';
+      if (albumInp) albumInp.value = '';
+      if (letterSel) letterSel.value = 'A';
+      if (lyricsEd) lyricsEd.value = '';
+
       const m = document.getElementById('songFormModal');
       if (m) {
         m.classList.remove('hidden');
