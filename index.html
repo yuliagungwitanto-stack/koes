@@ -1252,6 +1252,17 @@
     function openAddSongModal() {
       appState.manualLetterOverride = false;
       refreshAlbumDatalist();
+      document.getElementById('songFormModalTitle').textContent = '+ Tambah Lagu Baru';
+      document.getElementById('songFormSubmitBtn').textContent = 'Simpan Lagu';
+      document.getElementById('editSongPickerContainer').classList.add('hidden');
+      document.getElementById('editingSongIdInput').value = '';
+      document.getElementById('songTitleInput').value = '';
+      document.getElementById('songAlbumInput').value = '';
+      document.getElementById('songLetterSelect').value = 'A';
+      document.getElementById('songLyricsEditor').value = '';
+      const m = document.getElementById('songFormModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
     function openEditSongModal(preselectSongId) {
       appState.manualLetterOverride = false;
       refreshAlbumDatalist();
