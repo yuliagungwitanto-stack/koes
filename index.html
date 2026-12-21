@@ -740,6 +740,10 @@
       return String(name || '').replace(/\(\s*koes\s*plus\s*\)/gi, '').replace(/\s{2,}/g, ' ').trim();
     }
 
+    function cleanSongTitle(title) {
+      return String(title || '').replace(/["“”'`]/g, '').replace(/\s{2,}/g, ' ').trim();
+    }
+
     function extractFirstLetter(input) {
       const match = String(input || '').trim().toUpperCase().match(/[A-Z]/);
       return match ? match[0] : 'A';
@@ -750,7 +754,7 @@
       const result = [];
       (Array.isArray(list) ? list : []).forEach((s) => {
         if (!s || typeof s !== 'object') return;
-        const title = String(s.title || '').trim();
+        const title = cleanSongTitle(s.title);
         if (!title) return;
         const album = sanitizeAlbumName(s.album) || 'Tanpa Album';
         const key = `${title.toLowerCase()}||${album.toLowerCase()}`;
@@ -1168,7 +1172,7 @@
     function handleSaveSongSubmit(e) {
       e.preventDefault();
       const editingId = String((document.getElementById('editingSongIdInput') || {}).value || '').trim();
-      const title = String((document.getElementById('songTitleInput') || {}).value || '').trim();
+      const title = cleanSongTitle((document.getElementById('songTitleInput') || {}).value);
       const album = sanitizeAlbumName((document.getElementById('songAlbumInput') || {}).value) || 'Tanpa Album';
       const letter = String((document.getElementById('songLetterSelect') || {}).value || extractFirstLetter(title));
       const lyrics = String((document.getElementById('songLyricsEditor') || {}).value || '').trim();
@@ -1466,7 +1470,8 @@
       if (e) e.classList.add('hidden');
       c.innerHTML = list.map((s) => {
         const safeId = escapeHtml(s.id).replace(/'/g, "\\'");
-        return `<div onclick="openLyricReader('${safeId}')" class="relative cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-2.5 pt-3 pb-2 shadow-2xs flex items-center justify-between"><span class="absolute top-1 right-2 text-archive-sage font-medium truncate max-w-[75%]" style="font-size: 6px !important;">${escapeHtml(s.album || 'Tanpa Album')}</span><div class="flex items-center gap-1.5 min-w-0"><span class="shrink-0 w-4 h-4 rounded bg-archive-accentSoft text-archive-accent font-extrabold flex items-center justify-center" style="font-size: 9px !important;">${escapeHtml(extractFirstLetter(s.letter || s.title))}</span><h4 class="font-extrabold text-archive-ink truncate" style="font-size: 12px !important;">${escapeHtml(s.title)}</h4></div></div>`;
+        const cleanTitle = cleanSongTitle(s.title);
+        return `<div onclick="openLyricReader('${safeId}')" class="relative cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-2.5 pt-3 pb-2 shadow-2xs flex items-center justify-between"><span class="absolute top-1 right-2 text-archive-sage font-medium truncate max-w-[75%]" style="font-size: 6px !important;">${escapeHtml(s.album || 'Tanpa Album')}</span><div class="flex items-center gap-1.5 min-w-0"><span class="shrink-0 w-4 h-4 rounded bg-archive-accentSoft text-archive-accent font-extrabold flex items-center justify-center" style="font-size: 9px !important;">${escapeHtml(extractFirstLetter(s.letter || cleanTitle))}</span><h4 class="font-extrabold text-archive-ink truncate" style="font-size: 12px !important;">${escapeHtml(cleanTitle)}</h4></div></div>`;
       }).join('');
     }
 
@@ -1499,7 +1504,7 @@
       if (!song) return;
       activeReaderSongId = song.id;
       document.getElementById('readerAlbumBadge').textContent = song.album || 'Tanpa Album';
-      document.getElementById('readerSongTitle').textContent = String(song.title || '').toUpperCase();
+      document.getElementById('readerSongTitle').textContent = cleanSongTitle(song.title).toUpperCase();
       const bodyEl = document.getElementById('readerLyricBody');
       bodyEl.textContent = String(song.lyrics || '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim() || 'Lirik belum tersedia.';
       bodyEl.style.setProperty('font-size', `${appState.lyricFontSize}px`, 'important');
