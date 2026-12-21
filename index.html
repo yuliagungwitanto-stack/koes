@@ -270,6 +270,7 @@
       <div class="flex items-center gap-1.5">
         <button type="button" onclick="adjustLyricFontSize(-2)" title="Perkecil Huruf" class="px-2.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink">A-</button>
         <button type="button" onclick="adjustLyricFontSize(2)" title="Perbesar Huruf" class="px-2.5 py-2 rounded-xl border border-archive-line bg-archive-bg hover:border-archive-accent text-xs font-extrabold text-archive-ink">A+</button>
+        <button type="button" id="readerAdminEditBtn" onclick="openEditSongFromReader()" title="Edit Lagu (Khusus Admin)" class="hidden px-2.5 py-2 rounded-xl border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-archive-accent text-xs font-extrabold transition-colors">✏️ Edit</button>
       </div>
       <div class="hidden sm:flex flex-col items-end text-right leading-tight">
         <span id="readerClockTime" class="text-xs font-extrabold text-archive-ink tabular-nums">00:00:00 WIB</span>
@@ -1251,26 +1252,26 @@
     function openAddSongModal() {
       appState.manualLetterOverride = false;
       refreshAlbumDatalist();
-      document.getElementById('songFormModalTitle').textContent = '+ Tambah Lagu Baru';
-      document.getElementById('songFormSubmitBtn').textContent = 'Simpan Lagu';
-      document.getElementById('editSongPickerContainer').classList.add('hidden');
-      document.getElementById('editingSongIdInput').value = '';
-      document.getElementById('songTitleInput').value = '';
-      document.getElementById('songAlbumInput').value = '';
-      document.getElementById('songLetterSelect').value = 'A';
-      document.getElementById('songLyricsEditor').value = '';
-      const m = document.getElementById('songFormModal');
-      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-    }
-    function openEditSongModal() {
+    function openEditSongModal(preselectSongId) {
       appState.manualLetterOverride = false;
       refreshAlbumDatalist();
       document.getElementById('songFormModalTitle').textContent = 'Edit Judul & Lirik Lagu';
       document.getElementById('songFormSubmitBtn').textContent = 'Simpan Perubahan';
       document.getElementById('editSongPickerContainer').classList.remove('hidden');
       filterEditSongOptions('');
+      if (preselectSongId) {
+        const sel = document.getElementById('editSongPickerSelect');
+        if (sel) sel.value = preselectSongId;
+        populateSongFormForEdit(preselectSongId);
+      }
       const m = document.getElementById('songFormModal');
       if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function openEditSongFromReader() {
+      if (!isAdminUser() || !activeReaderSongId) return;
+      const targetId = activeReaderSongId;
+      closeLyricReader();
+      openEditSongModal(targetId);
     }
     function closeSongFormModal() { const m = document.getElementById('songFormModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
     function filterEditSongOptions(q) {
@@ -1468,10 +1469,14 @@
       if (sum) sum.textContent = `Menampilkan ${list.length} lagu`;
       if (!list.length) { c.innerHTML = ''; if (e) e.classList.remove('hidden'); return; }
       if (e) e.classList.add('hidden');
+      const isAdm = isAdminUser();
       c.innerHTML = list.map((s) => {
         const safeId = escapeHtml(s.id).replace(/'/g, "\\'");
         const cleanTitle = cleanSongTitle(s.title);
-        return `<div onclick="openLyricReader('${safeId}')" class="relative cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-2.5 pt-3 pb-2 shadow-2xs flex items-center justify-between"><span class="absolute top-1 right-2 text-archive-sage font-medium truncate max-w-[75%]" style="font-size: 6px !important;">${escapeHtml(s.album || 'Tanpa Album')}</span><div class="flex items-center gap-1.5 min-w-0"><span class="shrink-0 w-4 h-4 rounded bg-archive-accentSoft text-archive-accent font-extrabold flex items-center justify-center" style="font-size: 9px !important;">${escapeHtml(extractFirstLetter(s.letter || cleanTitle))}</span><h4 class="font-extrabold text-archive-ink truncate" style="font-size: 12px !important;">${escapeHtml(cleanTitle)}</h4></div></div>`;
+        const editBtnHtml = isAdm
+          ? `<button type="button" onclick="event.stopPropagation(); openEditSongModal('${safeId}');" title="Edit Lagu" aria-label="Edit Lagu" class="shrink-0 ml-2 px-2 py-1 rounded-lg border border-archive-accent bg-archive-accentSoft hover:bg-archive-accent hover:text-white text-archive-accent font-bold transition-colors" style="font-size: 10px !important;">✏️</button>`
+          : '';
+        return `<div onclick="openLyricReader('${safeId}')" class="relative cursor-pointer rounded-xl border border-archive-line bg-archive-paper hover:border-archive-accent px-2.5 pt-3 pb-2 shadow-2xs flex items-center justify-between"><span class="absolute top-1 right-2 text-archive-sage font-medium truncate max-w-[75%]" style="font-size: 6px !important;">${escapeHtml(s.album || 'Tanpa Album')}</span><div class="flex items-center gap-1.5 min-w-0"><span class="shrink-0 w-4 h-4 rounded bg-archive-accentSoft text-archive-accent font-extrabold flex items-center justify-center" style="font-size: 9px !important;">${escapeHtml(extractFirstLetter(s.letter || cleanTitle))}</span><h4 class="font-extrabold text-archive-ink truncate" style="font-size: 12px !important;">${escapeHtml(cleanTitle)}</h4></div>${editBtnHtml}</div>`;
       }).join('');
     }
 
@@ -1505,6 +1510,8 @@
       activeReaderSongId = song.id;
       document.getElementById('readerAlbumBadge').textContent = song.album || 'Tanpa Album';
       document.getElementById('readerSongTitle').textContent = cleanSongTitle(song.title).toUpperCase();
+      const editBtn = document.getElementById('readerAdminEditBtn');
+      if (editBtn) editBtn.classList.toggle('hidden', !isAdminUser());
       const bodyEl = document.getElementById('readerLyricBody');
       bodyEl.textContent = String(song.lyrics || '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim() || 'Lirik belum tersedia.';
       bodyEl.style.setProperty('font-size', `${appState.lyricFontSize}px`, 'important');
